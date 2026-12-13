@@ -179,11 +179,17 @@ fn word_char(c : Char) -> Bool {
 }
 
 ///|
-/// Each start of `word` in `line` as a whole word, case ignored, with the
-/// text found there.
-pub fn find_word(line : String, word : String) -> Array[(Int32, String)] {
-  let lower = line.to_lower()
-  let w = word.to_lower()
+/// Each start of `word` in `line` as a whole word, bounded by characters
+/// `inside` does not take, case ignored when `fold`, with the text found
+/// there.
+pub fn find_word(
+  line : String,
+  word : String,
+  inside~ : (Char) -> Bool = word_char,
+  fold~ : Bool = true,
+) -> Array[(Int32, String)] {
+  let lower = if fold { line.to_lower() } else { line }
+  let w = if fold { word.to_lower() } else { word }
   let out = []
   if w == "" {
     return out
@@ -201,8 +207,8 @@ pub fn find_word(line : String, word : String) -> Array[(Int32, String)] {
       }
     }
     if same &&
-      (i == 0 || !word_char(lc[i - 1])) &&
-      (i + wl == lc.length() || !word_char(lc[i + wl])) {
+      (i == 0 || !inside(lc[i - 1])) &&
+      (i + wl == lc.length() || !inside(lc[i + wl])) {
       out.push((i, String::from_array(chars[i:i + wl])))
       i = i + wl
     } else {
@@ -627,4 +633,14 @@ pub fn supersede(text : String, by : String) -> String {
     }
   }
   "---\n\{status}\n---\n\n" + text
+}
+
+///|
+/// Whether `c` can be part of a JavaScript name.
+pub fn js_name_char(c : Char) -> Bool {
+  (c >= 'a' && c <= 'z') ||
+  (c >= 'A' && c <= 'Z') ||
+  (c >= '0' && c <= '9') ||
+  c == '_' ||
+  c == '$'
 }

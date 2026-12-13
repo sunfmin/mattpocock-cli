@@ -45,6 +45,8 @@ pub fn change_to(String, String?, String) -> FileChange?
 
 pub fn changes_json(Array[FileChange], Bool, Map[String, @json.Json]) -> @json.Json
 
+pub fn changes_to(String, String?, String) -> Array[FileChange]
+
 pub fn checks_kind(String) -> String?
 
 pub let checks_kinds : FixedArray[String]
@@ -175,7 +177,7 @@ pub fn factory_slots() -> Array[String]
 
 pub fn file_opener(String) -> (String, Array[String])
 
-pub fn find_word(String, String) -> Array[(Int32, String)]
+pub fn find_word(String, String, inside? : (Char) -> Bool, fold? : Bool) -> Array[(Int32, String)]
 
 pub fn glossary_entry(String, String, Array[String]) -> String
 
@@ -236,6 +238,8 @@ pub fn is_kebab(String) -> Bool
 pub fn is_slug(String) -> Bool
 
 pub fn issue_refs(String) -> Array[String]
+
+pub fn js_name_char(Char) -> Bool
 
 pub fn json_texts(Array[String]) -> @json.Json
 
@@ -837,6 +841,7 @@ pub fn Op::flag(Self, String) -> Bool
 pub fn Op::from_object(Map[String, @json.Json], @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Op::name(Self) -> String
 pub fn Op::need(Self, String, String) -> String raise Refuse
+pub fn[T] Op::unknown(Self) -> T raise Refuse
 pub fn Op::value(Self, String) -> String
 pub fn Op::values(Self, String) -> Array[String]
 pub impl @json.ToJson for Op

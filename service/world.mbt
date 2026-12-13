@@ -154,10 +154,15 @@ fn succeeded(ran : Ran, what : String) -> Ran raise {
 }
 
 ///|
-/// The output of `git -C dir args`, refused `no_git` when git cannot run
+/// The output of `git -C dir args`, `env` set over the inherited
+/// environment, refused `no_git` when git cannot run
 /// and `program_failed` when it fails.
-async fn git_out(dir : String, args : Array[String]) -> String {
-  match git(dir, args) {
+async fn git_out(
+  dir : String,
+  args : Array[String],
+  env~ : Map[String, String] = Map([]),
+) -> String {
+  match git(dir, args, env~) {
     Err(why) =>
       @core.refuse(
         NoGit,

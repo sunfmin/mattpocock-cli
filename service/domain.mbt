@@ -78,8 +78,9 @@ async fn domain(op : @core.Op) -> Json {
 /// `context find`: the glossaries and ADRs to read before exploring.
 async fn context_find(dir : String, area : String) -> Json {
   let (layout, found) = contexts(dir)
+  let dirs = adr_dirs(dir)
   let adrs = []
-  for d in adr_dirs(dir) {
+  for d in dirs {
     for name in names(join(dir, d)) {
       if @core.record_number(name) is Some(_) && name.has_suffix(".md") {
         let title = match read_maybe(join(dir, d + "/" + name)) {
@@ -124,7 +125,7 @@ async fn context_find(dir : String, area : String) -> Json {
         relevant.push(c.glossary)
       }
     }
-    for d in adr_dirs(dir) {
+    for d in dirs {
       let owner = d
         .strip_suffix("/docs/adr")
         .map(s => s.to_owned())
@@ -140,7 +141,7 @@ async fn context_find(dir : String, area : String) -> Json {
         relevant.push(c.glossary)
       }
     }
-    if adr_dirs(dir).contains("docs/adr") {
+    if dirs.contains("docs/adr") {
       relevant.push("docs/adr")
     }
     object["area"] = Json::string(area)
@@ -263,10 +264,7 @@ async fn glossary_add(op : @core.Op, dir : String) -> Json {
     }
   }
   let after = @core.glossary_upsert(base, term, definition, avoid)
-  let changes = match @core.change_to(path, before, after) {
-    Some(c) => [c]
-    None => []
-  }
+  let changes = @core.changes_to(path, before, after)
   wrote(changes, op.flag("write"))
 }
 
@@ -388,10 +386,10 @@ async fn record_supersede(op : @core.Op, dir : String) -> Json {
   let path = target + "/" + old_name
   let before = read_need(path)
   let number = by.pad_start(4, '0')
-  let changes = match
-    @core.change_to(path, Some(before), @core.supersede(before, number)) {
-    Some(c) => [c]
-    None => []
-  }
+  let changes = @core.changes_to(
+    path,
+    Some(before),
+    @core.supersede(before, number),
+  )
   wrote(changes, op.flag("write"))
 }

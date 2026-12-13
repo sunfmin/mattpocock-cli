@@ -117,15 +117,7 @@ async fn setup_explore(dir : String, contexts : Int32) -> Json {
   } else {
     Json::null()
   }
-  let adrs = []
-  if is_dir(join(dir, "docs/adr")) {
-    adrs.push("docs/adr")
-  }
-  for name in names(join(dir, "src")) {
-    if is_dir(join(dir, "src/\{name}/docs/adr")) {
-      adrs.push("src/\{name}/docs/adr")
-    }
-  }
+  let adrs = adr_dirs(dir)
   let home = env_var("HOME")
   let triage = []
   for
@@ -295,11 +287,7 @@ async fn setup_migrate(dir : String, write : Bool) -> Json {
   let domain_path = join(dir, "docs/agents/domain.md")
   let changes = match read_maybe(domain_path) {
     Some(text) =>
-      match
-        @core.change_to(domain_path, Some(text), @core.rename_context(text)) {
-        Some(c) => [c]
-        None => []
-      }
+      @core.changes_to(domain_path, Some(text), @core.rename_context(text))
     None => []
   }
   if !moves.is_empty() {

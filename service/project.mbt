@@ -15,7 +15,7 @@ async fn project_op(op : @core.Op) -> Json {
     ("deepmodules", "prove") => project_deepmodules_prove(op, dir)
     ("precommit", "setup") => project_precommit_setup(op, dir)
     ("precommit", "verify") => project_precommit_verify(dir)
-    _ => not_yet(op)
+    _ => op.unknown()
   }
 }
 
@@ -163,10 +163,7 @@ async fn project_docs_urls(op : @core.Op, dir : String) -> Json {
     extra["write"] = Json::boolean(false)
     return @core.report(Json::object(extra), faults)
   }
-  let changes = match @core.change_to(list, before, now.join("\n") + "\n") {
-    Some(c) => [c]
-    None => []
-  }
+  let changes = @core.changes_to(list, before, now.join("\n") + "\n")
   wrote(changes, op.flag("write"), extra~)
 }
 

@@ -75,12 +75,18 @@ priv struct Ran {
 }
 
 ///|
-/// Runs `git -C <dir> <args>`; `Err` when git cannot be run at all.
-async fn git(dir : String, args : Array[String]) -> Result[Ran, String] {
+/// Runs `git -C <dir> <args>`, `env` set over the inherited environment;
+/// `Err` when git cannot be run at all.
+async fn git(
+  dir : String,
+  args : Array[String],
+  env~ : Map[String, String] = Map([]),
+) -> Result[Ran, String] {
   try {
     let ran = @process.run(
       "git",
       ["-C", dir] + args,
+      extra_env=env,
       stdin=Empty,
       stdout=Collect,
       stderr=Collect,

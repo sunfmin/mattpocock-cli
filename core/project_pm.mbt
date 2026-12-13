@@ -170,31 +170,6 @@ pub fn pm_package_text(manifest : Map[String, Json]) -> String {
 /// Whether `command` runs the word `word` (a program or script name):
 /// bounded by anything but a letter, digit, `-`, `_` or `:`.
 pub fn pm_runs(command : String, word : String) -> Bool {
-  let cs = command.to_array()
-  let ws = word.to_array()
-  let inside = fn(c : Char) {
-    (c >= 'a' && c <= 'z') ||
-    (c >= 'A' && c <= 'Z') ||
-    (c >= '0' && c <= '9') ||
-    c == '-' ||
-    c == '_' ||
-    c == ':'
-  }
-  let mut i = 0
-  while i + ws.length() <= cs.length() {
-    let mut same = true
-    for k in 0..<ws.length() {
-      if cs[i + k] != ws[k] {
-        same = false
-        break
-      }
-    }
-    if same &&
-      (i == 0 || !inside(cs[i - 1])) &&
-      (i + ws.length() == cs.length() || !inside(cs[i + ws.length()])) {
-      return true
-    }
-    i = i + 1
-  }
-  false
+  let inside = fn(c : Char) { word_char(c) || c == ':' }
+  !find_word(command, word, inside~, fold=false).is_empty()
 }

@@ -24,12 +24,7 @@ async fn author_op(op : @core.Op) -> Json {
     ("file", "open") => author_file_open(op)
     ("branch", "capture") => author_branch_capture(op)
     ("prototype", "shell") => author_prototype_shell(op)
-    _ =>
-      @core.refuse(
-        Usage,
-        "no command `\{op.name()}`",
-        "run `\{@core.binary} \{op.command} --help`, then the command with what it takes",
-      )
+    _ => op.unknown()
   }
 }
 
@@ -289,35 +284,6 @@ async fn author_file_open(op : @core.Op) -> Json {
 }
 
 ///|
-/// Runs git in `dir` with `env` set on top of the inherited environment.
-async fn author_git_env(
-  dir : String,
-  args : Array[String],
-  env : Map[String, String],
-) -> Ran {
-  let ran = try {
-    let ran = @process.run(
-      "git",
-      ["-C", dir] + args,
-      extra_env=env,
-      stdin=Empty,
-      stdout=Collect,
-      stderr=Collect,
-      accepted_exit_code=_ => true,
-    )
-    { code: ran.exit_code, out: ran.stdout_text(), err: ran.stderr_text(), }
-  } catch {
-    e =>
-      @core.refuse(
-        NoGit,
-        "`git` cannot be run: \{e}",
-        "install git, or put it on PATH; `\{@core.binary} doctor` checks",
-      )
-  }
-  succeeded(ran, "git " + args.join(" "))
-}
-
-///|
 /// The commit `rev` names in `dir`; `None` when it names none.
 async fn author_rev(dir : String, rev : String) -> String? {
   match git(dir, ["rev-parse", "--verify", "-q", rev]) {
@@ -346,11 +312,9 @@ async fn author_capture_tree(
   }
   let made = try {
     @fs.mkdir(scratch + "/objects", recursive=true, allow_existing=true)
-    author_git_env(dir, ["read-tree", base], env) |> ignore
-    author_git_env(dir, ["add", "-f", "--"] + paths, env) |> ignore
-    Ok(
-      author_git_env(dir, ["write-tree"], env).out.trim(chars="\n ").to_owned(),
-    )
+    git_out(dir, ["read-tree", base], env~) |> ignore
+    git_out(dir, ["add", "-f", "--"] + paths, env~) |> ignore
+    Ok(git_out(dir, ["write-tree"], env~).trim(chars="\n ").to_owned())
   } catch {
     e => Err(e)
   }
@@ -437,15 +401,12 @@ async fn author_branch_capture(op : @core.Op) -> Json {
           "" => "Capture \{branch}: throwaway, never merged"
           m => m
         }
-        let commit = author_git_env(
-            dir,
-            ["commit-tree", tree, "-p", base_commit, "-m", message],
-            Map([]),
-          ).out
+        let commit = git_out(dir, [
+            "commit-tree", tree, "-p", base_commit, "-m", message,
+          ])
           .trim(chars="\n ")
           .to_owned()
-        author_git_env(dir, ["update-ref", head_ref, commit, ""], Map([]))
-        |> ignore
+        git_out(dir, ["update-ref", head_ref, commit, ""]) |> ignore
         ("new", Some(commit))
       } else {
         ("new", None)

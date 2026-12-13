@@ -80,6 +80,15 @@ pub fn label_map(doc : String) -> Array[(String, String)] {
 /// `## ` heading; `None` when there is none.
 pub fn agent_skills_block(text : String) -> String? {
   let lines = text_lines(text)
+  agent_skills_bounds(lines).map(b => {
+    lines[b.0:b.1].iter().join("\n").trim_end(chars="\n").to_owned()
+  })
+}
+
+///|
+/// Where the `## Agent skills` block of `lines` starts, and the line after
+/// its end: the next `## ` heading, or the end.
+fn agent_skills_bounds(lines : Array[String]) -> (Int32, Int32)? {
   guard lines.search_by(l => l.trim_end(chars=" ") == "## Agent skills")
     is Some(start) else {
     return None
@@ -91,7 +100,7 @@ pub fn agent_skills_block(text : String) -> String? {
       break
     }
   }
-  Some(lines[start:end].iter().join("\n").trim_end(chars="\n").to_owned())
+  Some((start, end))
 }
 
 ///|
@@ -256,7 +265,7 @@ pub fn agent_skills(
 /// `block` appended when it has none.
 pub fn upsert_block(text : String, block : String) -> String {
   let lines = text_lines(text)
-  match lines.search_by(l => l.trim_end(chars=" ") == "## Agent skills") {
+  match agent_skills_bounds(lines) {
     None => {
       let head = text.trim_end(chars="\n")
       if head == "" {
@@ -265,14 +274,7 @@ pub fn upsert_block(text : String, block : String) -> String {
         head.to_owned() + "\n\n" + block
       }
     }
-    Some(start) => {
-      let mut end = lines.length()
-      for i in (start + 1)..<lines.length() {
-        if lines[i].has_prefix("## ") {
-          end = i
-          break
-        }
-      }
+    Some((start, end)) => {
       let before = lines[:start].iter().join("\n")
       let after = lines[end:].iter().join("\n")
       let mid = if after == "" { block } else { block + "\n" + after + "\n" }

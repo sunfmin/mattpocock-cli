@@ -48,15 +48,6 @@ fn shoehorn_text(cs : Array[Char], from : Int32, to : Int32) -> String {
 }
 
 ///|
-fn shoehorn_ident(c : Char) -> Bool {
-  (c >= 'a' && c <= 'z') ||
-  (c >= 'A' && c <= 'Z') ||
-  (c >= '0' && c <= '9') ||
-  c == '_' ||
-  c == '$'
-}
-
-///|
 /// The index of the quote that opens the string closing at `close`.
 fn shoehorn_quote_open(cs : Array[Char], close : Int32) -> Int32? {
   let q = cs[close]
@@ -118,7 +109,7 @@ fn shoehorn_expr_start(cs : Array[Char], end : Int32) -> Int32? {
         break
       }
       let p = cs[k - 1]
-      if shoehorn_ident(p) || p == '.' || p == ')' || p == ']' || p == '!' {
+      if js_name_char(p) || p == '.' || p == ')' || p == ']' || p == '!' {
         continue
       }
       break
@@ -128,8 +119,8 @@ fn shoehorn_expr_start(cs : Array[Char], end : Int32) -> Int32? {
       k = o
       break
     }
-    if shoehorn_ident(c) || c == '.' {
-      while k > 0 && (shoehorn_ident(cs[k - 1]) || cs[k - 1] == '.') {
+    if js_name_char(c) || c == '.' {
+      while k > 0 && (js_name_char(cs[k - 1]) || cs[k - 1] == '.') {
         k = k - 1
       }
       if k > 1 && cs[k - 1] == '.' && cs[k - 2] == '?' {
@@ -152,7 +143,7 @@ fn shoehorn_expr_start(cs : Array[Char], end : Int32) -> Int32? {
     if at >= 0 &&
       cs[k - 1] == ' ' &&
       shoehorn_text(cs, at, k - 1) == word &&
-      (at == 0 || !shoehorn_ident(cs[at - 1])) {
+      (at == 0 || !js_name_char(cs[at - 1])) {
       return Some(at)
     }
   }
@@ -164,7 +155,7 @@ fn shoehorn_expr_start(cs : Array[Char], end : Int32) -> Int32? {
 /// arguments, and `[]`s.
 fn shoehorn_type_end(cs : Array[Char], from : Int32) -> Int32 {
   let mut k = from
-  while k < cs.length() && (shoehorn_ident(cs[k]) || cs[k] == '.') {
+  while k < cs.length() && (js_name_char(cs[k]) || cs[k] == '.') {
     k = k + 1
   }
   if k < cs.length() && cs[k] == '<' {

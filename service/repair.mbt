@@ -12,7 +12,7 @@ async fn repair_op(op : @core.Op) -> Json {
     ("integration", "worktree") => integration_worktree(op)
     ("integration", "merge") => integration_merge(op)
     ("integration", "pr") => integration_pr(op)
-    _ => not_yet(op)
+    _ => op.unknown()
   }
 }
 

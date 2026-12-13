@@ -15,7 +15,7 @@ async fn craft_op(op : @core.Op) -> Json {
     ("ground", _) => ground_check(op)
     ("factory", _) => factory_check(op)
     ("skill", _) => skill_check(op)
-    _ => not_yet(op)
+    _ => op.unknown()
   }
 }
 
@@ -566,10 +566,7 @@ async fn doc_append(op : @core.Op) -> Json {
     op.value("title"),
     op.value("separator"),
   )
-  let changes = match @core.change_to(path, before, after) {
-    Some(c) => [c]
-    None => []
-  }
+  let changes = @core.changes_to(path, before, after)
   let extra : Map[String, Json] = {
     "bytes": Json::number(after.length().to_double()),
   }
@@ -648,10 +645,7 @@ async fn ground_check(op : @core.Op) -> Json {
     return Json::object(object)
   }
   let after = ToJson::to_json(state).stringify(indent=2) + "\n"
-  let changes = match @core.change_to(path, before, after) {
-    Some(c) => [c]
-    None => []
-  }
+  let changes = @core.changes_to(path, before, after)
   wrote(changes, op.flag("write"), extra=object)
 }
 

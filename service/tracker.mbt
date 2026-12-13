@@ -776,10 +776,7 @@ async fn tracker_publish_local(
   }
   let head = if fields.is_empty() { "" } else { fields.join("\n") + "\n\n" }
   let text = "# \{heading}\n\n\{head}\{body}\n"
-  let changes = match @core.change_to(path, read_maybe(path), text) {
-    Some(c) => [c]
-    None => []
-  }
+  let changes = @core.changes_to(path, read_maybe(path), text)
   wrote(changes, op.flag("write"), extra={
     "tracker": "local",
     "path": Json::string(absolute_path(path)),
@@ -1182,15 +1179,11 @@ async fn tracker_comment(op : @core.Op, dir : String, tracker : String) -> Json 
   if tracker == "local" {
     let path = tracker_local_path(dir, op, id)
     let text = read_need(path)
-    let changes = match
-      @core.change_to(
-        path,
-        Some(text),
-        @core.tracker_append_comment(text, body),
-      ) {
-      Some(c) => [c]
-      None => []
-    }
+    let changes = @core.changes_to(
+      path,
+      Some(text),
+      @core.tracker_append_comment(text, body),
+    )
     return wrote(changes, op.flag("write"), extra={
       "tracker": "local",
       "body": Json::string(body),
@@ -1258,10 +1251,7 @@ async fn tracker_close(op : @core.Op, dir : String, tracker : String) -> Json {
         label
       },
     )
-    let changes = match @core.change_to(path, Some(text), after) {
-      Some(c) => [c]
-      None => []
-    }
+    let changes = @core.changes_to(path, Some(text), after)
     return wrote(changes, op.flag("write"), extra={
       "tracker": "local",
       "body": Json::string(body),
@@ -1471,11 +1461,11 @@ async fn tracker_export(op : @core.Op, dir : String, tracker : String) -> Json {
       o => o
     },
   )
-  let changes = match
-    @core.change_to(path, read_maybe(path), json.stringify(indent=2) + "\n") {
-    Some(c) => [c]
-    None => []
-  }
+  let changes = @core.changes_to(
+    path,
+    read_maybe(path),
+    json.stringify(indent=2) + "\n",
+  )
   wrote(changes, op.flag("write"), extra={
     "tracker": Json::string(tracker),
     "path": Json::string(absolute_path(path)),

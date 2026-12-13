@@ -209,3 +209,13 @@ pub fn text_lines(text : String) -> Array[String] {
 pub fn json_texts(items : Array[String]) -> Json {
   Json::array(items.map(Json::string))
 }
+
+///|
+/// The refusal of a command or verb no section answers.
+pub fn[T] Op::unknown(self : Op) -> T raise Refuse {
+  refuse(
+    Usage,
+    "no command `\{self.name()}`",
+    "run `\{binary} \{self.command} --help`, then a verb it has",
+  )
+}

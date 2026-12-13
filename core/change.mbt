@@ -104,3 +104,17 @@ pub fn FileChange::at(self : FileChange, dir : String) -> FileChange {
     Delete(path~, before~) => Delete(path=under(path), before~)
   }
 }
+
+///|
+/// The change `change_to` decided, as the list a write takes: none when the
+/// file already holds its text.
+pub fn changes_to(
+  path : String,
+  before : String?,
+  after : String,
+) -> Array[FileChange] {
+  match change_to(path, before, after) {
+    Some(c) => [c]
+    None => []
+  }
+}

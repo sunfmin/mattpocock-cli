@@ -12,12 +12,7 @@ async fn triage_op(op : @core.Op) -> Json {
     ("outofscope", _) => triage_outofscope_record(op, dir)
     ("map", "create") => triage_map_create(op, dir)
     ("map", _) => triage_map_record(op, dir)
-    _ =>
-      @core.refuse(
-        Usage,
-        "no command `\{op.name()}`",
-        "run `\{@core.binary} \{op.command} --help`, then a verb it has",
-      )
+    _ => op.unknown()
   }
 }
 
@@ -232,10 +227,7 @@ async fn triage_transition_op(op : @core.Op, dir : String) -> Json {
   if tracker == "local" {
     let before = read_need(item.number)
     let after = @core.triage_local_apply(before, change, map, category, comment)
-    let changes = match @core.change_to(item.number, Some(before), after) {
-      Some(c) => [c]
-      None => []
-    }
+    let changes = @core.changes_to(item.number, Some(before), after)
     return wrote(changes, op.flag("write"), extra=object)
   }
   object["commands"] = @core.json_texts(
@@ -765,11 +757,7 @@ async fn triage_map_record(op : @core.Op, dir : String) -> Json {
       ""
     },
   )
-  let more = match
-    @core.change_to(ticket_ref, Some(ticket_text), ticket_after) {
-    Some(c) => [c]
-    None => []
-  }
+  let more = @core.changes_to(ticket_ref, Some(ticket_text), ticket_after)
   triage_map_answer(tracker, map_path, map_text, after, [], more, write)
 }
 

@@ -7,45 +7,15 @@ pub let prototype_dom_names : FixedArray[String] = [
 ]
 
 ///|
-/// Whether `c` can be part of a JavaScript name.
-fn prototype_name_char(c : Char) -> Bool {
-  (c >= 'a' && c <= 'z') ||
-  (c >= 'A' && c <= 'Z') ||
-  (c >= '0' && c <= '9') ||
-  c == '_' ||
-  c == '$'
-}
-
-///|
 /// The page names `module` references, each once, in the order of
 /// `prototype_dom_names`.
 pub fn prototype_dom_refs(logic : String) -> Array[String] {
-  let chars = logic.to_array()
-  let out = []
-  for name in prototype_dom_names {
-    let word = name.to_array()
-    let mut i = 0
-    while i + word.length() <= chars.length() {
-      let mut same = true
-      for k in 0..<word.length() {
-        if chars[i + k] != word[k] {
-          same = false
-          break
-        }
-      }
-      if same &&
-        (i == 0 || !prototype_name_char(chars[i - 1])) &&
-        (
-          i + word.length() == chars.length() ||
-          !prototype_name_char(chars[i + word.length()])
-        ) {
-        out.push(name)
-        break
-      }
-      i = i + 1
-    }
-  }
-  out
+  prototype_dom_names
+  .iter()
+  .filter(name => {
+    !find_word(logic, name, inside=js_name_char, fold=false).is_empty()
+  })
+  .collect()
 }
 
 ///|

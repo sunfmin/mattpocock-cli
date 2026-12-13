@@ -54,24 +54,6 @@ async fn op_json(op : @core.Op) -> Json {
     | "ground"
     | "factory"
     | "skill" => craft_op(op)
-    _ =>
-      @core.refuse(
-        Usage,
-        "no command `\{op.name()}`",
-        "run `\{@core.binary} --help`, then the command with what it takes",
-      )
+    _ => op.unknown()
   }
-}
-
-///|
-/// The refusal of a command name no section answers.
-async fn not_yet(op : @core.Op) -> Json {
-  if read_maybe("") is Some(_) {
-    return Json::null()
-  }
-  @core.refuse(
-    Usage,
-    "no command `\{op.name()}`",
-    "run `\{@core.binary} --help`, then the command with what it takes",
-  )
 }

@@ -64,7 +64,7 @@ async fn session_op(op : @core.Op) -> Json {
     ("wizard", "check") =>
       wizard_check(op.need("file", "script"), op.flag("write"))
     ("wiki", "lint") => wiki_lint_dir(dir)
-    _ => not_yet(op)
+    _ => op.unknown()
   }
 }
 
