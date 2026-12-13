@@ -1,0 +1,16 @@
+#!/bin/sh
+# A stand-in of `shellcheck <file>`: every script clean, or with
+# TRUEFIT_FAULT=findings, SC2086 on the first line that expands a variable,
+# as shellcheck reports an unquoted one.
+. "$(dirname "$(readlink "$0" || printf '%s' "$0")")/../lib/standin.sh"
+if [ "${TRUEFIT_FAULT:-}" = findings ]; then
+    n=$(grep -n '\$' "$1" | head -n 1 | cut -d: -f1)
+    line=$(sed -n "${n}p" "$1")
+    before=${line%%\$*}
+    printf '\nIn %s line %s:\n%s\n%s^-- SC2086 (info): Double quote to prevent globbing and word splitting.\n\n' \
+        "$1" "$n" "$line" "$(printf '%s' "$before" | sed 's/./ /g')"
+    printf 'Did you mean:\n%s\n\n' "$(printf '%s' "$line" | sed 's/\$[A-Za-z0-9_]*/"&"/')"
+    printf 'For more information:\n  https://www.shellcheck.net/wiki/SC2086 -- Double quote to prevent globbing ...\n'
+    exit 1
+fi
+exit 0

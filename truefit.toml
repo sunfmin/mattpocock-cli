@@ -14,11 +14,242 @@ tests = "scripts/test-names.sh"
 
 # Each stand-in of a program the tool drives, declared as a [[standin]] with
 # the cases the real program answers (`truefit --help`, "truefit contract").
-# A stand-in goes in tests/standins/, where truefit looks unasked; one kept
-# anywhere else is found only once its directory is named here:
-#
-# [contract]
-# standins = ["<directory>"]
+# They are in tests/standins/, where truefit looks unasked, each sourcing
+# tests/lib/standin.sh: the answers the world of one test gives it (a
+# repository's issues, a project's scripts) are that test's, written beside
+# the link it runs it by; what the program answers of itself is the
+# stand-in's, held here. A program of the person's own (the command given
+# to `--exports` or `--check`) or of the project's (a bin under
+# node_modules/.bin) is the test's fixture, no stand-in.
+
+[[standin]]
+name = "gh"
+run = ["tests/standins/gh"]
+real = ["gh"]
+version = ["gh", "--version"]
+normalise = [
+  { pattern = '\d+\.\d+\.\d+ \(\d{4}-\d\d-\d\d\)', replace = "<version> (<date>)" },
+  { pattern = 'v\d+\.\d+\.\d+', replace = "v<version>" },
+]
+faults = ["auth"]
+inputs = ["tests/lib/standin.sh"]
+
+[[standin.case]]
+name = "version"
+args = ["--version"]
+
+[[standin.case]]
+name = "not-logged-in"
+fault = "auth"
+args = ["api", "user", "--jq", ".login"]
+env = { GH_CONFIG_DIR = "." }
+
+[[standin]]
+name = "glab"
+run = ["tests/standins/glab"]
+real = ["glab"]
+version = ["glab", "--version"]
+faults = ["auth"]
+inputs = ["tests/lib/standin.sh"]
+
+[[standin.case]]
+name = "not-logged-in"
+fault = "auth"
+args = ["api", "user"]
+env = { GLAB_CONFIG_DIR = "." }
+
+[[standin]]
+name = "jq"
+run = ["tests/standins/jq"]
+real = ["jq"]
+version = ["jq", "--version"]
+normalise = [{ pattern = 'jq-\d+\.\d+(\.\d+)?(-\w+)?', replace = "jq-<version>" }]
+no_faults = { why = "the guardrails hook pipes it the tool's own payload, always JSON, and reads only what it prints", sha256 = "b2cbc4a94bf3702c72576ce39e25f9962f845d3ae3db6df0084c21d6be8f5fcd" }
+inputs = ["tests/lib/standin.sh"]
+
+[[standin.case]]
+name = "version"
+args = ["--version"]
+
+[[standin.case]]
+name = "hook-command"
+args = ["-r", ".tool_input.command"]
+stdin = '{"tool_name":"Bash","tool_input":{"command":"git push origin main"}}'
+
+[[standin]]
+name = "shellcheck"
+run = ["tests/standins/shellcheck"]
+real = ["shellcheck"]
+version = ["sh", "-c", "shellcheck --version | sed -n 2p"]
+faults = ["findings"]
+inputs = ["tests/lib/standin.sh"]
+
+[[standin.case]]
+name = "clean"
+dir = "tests/data/shellcheck"
+args = ["clean.sh"]
+
+[[standin.case]]
+name = "unquoted"
+fault = "findings"
+dir = "tests/data/shellcheck"
+args = ["unquoted.sh"]
+
+[[standin]]
+name = "claude"
+run = ["tests/standins/claude"]
+real = ["claude"]
+version = ["claude", "--version"]
+normalise = [{ pattern = '\d+\.\d+\.\d+', replace = "<version>" }]
+faults = ["fails"]
+inputs = ["tests/lib/standin.sh"]
+
+[[standin.case]]
+name = "version"
+args = ["--version"]
+
+[[standin.case]]
+name = "refused"
+fault = "fails"
+args = ["--no-such-option"]
+
+[[standin]]
+name = "open"
+run = ["tests/standins/open"]
+real = ["open"]
+needs = "macOS open"
+compare = ["exit", "stdout", "stderr"]
+faults = ["fails"]
+inputs = ["tests/lib/standin.sh"]
+
+[[standin.case]]
+name = "missing"
+dir = "tests/data/empty"
+args = ["missing.html"]
+
+[[standin.case]]
+name = "fails"
+fault = "fails"
+dir = "tests/data/empty"
+args = ["missing.html"]
+
+[[standin]]
+name = "xdg-open"
+run = ["tests/standins/xdg-open"]
+real = ["xdg-open"]
+needs = "Linux xdg-open"
+compare = ["exit", "stdout", "stderr"]
+faults = ["missing"]
+inputs = ["tests/lib/standin.sh"]
+
+[[standin.case]]
+name = "missing"
+fault = "missing"
+dir = "tests/data/empty"
+args = ["missing.html"]
+
+[[standin]]
+name = "wslview"
+run = ["tests/standins/wslview"]
+real = ["wslview"]
+needs = "WSL's wslu"
+no_faults = { why = "the tool runs it on a file it has just found there, and reads only its exit code", sha256 = "b597d499387116defebeeb21bbdda59a5aa28e3d90fb16a5ec0cf4247f0ab3a0" }
+inputs = ["tests/lib/standin.sh"]
+
+[[standin.case]]
+name = "opens"
+dir = "tests/data/empty"
+args = [".keep"]
+
+[[standin]]
+name = "npm"
+run = ["tests/standins/npm"]
+real = ["npm"]
+version = ["npm", "--version"]
+no_faults = { why = "what fails is the project's script it runs, which answers for itself", sha256 = "627ee2d6106cdb8415b52833612a0e7c0d6f050a089a64cd504174bd99606012" }
+inputs = ["tests/lib/standin.sh"]
+
+[[standin.case]]
+name = "run-script"
+dir = "tests/data/project"
+args = ["run", "hi"]
+
+[[standin.case]]
+name = "run-missing-script"
+dir = "tests/data/project"
+args = ["run", "nosuch"]
+
+[[standin.case]]
+name = "run-script-with-words"
+dir = "tests/data/project"
+args = ["run", "hi", "a", "b"]
+
+[[standin]]
+name = "pnpm"
+run = ["tests/standins/pnpm"]
+real = ["pnpm"]
+version = ["pnpm", "--version"]
+no_faults = { why = "what fails is the project's script or bin it runs, which answers for itself", sha256 = "72bc8a8d69df7ecbabde19017bed7bce89183a06e130708837e8ffd6e22371b5" }
+inputs = ["tests/lib/standin.sh"]
+
+[[standin.case]]
+name = "run-script"
+dir = "tests/data/project"
+args = ["run", "hi"]
+
+[[standin.case]]
+name = "run-missing-script"
+dir = "tests/data/project"
+args = ["run", "nosuch"]
+
+[[standin.case]]
+name = "run-script-with-words"
+dir = "tests/data/project"
+args = ["run", "hi", "a", "b"]
+
+[[standin.case]]
+name = "bin"
+dir = "tests/data/project"
+args = ["tool", "a", "b"]
+
+[[standin.case]]
+name = "missing-bin"
+dir = "tests/data/project"
+args = ["nosuch"]
+
+[[standin]]
+name = "npx"
+run = ["tests/standins/npx"]
+real = ["npx"]
+version = ["npx", "--version"]
+no_faults = { why = "what fails is the project's bin it runs, which answers for itself", sha256 = "0c57006da128ec3695e7a9d419b4c8695f964e5574fad1b600f231d272e5e3fa" }
+inputs = ["tests/lib/standin.sh"]
+
+[[standin.case]]
+name = "bin"
+dir = "tests/data/project"
+args = ["tool", "a", "b"]
+
+[[standin]]
+name = "yarn"
+run = ["tests/standins/yarn"]
+real = ["yarn"]
+version = ["yarn", "--version"]
+faults = ["offline"]
+inputs = ["tests/lib/standin.sh"]
+
+[[standin.case]]
+name = "run-script"
+dir = "tests/data/project"
+args = ["run", "hi"]
+
+[[standin.case]]
+name = "add-offline"
+fault = "offline"
+dir = "tests/data/project"
+args = ["add", "left-pad"]
+ready = ["sh", "-c", "! curl -sm2 https://registry.yarnpkg.com"]
+needs = "a host with no network"
 
 [[promise]]
 name = "the-plugin-lists-27-of-40"

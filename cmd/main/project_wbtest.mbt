@@ -355,15 +355,14 @@ async test "pm add answers the install lines, skips what is present, and runs th
     "npm install -D husky", "npm install @total-typescript/shoehorn@1",
   ])
   assert_eq(field(out, "write"), false)
-  let log = scratch() + "/npm"
-  let bin = fake("npm", "echo \"$@\" >> \{log}")
+  let npm = standin("npm")
   let (code, out, err) = run(
     ["pm", "add", "--dir", dir, "--package", "husky", "--dep", "dev", "--write"],
-    env=path_with([bin]),
+    env=path_with([npm]),
   )
   assert_eq((code, err), (0, ""), msg=out)
   assert_eq(field(out, "changed"), true)
-  assert_eq(@fs.read_text(log), "install -D husky\n")
+  assert_eq(recorded(npm, "npm", "calls"), "install -D husky\n")
   assert_true(
     str(items(field(out, "undo"))[0]).has_suffix("npm uninstall husky"),
   )
@@ -392,7 +391,11 @@ async test "pm add refuses a project with no package.json, and a manager missing
   assert_true(out.contains("yarn"), msg=out)
   let (code, out, _) = run(
     ["pm", "add", "--dir", dir, "--package", "x", "--write"],
-    env=path_with([fake("yarn", "echo offline >&2; exit 1")]),
+    env={
+      let env = path_with([standin("yarn")])
+      env["TRUEFIT_FAULT"] = "offline"
+      env
+    },
   )
   assert_eq(code, 7)
   assert_eq(codes(out), ["program_failed"])
@@ -520,18 +523,25 @@ async fn project_proving() -> (String, String) {
 }
 
 ///|
-/// A stand-in `npm` whose `run lint:boundaries` fails on a deep import in
-/// the example test, as dependency-cruiser would, when `bites`.
-async fn project_cruiser(bites : Bool, modules~ : Int32 = 3) -> String {
+/// An `npm` for the project `dir`, its dependency-cruiser (`depcruise`)
+/// failing on a deep import in the example test when `bites`, cruising
+/// `modules` modules, and answering `--info` with the TypeScript it reads.
+async fn project_cruiser(
+  dir : String,
+  bites : Bool,
+  modules~ : Int32 = 3,
+) -> String {
   let fail = if bites {
     "echo 'error tests-through-entrypoints: packages/example/tests/example.test.ts → packages/example/lib/impl.ts'; exit 1"
   } else {
     "true"
   }
-  fake(
-    "npm",
-    "if grep -q 'lib/impl' packages/example/tests/example.test.ts; then \{fail}; fi\necho '✔ no dependency violations found (\{modules} modules, 2 dependencies cruised)'",
+  project_bin(
+    dir,
+    "depcruise",
+    "if [ \"$1\" = --info ]; then echo 'dependency-cruiser@16'; echo 'typescript  >=2.0.0 <6.0.0'; exit 0; fi\nif grep -q 'lib/impl' packages/example/tests/example.test.ts; then \{fail}; fi\necho '✔ no dependency violations found (\{modules} modules, 2 dependencies cruised)'",
   )
+  standin("npm")
 }
 
 ///|
@@ -540,7 +550,7 @@ async test "deepmodules prove answers a pass, a fail on the deep import, and a p
   let original = text_of(dir, test_file)
   let (code, out, err) = run(
     ["deepmodules", "prove", "--dir", dir],
-    env=path_with([project_cruiser(true)]),
+    env=path_with([project_cruiser(dir, true)]),
   )
   assert_eq((code, err), (0, ""), msg=out)
   assert_eq(items(field(out, "runs")).map(r => at(r, "code")), [0, 1, 0])
@@ -555,17 +565,14 @@ async test "deepmodules prove refuses rules that do not bite, 0 modules cruised,
   let original = text_of(dir, test_file)
   let (code, out, _) = run(
     ["deepmodules", "prove", "--dir", dir],
-    env=path_with([project_cruiser(false)]),
+    env=path_with([project_cruiser(dir, false)]),
   )
   assert_eq(code, 3, msg=out)
   assert_eq(codes(out), ["invalid"])
   assert_eq(text_of(dir, test_file), original)
-  let npx = fake(
-    "npx", "echo 'dependency-cruiser@16'; echo 'typescript  >=2.0.0 <6.0.0'",
-  )
   let (code, out, _) = run(
     ["deepmodules", "prove", "--dir", dir],
-    env=path_with([project_cruiser(false, modules=0), npx]),
+    env=path_with([project_cruiser(dir, false, modules=0), standin("npx")]),
   )
   assert_eq(code, 3, msg=out)
   assert_eq(field(out, "typescript"), ["typescript  >=2.0.0 <6.0.0"])
@@ -587,20 +594,28 @@ async test "deepmodules prove refuses rules that do not bite, 0 modules cruised,
 }
 
 ///|
-/// A stand-in `npx`: `husky init` as Husky v9 does it (the `npm test` hook,
-/// `prepare: husky`); `lint-staged` exits `lint`.
-async fn project_npx(lint~ : Int32 = 0) -> String {
-  fake(
-    "npx",
+/// Puts the bin `name` in the project `dir`, where its package manager
+/// installs it (node_modules/.bin): a shell script running `body`.
+async fn project_bin(dir : String, name : String, body : String) -> Unit {
+  put(dir, "node_modules/.bin/" + name, "#!/bin/sh\n" + body + "\n")
+  @fs.chmod(dir + "/node_modules/.bin/" + name, 0o755)
+}
+
+///|
+/// An `npx` for the project `dir`, its bins `husky` (whose `init` does as
+/// Husky v9's: the `npm test` hook, `prepare: husky`) and `lint-staged`
+/// (exiting `lint`) installed.
+async fn project_npx(dir : String, lint~ : Int32 = 0) -> String {
+  project_bin(
+    dir,
+    "husky",
     (
-      #|if [ "$1" = husky ]; then
-      #|  mkdir -p .husky/_ && printf 'npm test\n' > .husky/pre-commit
-      #|  perl -0pi -e 's/"scripts": \{/"scripts": {\n    "prepare": "husky",/' package.json
-      #|  exit 0
-      #|fi
-    ) +
-    "\nexit \{lint}",
+      #|mkdir -p .husky/_ && printf 'npm test\n' > .husky/pre-commit
+      #|perl -0pi -e 's/"scripts": \{/"scripts": {\n    "prepare": "husky",/' package.json
+    ),
   )
+  project_bin(dir, "lint-staged", "exit \{lint}")
+  standin("npx")
 }
 
 ///|
@@ -622,7 +637,7 @@ async test "precommit setup answers the hook, lint-staged and Prettier files, ru
   assert_eq(field(out, "omitted"), ["typecheck"])
   assert_eq(field(out, "hook"), "npx lint-staged\npnpm run test\n")
   assert_false(@fs.exists(dir + "/.husky"))
-  let env = path_with([project_npx()])
+  let env = path_with([project_npx(dir)])
   env["GIT_AUTHOR_NAME"] = "Fixture"
   env["GIT_AUTHOR_EMAIL"] = "fixture@example.com"
   env["GIT_COMMITTER_NAME"] = "Fixture"
@@ -684,7 +699,7 @@ async test "precommit setup refuses a hook with other text, npx missing, and no 
 ///|
 async test "precommit verify answers each check passed after setup" {
   let dir = project_js(project_scripts)
-  let env = path_with([project_npx()])
+  let env = path_with([project_npx(dir)])
   let (code, out, _) = run(
     ["precommit", "setup", "--dir", dir, "--write"],
     env~,
@@ -708,13 +723,13 @@ async test "precommit verify refuses each missing piece, a failing lint-staged a
   assert_eq(codes(out), [
     "not_configured", "not_configured", "not_configured", "not_configured", "no_program",
   ])
-  let env = path_with([project_npx()])
+  let env = path_with([project_npx(dir)])
   let (code, _, _) = run(["precommit", "setup", "--dir", dir, "--write"], env~)
   assert_eq(code, 0)
   @fs.chmod(dir + "/.husky/pre-commit", 0o644)
   let (code, out, _) = run(
     ["precommit", "verify", "--dir", dir],
-    env=path_with([project_npx(lint=1)]),
+    env=path_with([project_npx(dir, lint=1)]),
   )
   assert_eq(code, 5, msg=out)
   assert_eq(codes(out), ["not_configured", "program_failed"])

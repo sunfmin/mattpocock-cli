@@ -1,0 +1,17 @@
+#!/bin/sh
+# A stand-in of Claude Code's `claude`: the answers of the world a test
+# gives it (tests/lib/standin.sh); else its version, and with
+# TRUEFIT_FAULT=fails, its refusal of the words it was given.
+. "$(dirname "$(readlink "$0" || printf '%s' "$0")")/../lib/standin.sh"
+if [ "${TRUEFIT_FAULT:-}" = fails ]; then
+    echo "error: unknown option '$1'" >&2
+    exit 1
+fi
+case "$*" in
+--version)
+    echo '2.1.0 (Claude Code)'
+    exit 0
+    ;;
+esac
+echo "claude stand-in: no answer for: $*" >&2
+exit 1

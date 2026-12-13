@@ -1,0 +1,16 @@
+{
+  "by": "truefit 0.1.49",
+  "cases": {
+    "refused": "agree",
+    "version": "agree"
+  },
+  "date": "2026-12-13",
+  "digest": "16dac5632f4be2bf03e69278ff9ccbec971123b69284e5555b6839a6a406c6c1",
+  "inputs": {
+    "tests/lib/standin.sh": "6c28f9e575682b12aa4000db8a7ea445125ee853646525bf6ec06a333b42bdee",
+    "tests/standins/claude": "23e30fd408623850744bf0acbed11d44fbf972b506d9d2763841ce595f2c12ec",
+    "truefit.toml [[standin]]": "88c70e3ed49e32e165a135b28172125be239479bf852d06993428344ecdff720"
+  },
+  "target": null,
+  "version": "2.1.346 (Claude Code)"
+}

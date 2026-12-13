@@ -1,0 +1,17 @@
+{
+  "by": "truefit 0.1.49",
+  "cases": {
+    "fails": "agree",
+    "missing": "agree"
+  },
+  "date": "2026-12-13",
+  "digest": "b31ac33897d559050d2a2577d5a6d4ccf160bf32d29928bed6b3939900e84201",
+  "inputs": {
+    "tests/data/empty/.keep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tests/lib/standin.sh": "6c28f9e575682b12aa4000db8a7ea445125ee853646525bf6ec06a333b42bdee",
+    "tests/standins/open": "e45a6a25c37aeb4c45a3bb5076e9b64f52c579e7d12a29da0891e3b052d565ea",
+    "truefit.toml [[standin]]": "c80e04ce18248322565cb17fc464213737e4479e56a67c8eecdea24df7656d6e"
+  },
+  "target": null,
+  "version": null
+}

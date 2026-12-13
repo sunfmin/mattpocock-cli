@@ -1,11 +1,4 @@
 ///|
-/// A `jq` stand-in: prints the payload's `.tool_input.command`, as the hook
-/// asks of it.
-let craft_jq : String =
-  #|case "$1" in --version) echo jq-stand-in; exit 0;; esac
-  #|sed -n 's/.*"command":"\([^"]*\)".*/\1/p'
-
-///|
 async test "guardrails install answers the hook and its entry, writes them once, keeping other settings" {
   let dir = scratch()
   put(
@@ -100,12 +93,12 @@ async test "guardrails verify answers the hook blocked a push, with jq on PATH" 
   assert_eq(code, 0)
   let (code, out, err) = run(
     ["guardrails", "verify", "--scope", "project", "--dir", dir],
-    env=path_with([fake("jq", craft_jq)]),
+    env=path_with([standin("jq")]),
   )
   assert_eq((code, err), (0, ""), msg=out)
   assert_eq(field(out, "blocked"), true)
   assert_eq(field(out, "exit"), 2)
-  assert_eq(field(out, "jq"), "jq-stand-in")
+  assert_eq(field(out, "jq"), "jq-1.7.1")
   assert_eq(field(out, "registered"), true)
   assert_true(str(field(out, "stderr")).has_prefix("BLOCKED"), msg=out)
 }
@@ -133,7 +126,7 @@ async test "guardrails verify refuses without jq, without a script, and a script
   ])
   let (code, out, _) = run(
     ["guardrails", "verify", "--scope", "project", "--dir", dir],
-    env=path_with([fake("jq", craft_jq)]),
+    env=path_with([standin("jq")]),
   )
   assert_eq(code, 7, msg=out)
   assert_eq(codes(out), ["program_failed"])
@@ -312,19 +305,34 @@ async test "exercises scaffold refuses names not in dash-case, numbers out of se
 }
 
 ///|
+/// A `pnpm` whose course's lint (`ai-hero-cli internal lint`, a bin of the
+/// course's) answers `out` and `err` and exits `exit`.
+async fn craft_pnpm(
+  out~ : String,
+  err~ : String = "",
+  exit~ : Int32 = 0,
+) -> String {
+  standin("pnpm", answers=[
+    answer("ai-hero-cli internal lint", out~, err~, exit~),
+  ])
+}
+
+///|
 async test "exercises lint answers a pass, and a failure by rule" {
   let dir = scratch()
   let (code, out, err) = run(
     ["exercises", "lint", "--dir", dir],
-    env=path_with([fake("pnpm", "echo all good")]),
+    env=path_with([craft_pnpm(out="all good\n")]),
   )
   assert_eq((code, err), (0, ""), msg=out)
   assert_eq(field(out, "passed"), true)
   let (code, out, _) = run(
     ["exercises", "lint", "--dir", dir],
     env=path_with([
-      fake(
-        "pnpm", "echo 'exercises/01-a/01.01-b/problem/.gitkeep: .gitkeep files are not allowed'; echo 'exercises/01-a/01.02-c/explainer/readme.md: broken link ./x.md'; echo 'exercises/01-a/01.03-d/problem/.gitkeep: .gitkeep found' >&2; exit 1",
+      craft_pnpm(
+        out="exercises/01-a/01.01-b/problem/.gitkeep: .gitkeep files are not allowed\nexercises/01-a/01.02-c/explainer/readme.md: broken link ./x.md\n",
+        err="exercises/01-a/01.03-d/problem/.gitkeep: .gitkeep found\n",
+        exit=1,
       ),
     ]),
   )
@@ -370,7 +378,7 @@ async test "exercises renumber answers the git mv lines, shifts the siblings, th
       "exercises", "renumber", "--dir", dir, "--from", "01.03", "--to", "01.01",
       "--shift", "--write",
     ],
-    env=path_with([fake("pnpm", "echo ok")]),
+    env=path_with([craft_pnpm(out="ok\n")]),
   )
   assert_eq(code, 0, msg=out)
   assert_eq(at(field(out, "lint"), "passed"), true)

@@ -1,0 +1,20 @@
+{
+  "by": "truefit 0.1.49",
+  "cases": {
+    "bin": "agree",
+    "missing-bin": "agree",
+    "run-missing-script": "agree",
+    "run-script": "agree",
+    "run-script-with-words": "agree"
+  },
+  "date": "2026-12-13",
+  "digest": "4b42a25a64de22cf01cc414f132cc598163265a159c4175126d7d88e7cfd62f1",
+  "inputs": {
+    "tests/data/project/package.json": "5a2cabe9e99360203ef8e16bffa21cca91eb2bd6fceaa73a803ed92d8107b312",
+    "tests/lib/standin.sh": "6c28f9e575682b12aa4000db8a7ea445125ee853646525bf6ec06a333b42bdee",
+    "tests/standins/pnpm": "72bc8a8d69df7ecbabde19017bed7bce89183a06e130708837e8ffd6e22371b5",
+    "truefit.toml [[standin]]": "3239623fab7877004f160c1bbababeabf57be56fc9d2df87740c6ab1f4671c52"
+  },
+  "target": null,
+  "version": "12.21.0"
+}

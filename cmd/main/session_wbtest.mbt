@@ -277,24 +277,31 @@ async test "checks inventory refuses a package.json that is not JSON, and a dir 
 }
 
 ///|
-/// A stand-in `pnpm` that records its arguments in `$HOME/pnpm.args` and
-/// fails when one names a `red` file.
+/// A `pnpm` whose project's checks pass, but for a test of a `red` file.
 async fn checks_pnpm() -> String {
-  fake(
-    "pnpm",
-    (
-      #|printf '%s\n' "$@" > "$HOME/pnpm.args"
-      #|echo "ran $*"
-      #|case "$*" in *red*) echo "1 failed" >&2; exit 1;; esac
-      #|exit 0
+  standin("pnpm", answers=[
+    answer("run typecheck", out="ran run typecheck\n"),
+    answer(
+      "run test src/red.test.ts",
+      out="ran run test src/red.test.ts\n",
+      err="1 failed\n",
+      exit=1,
     ),
-  )
+    answer(
+      "run test red.test.ts",
+      out="ran run test red.test.ts\n",
+      err="1 failed\n",
+      exit=1,
+    ),
+    answer("*", out="ran\n"),
+  ])
 }
 
 ///|
 async test "checks run answers a typecheck that passes and a single test file that fails as expected" {
   let dir = checks_repo()
-  let env = path_with([checks_pnpm()])
+  let pnpm = checks_pnpm()
+  let env = path_with([pnpm])
   let (code, out, err) = run(
     ["checks", "run", "--dir", dir, "--kind", "typecheck"],
     env~,
@@ -314,7 +321,7 @@ async test "checks run answers a typecheck that passes and a single test file th
   assert_eq(field(out, "command"), "pnpm run test src/red.test.ts")
   assert_eq(field(out, "passed"), false)
   assert_eq(field(out, "exit"), 1)
-  assert_eq(text_of(env["HOME"], "pnpm.args"), "run\ntest\nsrc/red.test.ts\n")
+  assert_eq(recorded(pnpm, "pnpm", "argv"), "run\ntest\nsrc/red.test.ts\n")
   // The whole suite, by name.
   let (code, out, _) = run(
     ["checks", "run", "--dir", dir, "--name", "test", "--expect", "pass"],
@@ -521,18 +528,15 @@ async test "handoff assemble refuses a summary whose suggested skills are empty 
 }
 
 ///|
-/// A stand-in `claude` that records each argument it was given, one a
-/// line, in `$HOME/claude.args`, and exits `code`.
-async fn handoff_claude(code : Int32) -> String {
-  fake(
-    "claude",
-    "printf '%s\\n' \"$@\" > \"$HOME/claude.args\"\npwd > \"$HOME/claude.pwd\"\necho started\nexit \{code}",
-  )
+/// A `claude` that answers `started` to a background agent's start.
+async fn handoff_claude() -> String {
+  standin("claude", answers=[answer("--bg *", out="started\n")])
 }
 
 ///|
 async test "handoff launch answers the command it runs, and runs claude only with --write, the file one argument" {
-  let env = path_with([handoff_claude(0)])
+  let claude = handoff_claude()
+  let env = path_with([claude])
   let file = file_of("Fix `login` for $HOME users.\n")
   let dir = scratch()
   let (code, out, err) = run(
@@ -546,7 +550,7 @@ async test "handoff launch answers the command it runs, and runs claude only wit
     field(out, "command"),
     Json::string("claude --bg --name 'Fix login bug' -- \"$(cat \{file})\""),
   )
-  assert_eq(text_of(env["HOME"], "claude.args"), "")
+  assert_eq(recorded(claude, "claude", "argv"), "")
   let (code, out, _) = run(
     [
       "handoff", "launch", "--file", file, "--name", "Fix login bug", "--dir", dir,
@@ -557,11 +561,11 @@ async test "handoff launch answers the command it runs, and runs claude only wit
   assert_eq(code, 0, msg=out)
   assert_eq(field(out, "out"), "started")
   assert_eq(
-    text_of(env["HOME"], "claude.args"),
+    recorded(claude, "claude", "argv"),
     "--bg\n--name\nFix login bug\n--\nFix `login` for $HOME users.\n\n",
   )
   assert_eq(
-    @fs.realpath(text_of(env["HOME"], "claude.pwd").trim(chars="\n").to_owned()),
+    @fs.realpath(recorded(claude, "claude", "pwd").trim(chars="\n").to_owned()),
     @fs.realpath(dir),
   )
 }
@@ -571,7 +575,7 @@ async test "handoff launch refuses without a name, without claude on PATH, and w
   let file = file_of("Next steps.\n")
   let (code, out, _) = run(
     ["handoff", "launch", "--file", file],
-    env=path_with([handoff_claude(0)]),
+    env=path_with([handoff_claude()]),
   )
   assert_eq(code, 2)
   assert_eq(codes(out), ["usage"])
@@ -581,9 +585,11 @@ async test "handoff launch refuses without a name, without claude on PATH, and w
   )
   assert_eq(code, 7)
   assert_eq(codes(out), ["no_program"])
+  let fails = path_with([handoff_claude()])
+  fails["TRUEFIT_FAULT"] = "fails"
   let (code, out, _) = run(
     ["handoff", "launch", "--file", file, "--name", "x", "--write"],
-    env=path_with([handoff_claude(1)]),
+    env=fails,
   )
   assert_eq(code, 7)
   assert_eq(codes(out), ["program_failed"])
@@ -767,7 +773,7 @@ async test "wizard check answers bash -n, shellcheck absent or clean, the librar
   assert_false(@fs.can_execute(file))
   let (code, out, _) = run(
     ["wizard", "check", "--file", file, "--write"],
-    env=path_with([fake("shellcheck", "exit 0")]),
+    env=path_with([standin("shellcheck")]),
   )
   assert_eq(code, 0, msg=out)
   assert_eq(field(out, "shellcheck"), "clean")
@@ -808,13 +814,12 @@ async test "wizard check refuses an edited library, a wrong stage count, a synta
   assert_eq(field(out, "bash_n"), "failed")
   // shellcheck finds issues.
   put("/", file[1:].to_owned(), text)
-  let (code, out, _) = run(
-    ["wizard", "check", "--file", file],
-    env=path_with([fake("shellcheck", "echo 'SC2086: quote this'\nexit 1")]),
-  )
+  let findings = path_with([standin("shellcheck")])
+  findings["TRUEFIT_FAULT"] = "findings"
+  let (code, out, _) = run(["wizard", "check", "--file", file], env=findings)
   assert_eq(code, 8)
   assert_eq(codes(out), ["found"])
-  assert_eq(field(out, "shellcheck_output"), "SC2086: quote this")
+  assert_true(str(field(out, "shellcheck_output")).contains("SC2086"), msg=out)
   // No bash on PATH.
   let (code, out, _) = run(
     ["wizard", "check", "--file", file],

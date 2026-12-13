@@ -1,6 +1,60 @@
 ///|
-/// A directory holding one program `name`, a shell script running `body`:
-/// a stand-in for a program the tool runs, answering as the test needs.
+/// What a stand-in answers a call whose words, joined by spaces, match
+/// `when`, a shell `case` pattern: the world a test gives it.
+struct Answer {
+  when : String
+  out : String
+  err : String
+  exit : Int32
+}
+
+///|
+fn answer(
+  when : String,
+  out~ : String = "",
+  err~ : String = "",
+  exit~ : Int32 = 0,
+) -> Answer {
+  { when, out, err, exit, }
+}
+
+///|
+/// A directory holding the stand-in of the program `name`, linked from
+/// tests/standins/, where truefit.toml holds each to its real program. It
+/// answers first from `answers`, then as its program does
+/// (tests/lib/standin.sh); `recorded` reads what it was asked.
+async fn standin(name : String, answers~ : Array[Answer] = []) -> String {
+  let dir = scratch()
+  @process.run("ln", [
+    "-s",
+    @fs.realpath("tests/standins/" + name),
+    dir + "/" + name,
+  ])
+  |> ignore
+  let table = dir + "/" + name + ".answers"
+  @fs.mkdir(table)
+  for i, a in answers {
+    let entry = table + "/\{100 + i}"
+    @fs.write_text(entry + ".when", a.when, create_mode=CreateOrTruncate)
+    @fs.write_text(entry + ".out", a.out, create_mode=CreateOrTruncate)
+    @fs.write_text(entry + ".err", a.err, create_mode=CreateOrTruncate)
+    @fs.write_text(entry + ".exit", "\{a.exit}", create_mode=CreateOrTruncate)
+  }
+  dir
+}
+
+///|
+/// What the stand-in `name` linked in `dir` recorded of its calls: `calls`
+/// (each call's words on a line), `argv` (the last call's, one a line) or
+/// `pwd`; empty when it was not run.
+async fn recorded(dir : String, name : String, record : String) -> String {
+  text_of(dir, name + ".answers/" + record)
+}
+
+///|
+/// A directory holding `name`, a shell script running `body`: a program of
+/// the person's own (the command `--exports` or `--check` gives), which no
+/// real program answers for.
 async fn fake(name : String, body : String) -> String {
   let dir = scratch()
   let path = dir + "/" + name
@@ -213,7 +267,7 @@ async test "setup remote answers the commands it runs, wires origin and checks g
     "git init", "git remote add origin https://github.com/someone/project",
   ])
   assert_false(@fs.exists(dir + "/.git"))
-  let gh = fake("gh", "echo \"name: someone/project\"")
+  let gh = standin("gh", answers=[answer("*", out="name: someone/project\n")])
   let (code, out, err) = run(
     ["setup", "remote", "--dir", dir, "--url", url, "--write"],
     env=path_with([gh]),
@@ -276,7 +330,9 @@ async test "setup migrate refuses a target that exists: conflict, exit 5" {
 ///|
 async test "setup labels answers the labels gh lacks and the lines that create them" {
   let dir = configured("github", labels="default")
-  let gh = fake("gh", "printf 'needs-triage\\nbug\\nwontfix\\n'")
+  let gh = standin("gh", answers=[
+    answer("*", out="needs-triage\nbug\nwontfix\n"),
+  ])
   let (code, out, err) = run(
     ["setup", "labels", "--dir", dir],
     env=path_with([gh]),

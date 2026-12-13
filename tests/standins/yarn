@@ -1,0 +1,27 @@
+#!/bin/sh
+# A stand-in of `yarn`: `run <script>` and `<bin>` as yarn runs them; `add`
+# installs nothing, and with TRUEFIT_FAULT=offline fails as yarn does with
+# no network.
+. "$(dirname "$(readlink "$0" || printf '%s' "$0")")/../lib/standin.sh"
+case "$1" in
+add | remove)
+    if [ "${TRUEFIT_FAULT:-}" = offline ]; then
+        echo 'error An unexpected error occurred: "https://registry.yarnpkg.com/x: getaddrinfo ENOTFOUND registry.yarnpkg.com".' >&2
+        exit 1
+    fi
+    exit 0
+    ;;
+run)
+    shift
+    script=$(standin_project_script "$1")
+    if [ -z "$script" ]; then
+        printf 'error Command "%s" not found.\n' "$1" >&2
+        exit 1
+    fi
+    shift
+    standin_project_run "$script" "$@"
+    ;;
+esac
+standin_project_bin "$@"
+printf 'error Command "%s" not found.\n' "$1" >&2
+exit 1
