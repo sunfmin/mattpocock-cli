@@ -1,0 +1,29 @@
+{
+  "tip": "200697293c45bd096bb325076ee2051d0094944c",
+  "from": "9ec909b7d938d11f8269b00c222b289b7e462613",
+  "pool": 570,
+  "drawn": {
+    "moonbit": [
+      {
+        "name": "inventory/coverage.mbt:59:13: replace == with != in command_of [m-436cb0c72c2f382a]",
+        "outcome": "killed"
+      },
+      {
+        "name": "core/review.mbt:322:32: replace || with && in spec_candidates [m-0d66a768bea92f8b]",
+        "outcome": "killed"
+      },
+      {
+        "name": "core/tree.mbt:254:32: replace && with || in Tree::answer [m-4bb5bf3dab89ea12]",
+        "outcome": "killed"
+      },
+      {
+        "name": "inventory/topics.mbt:166:13: replace name.has_suffix(\".yaml\") || name.has_suffix(\".yml\") with false in supporting_text [m-09b7b3a763912915]",
+        "outcome": "survived"
+      },
+      {
+        "name": "core/tickets.mbt:251:8: replace !lacks.is_empty() with false in Tickets::plan [m-23f4b6321f1bc4c8]",
+        "outcome": "killed"
+      }
+    ]
+  }
+}

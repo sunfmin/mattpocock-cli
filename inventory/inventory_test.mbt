@@ -136,3 +136,19 @@ test "the wizard's .env and secret steps are judgements, never commands" {
     assert_true(step is Judge(_, _), msg=step.title())
   }
 }
+
+///|
+test "each planned command counts the steps it would do, across skills" {
+  let base = entries().map(e => {
+    (e.0, e.1, FixedArray::from_array([@inventory.Step::Judge("t", "why")]))
+  })
+  base[0] = (
+    base[0].0,
+    base[0].1,
+    [Plan("a", "tracker read"), Plan("b", "setup check")],
+  )
+  base[1] = (base[1].0, base[1].1, [Plan("c", "tracker read")])
+  let report = @inventory.check(FixedArray::from_array(base), commands, tests)
+  assert_eq(report.plan, 3)
+  assert_eq(report.planned, [("setup check", 1), ("tracker read", 2)])
+}

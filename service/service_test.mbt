@@ -109,6 +109,8 @@ async test "a design tree is worked round by round, settled, reopened and refuse
   |> ignore
   let done = handle(Grill(Next(file~)))
   assert_eq(at(done, "done"), true)
+  guard at(done, "next") is String(confirm) else { fail(done.stringify()) }
+  assert_true(confirm.has_prefix("Every decision is settled."), msg=confirm)
   assert_eq(codes(handle(Grill(Reopen(file~, id="store", dry_run=false)))), [
     "settled_dependants",
   ])
@@ -213,6 +215,10 @@ async test "tickets are ordered, planned, written, removed and refused" {
     Tickets(Remove(file~, feature="f", dir~, label="l", dry_run=false)),
   )
   assert_eq(at(removed, "changed"), true)
+  guard at(removed, "undo") is Array([String(undo)]) else {
+    fail(removed.stringify())
+  }
+  assert_true(undo.has_prefix("mattpocock-cli tickets write "), msg=undo)
   assert_false(@fs.exists(dir + "/.scratch"))
   let nothing = handle(
     Tickets(Remove(file~, feature="f", dir~, label="l", dry_run=false)),
@@ -289,6 +295,13 @@ async test "a review with no spec found says to ask for one, and standards none"
   }
   assert_true(first.has_prefix("Find the spec"), msg=first)
   assert_true(at(review, "standards_prompt").stringify().contains("none found"))
+  // An issue reference alone, with no spec file, is a spec to choose.
+  git(dir, ["commit", "-q", "-am", "Change (#7)"])
+  let referenced = handle(Review(base="HEAD~1", dir~))
+  guard at(referenced, "next") is Array([String(choose), ..]) else {
+    fail(referenced.stringify())
+  }
+  assert_true(choose.has_prefix("Choose the spec"), msg=choose)
 }
 
 ///|
@@ -306,6 +319,13 @@ async test "an upstream checkout is compared with the pin, or refused" {
   let diff = handle(Upstream(checkout=dir, rev="HEAD"))
   assert_eq(at(diff, "edited"), ["skills/misc/README.md"])
   assert_eq(at(diff, "skills"), [])
+  // Two files of one skill name it once.
+  put(dir, "skills/engineering/ask-matt/SKILL.md", "edited\n")
+  put(dir, "skills/engineering/ask-matt/PHASE-BOUNDARIES.md", "edited\n")
+  git(dir, ["commit", "-q", "-am", "edit a skill"])
+  assert_eq(at(handle(Upstream(checkout=dir, rev="HEAD")), "skills"), [
+    "ask-matt",
+  ])
   assert_eq(codes(handle(Upstream(checkout=dir, rev="nope"))), ["bad_ref"])
 }
 

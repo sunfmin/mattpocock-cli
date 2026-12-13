@@ -915,9 +915,22 @@ async test "coverage refuses the inventory a test it names does not hold: covera
 async test "the test names the binary carries are the suite's as its sources hold them" {
   // `coverage` names the tests cmd/main/tests.mbt lists: never a stale list.
   // The fix: scripts/test-list.sh.
+  // The script lists the sources git knows. A copy of the module that is no
+  // checkout of its own (where turtles runs the suite for a mutant) has its
+  // files listed against an empty repository of the test's.
   let ran = @process.run(
     "sh",
-    ["scripts/test-names.sh"],
+    [
+      "-c",
+      (
+        #|GIT_CEILING_DIRECTORIES=$(dirname "$(pwd)") git rev-parse --is-inside-work-tree >/dev/null 2>&1 || {
+        #|  git init -q "$1" && GIT_DIR="$1/.git" GIT_WORK_TREE=$(pwd) && export GIT_DIR GIT_WORK_TREE
+        #|}
+        #|exec sh scripts/test-names.sh
+      ),
+      "sh",
+      scratch(),
+    ],
     stdout=Collect,
     stderr=Collect,
   )

@@ -1,21 +1,29 @@
 {
   "suites": {
     "moonbit": {
-      "prod_lines": 1099,
-      "test_lines": 119,
-      "tests": 9,
+      "prod_lines": 6322,
+      "test_lines": 1431,
+      "tests": 70,
       "failures": 0,
       "test_seconds": 3.053,
-      "covered_lines": 190,
+      "covered_lines": 1249,
       "uncovered_lines": 195
     }
   },
   "loosened": [],
   "kept": [],
+  "kept_mutants": [
+    {
+      "suite": "moonbit",
+      "mutant": "inventory/topics.mbt: replace name.has_suffix(\".yaml\") || name.has_suffix(\".yml\") with false in supporting_text [m-09b7b3a763912915]",
+      "hash": "b16ad01bb65fa7a5",
+      "reason": "equivalent: supporting_text is private and only reached with the pinned upstream supporting files, agents/ aside, and none of those ends in .yaml or .yml, so no input tells the mutant from the original"
+    }
+  ],
   "measured": {
     "moonbit": {
-      "uncovered_lines": 195,
-      "test_seconds": 3.053
+      "uncovered_lines": 239,
+      "test_seconds": 7.075
     }
   }
 }
