@@ -43,6 +43,18 @@ pub fn glossary_terms(String) -> Array[Term]
 
 pub fn glossary_upsert(String, String, String, Array[String]) -> String raise Refuse
 
+pub fn guardrails_command(String) -> String
+
+pub fn guardrails_edit(String, Array[String], Array[String]) -> (String, Array[String]) raise Refuse
+
+pub fn guardrails_has_hook(String, String) -> Bool
+
+pub fn guardrails_patterns(String) -> Array[String]?
+
+pub fn guardrails_script() -> String
+
+pub fn guardrails_settings(String?, String) -> String? raise Refuse
+
 pub fn h1(String) -> String
 
 pub fn host_kind(String) -> String

@@ -1782,21 +1782,21 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Ask scope: this project (.claude/settings.json) or all projects (~/.claude/settings.json)",
         "the user's answer is theirs alone",
       ),
-      Plan(
+      Run(
         "Copy block-dangerous-git.sh to .claude/hooks/ or ~/.claude/hooks/ and chmod +x",
         "guardrails install",
       ),
-      Plan(
+      Run(
         "Merge the PreToolUse Bash hook into the settings file without overwriting other settings",
         "guardrails install",
       ),
       Judge(
         "Ask whether to add or remove blocked patterns", "the user's answer is theirs alone",
       ),
-      Plan(
+      Run(
         "Edit the copied script's DANGEROUS_PATTERNS accordingly", "guardrails install",
       ),
-      Plan(
+      Run(
         "Verify: pipe a git push payload into the script; expect exit 2 and BLOCKED on stderr",
         "guardrails verify",
       ),
