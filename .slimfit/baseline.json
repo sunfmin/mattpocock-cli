@@ -20,6 +20,14 @@
       "end": 1713,
       "hash": "0d6bfbb72f4ef4c0",
       "reason": "run through the built program by cmd/main/tracker_wbtest.mbt (14 tests, e.g. \"tracker read answers a GitHub PR with its diff, an issue with its blockers, and a local ticket\", \"tracker publish answers the gh lines of a batch, blockers first, under its parent, and writes a local file\"), which assert its answers and refusals against the gh stand-in"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/project.mbt",
+      "start": 4,
+      "end": 1050,
+      "hash": "c3075be80c365b61",
+      "reason": "run through the built program by cmd/main/project_wbtest.mbt (24 tests: docs links/urls/coverage/crosslinks/examples, pm detect/add, deepmodules install/scaffold/prove, precommit setup/verify, e.g. \"pm detect answers the manager the lockfiles pick, npm when none, and flags several\"), which assert each answer, write and refusal"
     }
   ],
   "kept_mutants": [
