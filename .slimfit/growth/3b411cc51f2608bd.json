@@ -1,0 +1,10 @@
+{
+  "tree": "a13401e3cf86e31e24caf31f7e4ba7b67421be08+d1fba762150c532c",
+  "lines": 5223,
+  "serves": "mattpocock-cli#1",
+  "considered": "Reusing the help library for the skill topics, one graph package for grill and tickets, derived ToJson where the wire shape allows; the rest is the audit data (about 2100 lines of inventory/audit.mbt, one line per upstream step after formatting) and the five commands' code and help",
+  "reviewer": "codex:01a26e03-ee5c-7620-90f8-33ae29be94e7:default",
+  "author": "claude-code:f50e28b4-60fc-53c6-92d7-c38705293032:opus",
+  "cut": "In core/answer_json.mbt and the corresponding type declarations, derive ToJson for Diff, Board, Named, Waiting, Commit and Smell, keeping the custom encoders where the wire format needs them. In core/core.mbt, define refusal order, codes and help in one table and keep the exit-code proof. In core/request_json.mbt, share the file, feature, dir and label codec across tickets plan, write and remove. In service/service.mbt, share the read-and-decode path for grill and tickets and the git ref-resolution path for review and upstream, preserving each command’s refusals. In core/tree.mbt and graph/graph.mbt, reuse the graph’s open-prerequisite lookup for both frontier and settle.",
+  "answer": "Made all five: derived ToJson for Diff, Board, Named, Waiting, Commit and Smell; one Refusal::entry table of codes and help; one codec for the tickets plan/write/remove fields; shared decoded() and resolve() in service; Tree::answer reads the graph's standing. Net prod lines 6371 to 6322; what remains is the audit table of 530 steps and the commands the issue asks for"
+}
