@@ -287,7 +287,47 @@ pub let tickets_kind : String
 
 pub fn tickets_mark(@json.Json, String, String) -> (@json.Json, String) raise Refuse
 
+pub fn tracker_append_comment(String, String) -> String
+
+pub fn tracker_blockers(String) -> Array[String]
+
+pub fn tracker_claim_record(String?, String, String, String) -> String raise Refuse
+
+pub fn tracker_closed_status(String) -> Bool
+
+pub fn tracker_comment_body(String, Bool) -> String raise Refuse
+
+pub let tracker_disclaimer : String
+
+pub fn tracker_edges(Tickets, Array[(String, String)]) -> Array[(String, Array[String])] raise Refuse
+
+pub fn tracker_export(Array[TrackerItem]) -> @json.Json
+
+pub fn tracker_field_value(String, String) -> String
+
+pub fn tracker_gh_native(String) -> Bool
+
+pub fn tracker_int(String) -> Int32 raise Refuse
+
+pub fn tracker_issue_body(Ticket, String) -> String
+
 pub fn tracker_kind(String) -> String
+
+pub fn tracker_lead(String, Array[String]) -> String
+
+pub fn tracker_number(String) -> String raise Refuse
+
+pub fn tracker_part_of(String) -> String
+
+pub fn tracker_publish_order(Tickets) -> Array[Ticket] raise Refuse
+
+pub fn tracker_set_field(String, String, String) -> String
+
+pub fn tracker_task_refs(String) -> Array[String]
+
+pub fn tracker_ticket(String) -> TrackerTicket
+
+pub fn tracker_type(Array[String]) -> String
 
 pub let tree_kind : String
 
@@ -780,6 +820,23 @@ pub(all) enum TicketsVerb {
   Plan(file~ : String, feature~ : String, dir~ : String, label~ : String)
   Write(file~ : String, feature~ : String, dir~ : String, label~ : String, dry_run~ : Bool)
   Remove(file~ : String, feature~ : String, dir~ : String, label~ : String, dry_run~ : Bool)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TrackerItem {
+  id : String
+  title : String
+  closed : Bool
+  assigned : Bool
+  blocked_by : FixedArray[String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TrackerTicket {
+  title : String
+  status : String
+  kind : String
+  blocked_by : FixedArray[String]
 }
 
 #derive(Eq, @debug.Debug)
