@@ -62,6 +62,14 @@
       "reason": "equivalent: supporting_text is private and only reached with the pinned upstream supporting files, agents/ aside, and none of those ends in .yaml or .yml, so no input tells the mutant from the original"
     }
   ],
+  "kept_levels": [
+    {
+      "suite": "moonbit",
+      "metric": "uncovered_lines",
+      "level": 6574.0,
+      "reason": "the rise is mattpocock-cli#1 landing the CLI itself (all 40 skills as commands, 9ec909b..7a36c37, prod_lines 1099 to 23206), measured first at the mutants landings; its commands run in cmd/main's tests through the built binary, which coverage does not see, and the large spans of it are kept as asserted there (service/tracker, project, repair, craft, core/project_docs)"
+    }
+  ],
   "measured": {
     "moonbit": {
       "uncovered_lines": 6574,
