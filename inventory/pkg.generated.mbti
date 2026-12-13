@@ -11,6 +11,12 @@ pub fn audit_of(String) -> FixedArray[Step]?
 
 pub fn body(String) -> String
 
+pub fn check(FixedArray[(String, String, FixedArray[Step])], Array[String], Array[String]) -> Coverage
+
+pub fn coverage(Array[String], Array[String]) -> Coverage
+
+pub fn digests() -> Array[(String, String)]
+
 pub fn maturity(Skill) -> String
 
 pub fn skills() -> Array[Skill]
@@ -22,6 +28,31 @@ pub fn topics(String) -> Array[@help.Topic]
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Coverage {
+  revision : String
+  skills : FixedArray[SkillCoverage]
+  run : Int32
+  plan : Int32
+  judge : Int32
+  planned : FixedArray[(String, Int32)]
+  gaps : FixedArray[Gap]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Covered {
+  step : Step
+  tests : FixedArray[String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Gap {
+  kind : String
+  name : String
+  message : String
+  fix : String
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) enum Group {
   Engineering
@@ -42,6 +73,12 @@ pub(all) struct Skill {
   by_hand : Bool
   supporting : FixedArray[String]
   digest : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SkillCoverage {
+  skill : Skill
+  steps : FixedArray[Covered]
 }
 
 #derive(Eq, @debug.Debug)

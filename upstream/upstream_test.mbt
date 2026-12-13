@@ -19,3 +19,10 @@ test "every pinned file is the text its blob id names" {
   }
   assert_eq(stale, [])
 }
+
+///|
+test "lexical orders as a dictionary does, not shortest first" {
+  let names = ["tdd", "git-guardrails", "new-skill", "a", "ab"]
+  names.sort_by(@upstream.lexical)
+  assert_eq(names, ["a", "ab", "git-guardrails", "new-skill", "tdd"])
+}

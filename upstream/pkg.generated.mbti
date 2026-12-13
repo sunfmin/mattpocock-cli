@@ -12,6 +12,8 @@ pub let files : FixedArray[File]
 
 pub fn find(String) -> File?
 
+pub fn lexical(String, String) -> Int32
+
 pub let repository : String
 
 pub let revision : String

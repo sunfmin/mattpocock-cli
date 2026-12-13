@@ -112,3 +112,16 @@ fn sha1(message : Array[Byte]) -> String {
 fn rotate(x : UInt32, n : Int32) -> UInt32 {
   (x << n) | (x >> (32 - n))
 }
+
+///|
+/// `a` against `b` as a dictionary orders them, character by character:
+/// MoonBit's own `compare` on strings puts a shorter one first.
+pub fn lexical(a : String, b : String) -> Int32 {
+  let n = if a.length() < b.length() { a.length() } else { b.length() }
+  for i in 0..<n {
+    if a[i] != b[i] {
+      return a[i].to_int() - b[i].to_int()
+    }
+  }
+  a.length() - b.length()
+}

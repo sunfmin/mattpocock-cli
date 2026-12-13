@@ -198,3 +198,32 @@ pub fn Graph::order(self : Graph) -> Array[Item] {
   }
   out
 }
+
+///|
+/// How many of `total` items are still open when `closed` are closed: never
+/// negative, never more than there are.
+pub fn open_count(
+  total : Int32,
+  closed : Int32,
+) -> Int32 where {
+  proof_require: 0 <= closed && closed <= total,
+  proof_ensure: result => 0 <= result && result <= total,
+} {
+  total - closed
+}
+
+///|
+/// The digits of a ticket's number in a plan of `count` tickets: two, as
+/// `01`, until a hundred, then three.
+pub fn number_width(
+  count : Int32,
+) -> Int32 where {
+  proof_require: 0 <= count,
+  proof_ensure: result => 2 <= result && result <= 3,
+} {
+  if count > 99 {
+    3
+  } else {
+    2
+  }
+}
