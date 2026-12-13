@@ -12,6 +12,16 @@
   },
   "loosened": [],
   "kept": [],
+  "kept_spans": [
+    {
+      "suite": "moonbit",
+      "file": "service/tracker.mbt",
+      "start": 7,
+      "end": 1713,
+      "hash": "0d6bfbb72f4ef4c0",
+      "reason": "run through the built program by cmd/main/tracker_wbtest.mbt (14 tests, e.g. \"tracker read answers a GitHub PR with its diff, an issue with its blockers, and a local ticket\", \"tracker publish answers the gh lines of a batch, blockers first, under its parent, and writes a local file\"), which assert its answers and refusals against the gh stand-in"
+    }
+  ],
   "kept_mutants": [
     {
       "suite": "moonbit",
