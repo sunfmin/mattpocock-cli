@@ -968,7 +968,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Plan(
         "Assemble the spec in the template's sections, in order", "spec assemble",
       ),
-      Plan(
+      Run(
         "Flag file paths or code snippets in the spec (prototype-derived decision snippets excepted)",
         "paths check",
       ),
@@ -1031,7 +1031,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Work the frontier: tickets whose blockers are all done", "tickets ready",
       ),
       Plan("Never close or modify the parent issue", "tracker link"),
-      Plan(
+      Run(
         "Flag file paths and code snippets in tickets (prototype-derived decision snippets excepted)",
         "paths check",
       ),
@@ -1053,22 +1053,22 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Check the role-to-label mapping is configured; if not, tell the user to run /setup-matt-pocock-skills",
         "setup check",
       ),
-      Plan(
+      Run(
         "Enforce exactly one category and one state role; flag conflicting state roles before anything else",
         "triage transition",
       ),
-      Plan(
+      Run(
         "Validate transitions (unlabeled to needs-triage, onward; needs-info back) and flag unusual ones",
         "triage transition",
       ),
       Judge(
         "Interpret the maintainer's natural-language request", "the request is free prose",
       ),
-      Plan(
+      Run(
         "Show what needs attention: unlabeled, needs-triage, needs-info with reporter activity, oldest first, counts",
         "triage queue",
       ),
-      Plan(
+      Run(
         "With PRs in scope, include external PRs tagged [PR]/[issue], per the tracker's external-author rule",
         "triage queue",
       ),
@@ -1079,7 +1079,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Gather: read the full issue or PR (body, comments, labels, author, dates, diff)",
         "tracker read",
       ),
-      Plan(
+      Run(
         "Parse prior triage notes so resolved questions aren't re-asked", "triage notes",
       ),
       Run(
@@ -1089,7 +1089,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Redundancy check: search for an existing implementation by domain concept and report where you looked",
         "matching a request to code by concept, not wording, is interpretation",
       ),
-      Plan("Prior rejection: read every .out-of-scope/*.md", "outofscope list"),
+      Run("Prior rejection: read every .out-of-scope/*.md", "outofscope list"),
       Judge(
         "Match the request to an out-of-scope concept by similarity and surface it to the maintainer",
         "OUT-OF-SCOPE.md says matching is by concept, not keyword",
@@ -1113,7 +1113,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "ready-for-agent: write the agent brief: durable, behavioural, testable criteria, explicit scope",
         "AGENT-BRIEF.md's principles are writing judgments",
       ),
-      Plan(
+      Run(
         "Check the brief has every template field and names no file paths or line numbers",
         "brief check",
       ),
@@ -1124,11 +1124,11 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "needs-info: write specific, actionable questions and capture what grilling settled",
         "writing good questions is prose",
       ),
-      Plan(
+      Run(
         "needs-info: render the triage notes in the template (established so far / still need from @reporter)",
         "triage notes",
       ),
-      Plan(
+      Run(
         "Post the brief or notes and apply the outcome's state role", "triage transition",
       ),
       Judge(
@@ -1139,7 +1139,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "wontfix: write the closing comment (where it lives, or a polite explanation)",
         "the comment is prose",
       ),
-      Plan(
+      Run(
         "Rejected enhancement: create or append .out-of-scope/<concept>.md Prior requests, link it from the comment",
         "outofscope record",
       ),
@@ -1150,11 +1150,11 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Plan(
         "wontfix: post the comment, then close with the wontfix role", "tracker close",
       ),
-      Plan(
+      Run(
         "Reconsidered concept: delete its .out-of-scope file; the new issue goes through normal triage",
         "outofscope record",
       ),
-      Plan(
+      Run(
         "Quick override: preview the role changes, comment and close, then apply them without grilling",
         "triage transition",
       ),
@@ -1162,7 +1162,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Quick override to ready-for-agent: ask whether they want an agent brief",
         "the answer is the maintainer's",
       ),
-      Plan(
+      Run(
         "Resuming: read prior triage notes and whether the reporter has replied since",
         "triage notes",
       ),
@@ -1197,7 +1197,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Chart 2: map the frontier breadth-first; with no fog, stop and ask the user how to proceed",
         "whether the way is already clear is judgment",
       ),
-      Plan(
+      Run(
         "Chart 3: create the map issue labelled wayfinder:map with the map body's five sections",
         "map create",
       ),
@@ -1256,7 +1256,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Work 4: write the resolution answer and its one-line gist", "the answer is the decision itself",
       ),
-      Plan(
+      Run(
         "Work 4: post the resolution comment, close the ticket, add a name-linked gist under ## Decisions so far",
         "map record",
       ),
@@ -1265,13 +1265,13 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "what is now specifiable is judgment",
       ),
       Plan("Work 5: create-then-wire new tickets", "tracker link"),
-      Plan(
+      Run(
         "Work 5: clear each graduated patch from Not yet specified", "map record",
       ),
       Judge(
         "Work 5: rule tickets beyond the destination out of scope", "scope against the destination is judgment",
       ),
-      Plan(
+      Run(
         "Out of scope: close the ticket and add a gist-plus-why line under ## Out of scope",
         "map record",
       ),
