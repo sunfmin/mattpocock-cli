@@ -208,11 +208,14 @@ impl @help.Command for Command with fn help(self) {
           #|
           #|## Refusals
           #|
-          #|A bad ref or an empty change fails here, not inside two sub-agents: `bad_ref`, `empty_change` (no diff and no untracked file); `not_a_repo`; `no_git`; `usage` without `--base`: ask the person for the fixed point.
+          #|`review aggregate --standards <file>|- [--spec <file>|-]` is step 5: it takes the two sub-agents' reports and answers them verbatim under `## Standards` and `## Spec`, never merged or reranked. Without `--spec` (the Spec sub-agent skipped: there is no spec) it puts "no spec available" under `## Spec`. It writes nothing. `{"text": "## Standards\n\n…\n\n## Spec\n\n…\n", "spec": true, "next": "…"}`: present `text` as it is, then end with your one-line summary.
+          #|
+          #|A bad ref or an empty change fails here, not inside two sub-agents: `bad_ref`, `empty_change` (no diff and no untracked file); `not_a_repo`; `no_git`; `usage` without `--base`: ask the person for the fixed point. `review aggregate` refuses `usage` without `--standards`, `invalid` for an empty report, `unreadable` for a file it cannot read.
         ),
         args=[
           @help.Arg::positional("verb", help="What to do.", values=[
             ("prepare", "Reads the change and assembles both reviews' prompts."),
+            ("aggregate", "Answers both reports under their headings."),
           ]),
           @help.Arg::option(
             "base",
@@ -222,6 +225,14 @@ impl @help.Command for Command with fn help(self) {
             "dir",
             help="A directory in the repository to review.",
             default=".",
+          ),
+          @help.Arg::option(
+            "standards",
+            help="The Standards sub-agent's report: a file, or `-` for stdin.",
+          ),
+          @help.Arg::option(
+            "spec",
+            help="The Spec sub-agent's report: a file, or `-` for stdin; leave it out when there is no spec.",
           ),
         ],
       )

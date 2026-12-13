@@ -121,11 +121,11 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Spec sub-agent: report missing/partial requirements, scope creep, and wrong-looking implementations",
         "deciding whether code meets a requirement needs reading both",
       ),
-      Plan(
+      Run(
         "Skip the Spec sub-agent when no spec exists and note it in the final report",
         "review aggregate",
       ),
-      Plan(
+      Run(
         "Present both reports verbatim under ## Standards and ## Spec, without merging or reranking",
         "review aggregate",
       ),
@@ -183,7 +183,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "DESIGN-IT-TWICE 2: write each sub-agent's technical brief (files, coupling, category, what sits behind the seam)",
         "describing the coupling and what sits behind the seam needs understanding the code",
       ),
-      Plan(
+      Run(
         "DESIGN-IT-TWICE 2: assemble 3-4 prompts, one fixed design constraint each, with SKILL.md and GLOSSARY.md vocabulary",
         "design prompts",
       ),
@@ -507,7 +507,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Scope: take the direction the user named (a module, subsystem, pain point), if any",
         "the direction is the user's",
       ),
-      Plan(
+      Run(
         "Otherwise rank hot spots: files and areas changed most over a stretch of git log",
         "architecture hotspots",
       ),
@@ -521,7 +521,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Apply the deletion test to every suspected shallow module", "see codebase-design: imagining deletion needs understanding the code",
       ),
-      Plan(
+      Run(
         "Write the HTML-REPORT scaffold to <tmpdir>/architecture-review-<timestamp>.html",
         "architecture report",
       ),
@@ -533,7 +533,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Draw each before/after diagram (Mermaid, boxes, cross-section, mass, call-graph collapse)",
         "choosing and drawing the view that shows the shallowness is design",
       ),
-      Plan(
+      Run(
         "Render each card in the HTML-REPORT layout: badges, mono file list, wins of at most 6 words, ADR callout",
         "architecture report",
       ),
@@ -544,7 +544,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "End with a Top recommendation: which candidate first and why", "ranking candidates is judgment",
       ),
-      Plan(
+      Run(
         "Open the report for the user and give its absolute path", "file open",
       ),
       Judge(
@@ -577,7 +577,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
     "pr",
     "277f4c7f5a3a6ed5dc42829af498b9d56d1ecc46",
     [
-      Plan(
+      Run(
         "Lay the body out in the template: ## Summary, ## Evidence (Before/After), ## Merge Danger (Door, Blast Radius)",
         "pr assemble",
       ),
@@ -642,7 +642,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Capture: fold any validated decision into the real code", "folding a decision into production code is authoring",
       ),
-      Plan(
+      Run(
         "Capture: commit the prototype to a throwaway prototype/<name> branch off main, pointer on the implementation issue",
         "branch capture",
       ),
@@ -661,7 +661,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "LOGIC 3: label everything in domain language for a non-developer", "translating code into the business's words needs understanding both",
       ),
-      Plan(
+      Run(
         "LOGIC 3: build the one-file shell: title, state panel, free-play buttons, walkthrough tabs that reset state",
         "prototype shell",
       ),
@@ -669,7 +669,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "LOGIC 3: choose scenarios showing the awkward cases: happy path, tricky edge, an illegal attempt",
         "which cases are awkward is a judgment about the model",
       ),
-      Plan("LOGIC 4: hand the file over or open it for them", "file open"),
+      Run("LOGIC 4: hand the file over or open it for them", "file open"),
       Judge(
         "LOGIC 4: add new actions or scenarios the user asks for", "extending the model is authoring",
       ),
@@ -705,7 +705,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "UI 6: fold the winner into the page or promote it to a real route, rewritten properly",
         "rewriting prototype code for production is authoring",
       ),
-      Plan(
+      Run(
         "UI 6: move the full variant set and switcher onto the throwaway branch, out of main",
         "branch capture",
       ),
@@ -965,7 +965,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Synthesise the spec from the conversation without interviewing: problem, solution, long user stories, decisions",
         "synthesis of a conversation is writing",
       ),
-      Plan(
+      Run(
         "Assemble the spec in the template's sections, in order", "spec assemble",
       ),
       Run(
@@ -1223,7 +1223,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Chart 5: resolve each research ticket in a parallel fresh subagent using research",
         "research is reading and judging sources",
       ),
-      Plan(
+      Run(
         "Chart 5: capture findings on a pushed research/<name> branch, no PR, with a pointer from the ticket",
         "branch capture",
       ),
@@ -2022,7 +2022,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Quizzes: every answer the same number of words (and characters); the correct position varies",
         "quiz check",
       ),
-      Plan("Open the lesson for the user with a CLI command", "file open"),
+      Run("Open the lesson for the user with a CLI command", "file open"),
       Judge(
         "Create reference documents (cheat sheets, glossaries) and adhere to a glossary once made",
         "compressing a lesson into reference is writing",

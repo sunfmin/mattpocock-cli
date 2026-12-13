@@ -3,6 +3,20 @@
 ///|
 /// The suite's test names, as the sources held them.
 let test_names : Array[String] = [
+  "review aggregate answers both reports verbatim, and no spec available without one",
+  "review aggregate refuses no Standards report, and an empty one", "spec assemble answers the template's sections in order, the stories numbered, and writes --out",
+  "spec assemble refuses a missing section, an unknown one and a story out of shape, every fault at once",
+  "pr assemble answers pr's template filled, optional lines dropped or kept", "pr assemble refuses a door neither one-way nor two-way, a multi-word blast radius and a missing field",
+  "design prompts answers one prompt per constraint, verbatim, with both vocabularies and the five outputs",
+  "design prompts refuses an empty brief and five agents", "architecture hotspots answers the most touched files and directories and the scatter share",
+  "architecture hotspots refuses a repository with no commits, git missing, and no repository",
+  "architecture report answers the scaffold with each card and the top recommendation, written under TMPDIR",
+  "architecture report refuses a long win, an unknown badge, a script and a top naming no card, every fault at once",
+  "file open answers the absolute path, run by the platform's opener", "file open refuses the opener missing, a failing opener and a file not there",
+  "branch capture answers a preview, then commits onto the throwaway branch without switching, and the push and comment lines",
+  "branch capture refuses main, a branch with other content, nothing to capture and git missing",
+  "prototype shell answers the one-file shell around the module, previewed, then written",
+  "prototype shell refuses a module that reaches the page and a step naming no action, writing nothing",
   "context find answers a map's contexts and the ADRs with their titles, ranked by area",
   "context find refuses a verb it does not have: usage, exit 2", "vocab check answers a text in the canonical terms with no hit",
   "vocab check refuses the avoided words and a miscased term, every hit at once: found, exit 8",
@@ -77,6 +91,7 @@ let test_names : Array[String] = [
   "map create answers the local map with its five sections in order, and the gh line on GitHub",
   "map create refuses an empty Destination: invalid, writing nothing", "map record answers a decision, a cleared patch and a ruled-out ticket, locally and as gh lines",
   "map record refuses an out-of-scope ticket under Decisions, a bare-id title, a fog line not there and gh missing",
+  "the fixed text of the author commands is the pinned upstream's", "a remote's web address, from each URL form",
   "a request is its command under `command`", "an answer is its fields alone, and reads back",
   "a refusal exits with its code, an answer 0", "an optional field is its value or null, never MoonBit's array",
   "every request reads back as written", "a shell word is quoted only when it must be",
