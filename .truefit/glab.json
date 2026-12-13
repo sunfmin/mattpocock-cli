@@ -1,0 +1,15 @@
+{
+  "by": "truefit 0.1.49",
+  "cases": {
+    "not-logged-in": "agree"
+  },
+  "date": "2026-12-13",
+  "digest": "60473a6eee206a889dfb57cf5de6faeda97663d4be630ade5c881a0392ebfd4f",
+  "inputs": {
+    "tests/lib/standin.sh": "6c28f9e575682b12aa4000db8a7ea445125ee853646525bf6ec06a333b42bdee",
+    "tests/standins/glab": "d31751039477079037e113035397de90006b1f658dc50d3d0d45590c329af38f",
+    "truefit.toml [[standin]]": "defa1491ee7e91cb44f9b996e5263c16c66430983189ed6ace9a450889c20be4"
+  },
+  "target": null,
+  "version": "glab 1.138.0 (5babdc6de)"
+}
