@@ -41,7 +41,7 @@ impl @help.Command for Command with fn help(self) {
 ///|
 /// The binary's manual, assembled from the help written on each type.
 fn manual() -> @help.Help[Command] {
-  @help.Help::new(
+  let manual = @help.Help::new(
     @core.binary,
     text=(
       #|An unofficial CLI for agents working with Matt Pocock's skills for design interviews, ticket planning and code review.
@@ -54,6 +54,10 @@ fn manual() -> @help.Help[Command] {
     ),
     commands=[Doctor, Help],
   ).table("refusal", @core.Refusal::all())
+  for topic in @inventory.topics(@core.binary) {
+    manual.topic(topic) |> ignore
+  }
+  manual
 }
 
 ///|

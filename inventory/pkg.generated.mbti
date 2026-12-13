@@ -1,0 +1,57 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "mattpocock-cli/inventory"
+
+import {
+  "mattpocock-cli/help",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn audit_of(String) -> FixedArray[Step]?
+
+pub fn body(String) -> String
+
+pub fn maturity(Skill) -> String
+
+pub fn skills() -> Array[Skill]
+
+pub fn step_line(String, Step) -> String
+
+pub fn topics(String) -> Array[@help.Topic]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Group {
+  Engineering
+  Productivity
+  Misc
+  InProgress
+}
+pub fn Group::all() -> FixedArray[Self]
+pub fn Group::name(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Skill {
+  name : String
+  group : Group
+  path : String
+  description : String
+  listed : Bool
+  by_hand : Bool
+  supporting : FixedArray[String]
+  digest : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Step {
+  Run(String, String)
+  Plan(String, String)
+  Judge(String, String)
+}
+pub fn Step::title(Self) -> String
+
+// Type aliases
+
+// Traits
