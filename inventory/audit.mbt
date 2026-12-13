@@ -84,7 +84,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Spec source 1: collect issue references (#123, Closes #45, !67) from the commit messages",
         "review prepare",
       ),
-      Plan(
+      Run(
         "Fetch each referenced issue's body and comments through the tracker doc's workflow",
         "tracker read",
       ),
@@ -405,7 +405,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Read the spec and tickets to understand the task graph", "understanding what each ticket asks needs reading its prose",
       ),
-      Plan(
+      Run(
         "Export the spec's tickets with their blocking edges and states from the tracker into tickets.json",
         "tracker export",
       ),
@@ -455,7 +455,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Draft PR: comment the review's reports on it and mark it ready for review",
         "integration pr",
       ),
-      Plan(
+      Run(
         "No PR: resolve each ticket the way the tracker closes work and report the integration branch",
         "tracker close",
       ),
@@ -467,7 +467,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
     "implement",
     "216cf01cb6c8067d19da097896c2bd0ecb8d2e3f",
     [
-      Plan(
+      Run(
         "Fetch a passed ticket reference (and its spec) from the tracker and state its title",
         "tracker read",
       ),
@@ -880,7 +880,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Step 5: report completion and that docs/agents/*.md may be edited directly",
         "setup write",
       ),
-      Plan(
+      Run(
         "Seed rule (GitHub): before the first issue create, check gh repo view --json nameWithOwner; refuse mattpocock/skills",
         "tracker publish",
       ),
@@ -972,7 +972,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Flag file paths or code snippets in the spec (prototype-derived decision snippets excepted)",
         "paths check",
       ),
-      Plan(
+      Run(
         "Publish the spec to the tracker with the ready-for-agent label", "tracker publish",
       ),
     ],
@@ -986,7 +986,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Check the tracker and triage labels are configured; if not, tell the user to run /setup-matt-pocock-skills",
         "setup check",
       ),
-      Plan(
+      Run(
         "If a reference was passed, fetch its full body and comments", "tracker read",
       ),
       Run(
@@ -1019,18 +1019,18 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Local tracker: write one file per ticket at .scratch/<slug>/issues/<NN>-<slug>.md, blockers first",
         "tickets write",
       ),
-      Plan(
+      Run(
         "Real tracker: publish one issue per ticket in dependency order with ready-for-agent, from the issue template",
         "tracker publish",
       ),
-      Plan(
+      Run(
         "Real tracker: wire native blocking links (else Blocked by sections) and sub-issues of a source issue",
         "tracker link",
       ),
       Run(
         "Work the frontier: tickets whose blockers are all done", "tickets ready",
       ),
-      Plan("Never close or modify the parent issue", "tracker link"),
+      Run("Never close or modify the parent issue", "tracker link"),
       Plan(
         "Flag file paths and code snippets in tickets (prototype-derived decision snippets excepted)",
         "paths check",
@@ -1042,10 +1042,10 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
     "triage",
     "142fc8d6a65a4d695f863b16ae631cf99d1194d7",
     [
-      Plan(
+      Run(
         "Resolve a bare #42 to an issue or a PR per the tracker config", "tracker read",
       ),
-      Plan(
+      Run(
         "Prefix every comment or issue posted during triage with the AI disclaimer",
         "tracker comment",
       ),
@@ -1075,7 +1075,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Give a one-line summary per item and let the maintainer pick", "summarising an issue is writing; the pick is theirs",
       ),
-      Plan(
+      Run(
         "Gather: read the full issue or PR (body, comments, labels, author, dates, diff)",
         "tracker read",
       ),
@@ -1147,7 +1147,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Rejected enhancement: write a substantive, durable reason and a kebab-case concept name",
         "OUT-OF-SCOPE.md asks for a reason that is substantive, not 'we don't want this'",
       ),
-      Plan(
+      Run(
         "wontfix: post the comment, then close with the wontfix role", "tracker close",
       ),
       Plan(
@@ -1211,11 +1211,11 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Choose each ticket's type: research, prototype, grilling or task", "the type follows from what the question needs",
       ),
-      Plan(
+      Run(
         "Chart 4: create the specifiable tickets as child issues with a ## Question body and wayfinder:<type> label",
         "tracker publish",
       ),
-      Plan(
+      Run(
         "Chart 4: second pass: wire blocking edges and cross-references with real ids",
         "tracker link",
       ),
@@ -1227,11 +1227,11 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Chart 5: capture findings on a pushed research/<name> branch, no PR, with a pointer from the ticket",
         "branch capture",
       ),
-      Plan(
+      Run(
         "Resolve at most one non-research ticket per session; charting resolves none",
         "tracker claim",
       ),
-      Plan(
+      Run(
         "Work 1: load the map body and export its children (state, assignee, blockers) to tickets.json",
         "tracker export",
       ),
@@ -1239,10 +1239,10 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Work 2: without a named ticket, take the first frontier ticket in map order",
         "tickets ready",
       ),
-      Plan(
+      Run(
         "Work 2: claim it by assigning it to yourself before any work", "tracker claim",
       ),
-      Plan(
+      Run(
         "Work 3: read the ticket's wayfinder:<type> label; fetch related or closed tickets' bodies on demand",
         "tracker read",
       ),
@@ -1264,7 +1264,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Work 5: surface new tickets and graduate fog the answer made specifiable",
         "what is now specifiable is judgment",
       ),
-      Plan("Work 5: create-then-wire new tickets", "tracker link"),
+      Run("Work 5: create-then-wire new tickets", "tracker link"),
       Plan(
         "Work 5: clear each graduated patch from Not yet specified", "map record",
       ),

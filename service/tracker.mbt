@@ -1494,6 +1494,12 @@ async fn tracker_export_local(
 ) -> Array[@core.TrackerItem] {
   let issues = join(dir, feature + "/issues")
   let files = names(issues).filter(n => n.has_suffix(".md"))
+  // By number: a String sorts shorter first.
+  files.sort_by_key(n => {
+    @core.tracker_int(tracker_local_number(n)) catch {
+      _ => 0
+    }
+  })
   if files.is_empty() {
     @core.refuse(
       NoSuchId,

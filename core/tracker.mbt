@@ -149,12 +149,13 @@ pub fn tracker_ticket(text : String) -> TrackerTicket {
 
 ///|
 /// `text` with the field `key` set to `value` in its head: the line that
-/// holds it rewritten in its own form, else a new line after the H1, bold
-/// when the head's other fields are.
+/// holds it rewritten in its own form, else a new line after the head's
+/// last field (or its H1), bold when the head's other fields are.
 pub fn tracker_set_field(text : String, key : String, value : String) -> String {
   let lines = text_lines(text)
   let mut bold = false
   let mut title = -1
+  let mut last = -1
   for i, line in lines {
     if line.has_prefix("## ") {
       break
@@ -163,6 +164,7 @@ pub fn tracker_set_field(text : String, key : String, value : String) -> String 
       title = i
     }
     if tracker_field(line) is Some((k, _)) {
+      last = i
       if line.trim(chars=" ").has_prefix("**") {
         bold = true
       }
@@ -184,7 +186,12 @@ pub fn tracker_set_field(text : String, key : String, value : String) -> String 
     }
   }
   let field = if bold { "**\{key}:** \{value}" } else { "\{key}: \{value}" }
-  if title >= 0 {
+  if last >= 0 && bold {
+    lines.insert(last + 1, "")
+    lines.insert(last + 2, field)
+  } else if last >= 0 {
+    lines.insert(last + 1, field)
+  } else if title >= 0 {
     lines.insert(title + 1, "")
     lines.insert(title + 2, field)
   } else {
