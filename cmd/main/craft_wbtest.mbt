@@ -714,4 +714,21 @@ async test "skill check refuses a frontmatter that breaks its declared invocatio
   let (code, out, _) = run(["skill", "check", dir + "/n"])
   assert_eq(code, 3)
   assert_eq(codes(out), ["bad_input"])
+  // A plain scalar holding ": " is no YAML: rolesmith refuses the skill.
+  put(
+    dir, "y/SKILL.md", "---\nname: y\ndescription: Use for the rest): `y help <skill>` answers it.\n---\n\nBody.\n",
+  )
+  let (code, out, _) = run(["skill", "check", dir + "/y"])
+  assert_eq(code, 8, msg=out)
+  assert_eq(codes(out), ["found"])
+  let message = str(at(items(field(out, "faults"))[0], "message"))
+  assert_true(message.contains("frontmatter line 3"), msg=message)
+}
+
+///|
+async test "skill check finds this repo's own skill sound" {
+  // The skill rolesmith installs from here: its frontmatter parses as YAML.
+  let (code, out, err) = run(["skill", "check", "skills/mattpocock-cli"])
+  assert_eq((code, err), (0, ""), msg=out)
+  assert_eq(field(out, "name"), "mattpocock-cli")
 }

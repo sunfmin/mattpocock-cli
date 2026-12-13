@@ -1038,6 +1038,7 @@ pub(all) struct SkillFront {
   user_only : Bool
   description : String
   lines : Int32
+  unparsed : Array[String]
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)

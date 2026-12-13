@@ -1,6 +1,7 @@
 ---
 name: mattpocock-cli
-description: Use when a task follows one of Matt Pocock's skills (grilling, to-tickets, wayfinder, code-review, tdd, triage and the rest): `mattpocock-cli help <skill>` answers the skill offline, with the command for each step a program can do.
+description: >
+  Use when a task follows one of Matt Pocock's skills (grilling, to-tickets, wayfinder, code-review, tdd, triage and the rest): `mattpocock-cli help <skill>` answers the skill offline, with the command for each step a program can do.
 ---
 
 # mattpocock-cli
