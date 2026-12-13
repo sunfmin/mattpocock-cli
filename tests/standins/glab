@@ -4,7 +4,8 @@
 # host it is not logged in to.
 . "$(dirname "$(readlink "$0" || printf '%s' "$0")")/../lib/standin.sh"
 if [ "${TRUEFIT_FAULT:-}" = auth ]; then
-    echo 'glab: 401 Unauthorized' >&2
+    printf '%s' '{"message":"401 Unauthorized"}'
+    echo 'glab: 401 Unauthorized (HTTP 401)' >&2
     exit 1
 fi
 echo "glab stand-in: no answer for: $*" >&2

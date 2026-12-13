@@ -12,12 +12,94 @@
   },
   "loosened": [],
   "kept": [],
+  "kept_files": [
+    {
+      "suite": "moonbit",
+      "file": "inventory/audit.mbt",
+      "prod_lines": 2109,
+      "commits_90d": 13,
+      "commits_total": 13,
+      "reason": "deep already: it is ADR 0002's one table of every upstream skill's steps (data, one entry per skill, behind the single audit_of), and it changes because the audit changes with the pin; splitting it would spread one fact over many files"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/craft.mbt",
+      "prod_lines": 635,
+      "commits_90d": 6,
+      "commits_total": 6,
+      "reason": "deep already: one entry, craft_op, behind service's handle; each function is one command's I/O over core's pure craft_* rules, and no pass-through or leak is worth a change"
+    },
+    {
+      "suite": "moonbit",
+      "file": "cmd/main/main.mbt",
+      "prod_lines": 407,
+      "commits_90d": 8,
+      "commits_total": 8,
+      "reason": "deep already: it is the manual (each command's help and arguments, as one table) and a main that parses argv into a Request for service's handle; its churn is new commands entering the table"
+    }
+  ],
+  "kept_spans": [
+    {
+      "suite": "moonbit",
+      "file": "service/tracker.mbt",
+      "start": 7,
+      "end": 1713,
+      "hash": "0d6bfbb72f4ef4c0",
+      "reason": "run through the built program by cmd/main/tracker_wbtest.mbt (14 tests, e.g. \"tracker read answers a GitHub PR with its diff, an issue with its blockers, and a local ticket\", \"tracker publish answers the gh lines of a batch, blockers first, under its parent, and writes a local file\"), which assert its answers and refusals against the gh stand-in"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/project.mbt",
+      "start": 4,
+      "end": 1050,
+      "hash": "c3075be80c365b61",
+      "reason": "run through the built program by cmd/main/project_wbtest.mbt (24 tests: docs links/urls/coverage/crosslinks/examples, pm detect/add, deepmodules install/scaffold/prove, precommit setup/verify, e.g. \"pm detect answers the manager the lockfiles pick, npm when none, and flags several\"), which assert each answer, write and refusal"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/repair.mbt",
+      "start": 4,
+      "end": 939,
+      "hash": "32208b927628fc8f",
+      "reason": "run through the built program by cmd/main/repair_wbtest.mbt (20 tests, e.g. \"diagnose loop answers the template with its region and captured lines replaced, and parses the output back\", \"diagnose repeat answers each verdict, the rate, determinism and speed, saves the first red as the symptom and compares later runs\"), which assert its answers and refusals"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/project_docs.mbt",
+      "start": 72,
+      "end": 1009,
+      "hash": "920c9c9ce3342905",
+      "reason": "run through the built program by the docs tests of cmd/main/project_wbtest.mbt (\"docs links answers every link resolved, lessons' anchors among them\", \"docs links refuses a link to no page and an anchor to no heading: found, exit 8\", \"docs urls answers the regenerated list, writes it with --write, and passes a renamed heading with its alias\", the docs coverage, crosslinks and examples tests), which assert the links, anchors, slugs and blocks these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/craft.mbt",
+      "start": 4,
+      "end": 709,
+      "hash": "59d2b179fe00e60f",
+      "reason": "run through the built program by cmd/main/craft_wbtest.mbt (27 tests: guardrails install/verify, shoehorn find/migrate, exercises scaffold/lint/renumber, teach status, quiz check, doc append, ground check, factory check, skill check), which assert each answer, write and refusal"
+    }
+  ],
   "kept_mutants": [
     {
       "suite": "moonbit",
       "mutant": "inventory/topics.mbt: replace name.has_suffix(\".yaml\") || name.has_suffix(\".yml\") with false in supporting_text [m-09b7b3a763912915]",
       "hash": "b16ad01bb65fa7a5",
       "reason": "equivalent: supporting_text is private and only reached with the pinned upstream supporting files, agents/ aside, and none of those ends in .yaml or .yml, so no input tells the mutant from the original"
+    }
+  ],
+  "kept_levels": [
+    {
+      "suite": "moonbit",
+      "metric": "uncovered_lines",
+      "level": 6574.0,
+      "reason": "the rise is mattpocock-cli#1 landing the CLI itself (all 40 skills as commands, 9ec909b..7a36c37, prod_lines 1099 to 23206), measured first at the mutants landings; its commands run in cmd/main's tests through the built binary, which coverage does not see, and the large spans of it are kept as asserted there (service/tracker, project, repair, craft, core/project_docs)"
+    },
+    {
+      "suite": "moonbit",
+      "metric": "test_seconds",
+      "level": 20.051,
+      "reason": "the rise is the tests mattpocock-cli#1 brought with the CLI (9 tests to 251), most of them starting the built binary against stand-ins at ~0.07 s each; no single test is slow, and fewer would test less"
     }
   ],
   "measured": {
