@@ -28,6 +28,14 @@
       "commits_90d": 6,
       "commits_total": 6,
       "reason": "deep already: one entry, craft_op, behind service's handle; each function is one command's I/O over core's pure craft_* rules, and no pass-through or leak is worth a change"
+    },
+    {
+      "suite": "moonbit",
+      "file": "cmd/main/main.mbt",
+      "prod_lines": 407,
+      "commits_90d": 8,
+      "commits_total": 8,
+      "reason": "deep already: it is the manual (each command's help and arguments, as one table) and a main that parses argv into a Request for service's handle; its churn is new commands entering the table"
     }
   ],
   "kept_spans": [
