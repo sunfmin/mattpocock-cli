@@ -1,37 +1,67 @@
 ///|
-/// A stand-in `gh` answering the reads the tracker tests make: the repo
-/// `me/app` of the user `me`, `gh` 2.95, PR 42, issues 7, 12 (claimed by
-/// nobody), 13 (research), 14 (a task), 15 (assigned), 16 (closed) and the
-/// map 40 with its sub-issues and their native blockers.
-let tracker_gh : String =
-  #|case "$*" in
-  #|  "--version") printf '%s\n' 'gh version 2.95.0 (2026-11-01)' ;;
-  #|  "repo view --json nameWithOwner --jq .nameWithOwner") printf '%s\n' 'me/app' ;;
-  #|  "api user --jq .login") printf '%s\n' 'me' ;;
-  #|  "pr view 42 --json "*) printf '%s\n' '{"number":42,"title":"Fix the cart","body":"Part of #40\n\nFixes it.","state":"OPEN","labels":[{"name":"bug"}],"comments":[{"author":{"login":"ann"},"body":"lgtm","createdAt":"2026-01-02"}],"author":{"login":"bob"},"createdAt":"2026-01-01","updatedAt":"2026-01-03","assignees":[],"url":"https://github.com/me/app/pull/42"}' ;;
-  #|  "pr diff 42") printf '%s\n' 'diff --git a/cart b/cart' ;;
-  #|  "pr view "*) printf '%s\n' 'no pull requests found' >&2; exit 1 ;;
-  #|  "issue view 7 --json number"*) printf '%s\n' '{"number":7,"title":"Which store?","body":"Blocked by: #3, #4\n\nThe question.","state":"OPEN","labels":[{"name":"wayfinder:grilling"}],"comments":[],"author":{"login":"bob"},"createdAt":"a","updatedAt":"b","assignees":[],"url":"u7"}' ;;
-  #|  "issue view 7 --json blockedBy") printf '%s\n' 'unknown field blockedBy' >&2; exit 1 ;;
-  #|  "issue view 40 --json title --jq .title") printf '%s\n' 'The spec' ;;
-  #|  "issue view 12 --json assignees,labels,state") printf '%s\n' '{"assignees":[],"labels":[{"name":"wayfinder:grilling"}],"state":"OPEN"}' ;;
-  #|  "issue view 13 --json assignees,labels,state") printf '%s\n' '{"assignees":[],"labels":[{"name":"wayfinder:research"}],"state":"OPEN"}' ;;
-  #|  "issue view 14 --json assignees,labels,state") printf '%s\n' '{"assignees":[],"labels":[{"name":"wayfinder:task"}],"state":"OPEN"}' ;;
-  #|  "issue view 15 --json assignees,labels,state") printf '%s\n' '{"assignees":[{"login":"ann"}],"labels":[],"state":"OPEN"}' ;;
-  #|  "issue view 42 --json state --jq .state") printf '%s\n' 'OPEN' ;;
-  #|  "issue view 16 --json state --jq .state") printf '%s\n' 'CLOSED' ;;
-  #|  "issue view 12 --json body --jq .body") printf '%s\n' 'The question.' ;;
-  #|  "issue view 99 --json number,title,state,assignees,body") printf '%s\n' '{"number":99,"title":"Outside","state":"OPEN","assignees":[],"body":""}' ;;
-  #|  "api repos/me/app/issues/40/sub_issues?per_page=100") printf '%s\n' '[{"number":11,"title":"A","state":"closed","assignees":[],"body":""},{"number":12,"title":"B","state":"open","assignees":[{"login":"ann"}],"body":""},{"number":13,"title":"C","state":"open","assignees":[],"body":"Blocked by: #99"}]' ;;
-  #|  "api repos/me/app/issues/12/dependencies/blocked_by") printf '%s\n' '[{"number":11,"title":"A","state":"closed"}]' ;;
-  #|  "api repos/me/app/issues/"*"/dependencies/blocked_by") printf '%s\n' '[]' ;;
-  #|  "api repos/me/app/issues/41/sub_issues?per_page=100") printf '%s\n' '[]' ;;
-  #|  "issue view 41 --json body --jq .body") printf '%s\n' 'No children here.' ;;
-  #|  "api repos/me/app/issues/10 --jq .id") printf '%s\n' '1010' ;;
-  #|  "api repos/me/app/issues/11 --jq .id") printf '%s\n' '1011' ;;
-  #|  "api repos/me/app/issues/12 --jq .id") printf '%s\n' '1012' ;;
-  #|  *) echo "gh stand-in: no answer for: $*" >&2; exit 1 ;;
-  #|esac
+/// A `gh` answering the reads the tracker tests make: the repo `me/app` of
+/// the user `me`, `gh` 2.95 (the stand-in's own version), PR 42, issues 7,
+/// 12 (claimed by nobody), 13 (research), 14 (a task), 15 (assigned), 16
+/// (closed) and the map 40 with its sub-issues and their native blockers.
+async fn tracker_gh() -> String {
+  standin("gh", answers=[
+    answer("repo view --json nameWithOwner --jq .nameWithOwner", out="me/app\n"),
+    answer("api user --jq .login", out="me\n"),
+    answer(
+      "pr view 42 --json *",
+      out="{\"number\":42,\"title\":\"Fix the cart\",\"body\":\"Part of #40\\n\\nFixes it.\",\"state\":\"OPEN\",\"labels\":[{\"name\":\"bug\"}],\"comments\":[{\"author\":{\"login\":\"ann\"},\"body\":\"lgtm\",\"createdAt\":\"2026-01-02\"}],\"author\":{\"login\":\"bob\"},\"createdAt\":\"2026-01-01\",\"updatedAt\":\"2026-01-03\",\"assignees\":[],\"url\":\"https://github.com/me/app/pull/42\"}\n",
+    ),
+    answer("pr diff 42", out="diff --git a/cart b/cart\n"),
+    answer("pr view *", err="no pull requests found\n", exit=1),
+    answer(
+      "issue view 7 --json number*",
+      out="{\"number\":7,\"title\":\"Which store?\",\"body\":\"Blocked by: #3, #4\\n\\nThe question.\",\"state\":\"OPEN\",\"labels\":[{\"name\":\"wayfinder:grilling\"}],\"comments\":[],\"author\":{\"login\":\"bob\"},\"createdAt\":\"a\",\"updatedAt\":\"b\",\"assignees\":[],\"url\":\"u7\"}\n",
+    ),
+    answer(
+      "issue view 7 --json blockedBy",
+      err="unknown field blockedBy\n",
+      exit=1,
+    ),
+    answer("issue view 40 --json title --jq .title", out="The spec\n"),
+    answer(
+      "issue view 12 --json assignees,labels,state",
+      out="{\"assignees\":[],\"labels\":[{\"name\":\"wayfinder:grilling\"}],\"state\":\"OPEN\"}\n",
+    ),
+    answer(
+      "issue view 13 --json assignees,labels,state",
+      out="{\"assignees\":[],\"labels\":[{\"name\":\"wayfinder:research\"}],\"state\":\"OPEN\"}\n",
+    ),
+    answer(
+      "issue view 14 --json assignees,labels,state",
+      out="{\"assignees\":[],\"labels\":[{\"name\":\"wayfinder:task\"}],\"state\":\"OPEN\"}\n",
+    ),
+    answer(
+      "issue view 15 --json assignees,labels,state",
+      out="{\"assignees\":[{\"login\":\"ann\"}],\"labels\":[],\"state\":\"OPEN\"}\n",
+    ),
+    answer("issue view 42 --json state --jq .state", out="OPEN\n"),
+    answer("issue view 16 --json state --jq .state", out="CLOSED\n"),
+    answer("issue view 12 --json body --jq .body", out="The question.\n"),
+    answer(
+      "issue view 99 --json number,title,state,assignees,body",
+      out="{\"number\":99,\"title\":\"Outside\",\"state\":\"OPEN\",\"assignees\":[],\"body\":\"\"}\n",
+    ),
+    answer(
+      "api repos/me/app/issues/40/sub_issues?per_page=100",
+      out="[{\"number\":11,\"title\":\"A\",\"state\":\"closed\",\"assignees\":[],\"body\":\"\"},{\"number\":12,\"title\":\"B\",\"state\":\"open\",\"assignees\":[{\"login\":\"ann\"}],\"body\":\"\"},{\"number\":13,\"title\":\"C\",\"state\":\"open\",\"assignees\":[],\"body\":\"Blocked by: #99\"}]\n",
+    ),
+    answer(
+      "api repos/me/app/issues/12/dependencies/blocked_by",
+      out="[{\"number\":11,\"title\":\"A\",\"state\":\"closed\"}]\n",
+    ),
+    answer("api repos/me/app/issues/*/dependencies/blocked_by", out="[]\n"),
+    answer("api repos/me/app/issues/41/sub_issues?per_page=100", out="[]\n"),
+    answer("issue view 41 --json body --jq .body", out="No children here.\n"),
+    answer("api repos/me/app/issues/10 --jq .id", out="1010\n"),
+    answer("api repos/me/app/issues/11 --jq .id", out="1011\n"),
+    answer("api repos/me/app/issues/12 --jq .id", out="1012\n"),
+  ])
+}
 
 ///|
 /// A tickets list: `t2` is blocked by `t1` though listed first.
@@ -62,7 +92,7 @@ async fn tracker_local() -> String {
 ///|
 async test "tracker read answers a GitHub PR with its diff, an issue with its blockers, and a local ticket" {
   let dir = tracker_repo("github")
-  let env = path_with([fake("gh", tracker_gh)])
+  let env = path_with([tracker_gh()])
   let (code, out, err) = run(
     ["tracker", "read", "--dir", dir, "--id", "#42"],
     env~,
@@ -88,17 +118,20 @@ async test "tracker read answers a GitHub PR with its diff, an issue with its bl
   ])
   assert_eq(field(out, "diff"), null)
   // GitLab: the issue, its notes (system notes left out), its blocking links.
-  let glab = fake(
-    "glab",
-    (
-      #|case "$*" in
-      #|  "issue view 5 -F json") printf '%s\n' '{"iid":5,"title":"Y","description":"Part of #2","state":"opened","labels":["wayfinder:task"],"author":{"username":"cy"},"created_at":"c","updated_at":"u","assignees":[],"web_url":"w"}' ;;
-      #|  "api projects/:id/issues/5/notes"*) printf '%s\n' '[{"body":"added label","system":true,"author":{"username":"cy"}},{"body":"Why?","system":false,"author":{"username":"di"},"created_at":"d"}]' ;;
-      #|  "api projects/:id/issues/5/links") printf '%s\n' '[{"iid":4,"state":"opened","link_type":"is_blocked_by"},{"iid":2,"state":"opened","link_type":"relates_to"}]' ;;
-      #|  *) exit 1 ;;
-      #|esac
+  let glab = standin("glab", answers=[
+    answer(
+      "issue view 5 -F json",
+      out="{\"iid\":5,\"title\":\"Y\",\"description\":\"Part of #2\",\"state\":\"opened\",\"labels\":[\"wayfinder:task\"],\"author\":{\"username\":\"cy\"},\"created_at\":\"c\",\"updated_at\":\"u\",\"assignees\":[],\"web_url\":\"w\"}\n",
     ),
-  )
+    answer(
+      "api projects/:id/issues/5/notes*",
+      out="[{\"body\":\"added label\",\"system\":true,\"author\":{\"username\":\"cy\"}},{\"body\":\"Why?\",\"system\":false,\"author\":{\"username\":\"di\"},\"created_at\":\"d\"}]\n",
+    ),
+    answer(
+      "api projects/:id/issues/5/links",
+      out="[{\"iid\":4,\"state\":\"opened\",\"link_type\":\"is_blocked_by\"},{\"iid\":2,\"state\":\"opened\",\"link_type\":\"relates_to\"}]\n",
+    ),
+  ])
   let (code, out, _) = run(
     ["tracker", "read", "--dir", tracker_repo("gitlab"), "--id", "5"],
     env=path_with([glab]),
@@ -133,7 +166,7 @@ async test "tracker read refuses no tracker, gh missing, a placeholder and a num
   )
   assert_eq(code, 7)
   assert_eq(codes(out), ["no_program"])
-  let env = path_with([fake("gh", tracker_gh)])
+  let env = path_with([tracker_gh()])
   let (code, out, _) = run(
     ["tracker", "read", "--dir", dir, "--id", "#<n>"],
     env~,
@@ -151,7 +184,7 @@ async test "tracker read refuses no tracker, gh missing, a placeholder and a num
 ///|
 async test "tracker publish answers the gh lines of a batch, blockers first, under its parent, and writes a local file" {
   let dir = tracker_repo("github")
-  let env = path_with([fake("gh", tracker_gh)])
+  let env = path_with([tracker_gh()])
   let (code, out, err) = run(
     [
       "tracker",
@@ -235,15 +268,11 @@ async test "tracker publish answers the gh lines of a batch, blockers first, und
 ///|
 async test "tracker publish refuses an unconfirmed repo, mattpocock/skills, gh missing and a batch on a local tracker" {
   let dir = tracker_repo("github")
-  let other = fake(
-    "gh",
-    (
-      #|case "$*" in
-      #|  "repo view"*) printf '%s\n' 'acme/app' ;;
-      #|  "api user"*) printf '%s\n' 'me' ;;
-      #|esac
-    ),
-  )
+  let other = standin("gh", answers=[
+    answer("repo view*", out="acme/app\n"),
+    answer("api user*", out="me\n"),
+    answer("*"),
+  ])
   let args = [
     "tracker",
     "publish",
@@ -263,15 +292,11 @@ async test "tracker publish refuses an unconfirmed repo, mattpocock/skills, gh m
     env=path_with([other]),
   )
   assert_eq(code, 0, msg=out)
-  let skills = fake(
-    "gh",
-    (
-      #|case "$*" in
-      #|  "repo view"*) printf '%s\n' 'mattpocock/skills' ;;
-      #|  "api user"*) printf '%s\n' 'me' ;;
-      #|esac
-    ),
-  )
+  let skills = standin("gh", answers=[
+    answer("repo view*", out="mattpocock/skills\n"),
+    answer("api user*", out="me\n"),
+    answer("*"),
+  ])
   let (code, out, _) = run(
     args + ["--confirm-repo", "mattpocock/skills"],
     env=path_with([skills]),
@@ -298,7 +323,7 @@ async test "tracker publish refuses an unconfirmed repo, mattpocock/skills, gh m
 ///|
 async test "tracker link answers native edges and sub-issues, the REST calls on an older gh, and writes local Blocked by lines" {
   let dir = tracker_repo("github")
-  let env = path_with([fake("gh", tracker_gh)])
+  let env = path_with([tracker_gh()])
   let (code, out, err) = run(
     [
       "tracker",
@@ -360,7 +385,7 @@ async test "tracker link answers native edges and sub-issues, the REST calls on 
 ///|
 async test "tracker link refuses a placeholder, the parent as a child, nothing to link and gh missing" {
   let dir = tracker_repo("github")
-  let env = path_with([fake("gh", tracker_gh)])
+  let env = path_with([tracker_gh()])
   let (code, out, _) = run(
     ["tracker", "link", "--dir", dir, "--edge", "12=#<n>"],
     env~,
@@ -473,7 +498,7 @@ async test "tracker comment refuses an empty body, a disclaimer not first, and a
 ///|
 async test "tracker close answers the comment, the role's label, then the close, none on a closed issue, and resolves a local ticket" {
   let dir = tracker_repo("github")
-  let env = path_with([fake("gh", tracker_gh)])
+  let env = path_with([tracker_gh()])
   let body = file_of("Out of scope.")
   let (code, out, err) = run(
     [
@@ -530,7 +555,7 @@ async test "tracker close refuses gh missing, an unknown role and no body" {
     [
       "tracker", "close", "--dir", dir, "--id", "42", "--body", body, "--role", "nope",
     ],
-    env=path_with([fake("gh", tracker_gh)]),
+    env=path_with([tracker_gh()]),
   )
   assert_eq(code, 2)
   assert_eq(codes(out), ["usage"])
@@ -542,7 +567,7 @@ async test "tracker close refuses gh missing, an unknown role and no body" {
 ///|
 async test "tracker claim answers the assign line and records the claim, research claims beside it" {
   let dir = tracker_repo("github")
-  let env = path_with([fake("gh", tracker_gh)])
+  let env = path_with([tracker_gh()])
   let claim = fn(n : String) {
     ["tracker", "claim", "--dir", dir, "--id", n, "--session", "s1", "--write"]
   }
@@ -582,7 +607,7 @@ async test "tracker claim answers the assign line and records the claim, researc
 ///|
 async test "tracker claim refuses an assigned ticket, a second claim in a session, and gh missing" {
   let dir = tracker_repo("github")
-  let env = path_with([fake("gh", tracker_gh)])
+  let env = path_with([tracker_gh()])
   let claim = fn(n : String) {
     ["tracker", "claim", "--dir", dir, "--id", n, "--session", "s1", "--write"]
   }
@@ -604,7 +629,7 @@ async test "tracker claim refuses an assigned ticket, a second claim in a sessio
 ///|
 async test "tracker export answers GitHub sub-issues with their blockers and local tickets, as tickets ready reads them" {
   let dir = tracker_repo("github")
-  let env = path_with([fake("gh", tracker_gh)])
+  let env = path_with([tracker_gh()])
   let (code, out, err) = run(
     ["tracker", "export", "--dir", dir, "--id", "40", "--write"],
     env~,
@@ -622,16 +647,17 @@ async test "tracker export answers GitHub sub-issues with their blockers and loc
   assert_eq(code, 0, msg=out)
   assert_eq(field(out, "ready"), [{ "id": "#99", "title": "Outside" }])
   // GitLab: the map's relates_to links, their is_blocked_by links.
-  let glab = fake(
-    "glab",
-    (
-      #|case "$*" in
-      #|  "api projects/:id/issues/5/links") printf '%s\n' '[{"iid":6,"title":"X","state":"opened","assignees":[],"link_type":"relates_to"},{"iid":7,"title":"Y","state":"opened","assignees":[],"link_type":"relates_to"}]' ;;
-      #|  "api projects/:id/issues/7/links") printf '%s\n' '[{"iid":6,"title":"X","state":"opened","link_type":"is_blocked_by"}]' ;;
-      #|  *) printf '%s\n' '[]' ;;
-      #|esac
+  let glab = standin("glab", answers=[
+    answer(
+      "api projects/:id/issues/5/links",
+      out="[{\"iid\":6,\"title\":\"X\",\"state\":\"opened\",\"assignees\":[],\"link_type\":\"relates_to\"},{\"iid\":7,\"title\":\"Y\",\"state\":\"opened\",\"assignees\":[],\"link_type\":\"relates_to\"}]\n",
     ),
-  )
+    answer(
+      "api projects/:id/issues/7/links",
+      out="[{\"iid\":6,\"title\":\"X\",\"state\":\"opened\",\"link_type\":\"is_blocked_by\"}]\n",
+    ),
+    answer("*", out="[]\n"),
+  ])
   let (code, out, _) = run(
     ["tracker", "export", "--dir", tracker_repo("gitlab"), "--id", "5"],
     env=path_with([glab]),
@@ -660,7 +686,7 @@ async test "tracker export answers GitHub sub-issues with their blockers and loc
 async test "tracker export refuses a map with no children, glab missing, and an effort with no tickets" {
   let (code, out, _) = run(
     ["tracker", "export", "--dir", tracker_repo("github"), "--id", "41"],
-    env=path_with([fake("gh", tracker_gh)]),
+    env=path_with([tracker_gh()]),
   )
   assert_eq(code, 5)
   assert_eq(codes(out), ["no_such_id"])

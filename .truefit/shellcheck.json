@@ -1,0 +1,18 @@
+{
+  "by": "truefit 0.1.49",
+  "cases": {
+    "clean": "agree",
+    "unquoted": "agree"
+  },
+  "date": "2026-12-13",
+  "digest": "dc31a2e4147e6f82cf24d51b8f63c65918a0db548705874a92bf5c458971707c",
+  "inputs": {
+    "tests/data/shellcheck/clean.sh": "98b54de746499858ec4f06db2ee31e1b6b8a1157e5697cdec917cca328e313cb",
+    "tests/data/shellcheck/unquoted.sh": "ae7eefa591e525fee28bcf51389a5d9e4b290fcabcd50963af112ae7ea9f52a4",
+    "tests/lib/standin.sh": "6c28f9e575682b12aa4000db8a7ea445125ee853646525bf6ec06a333b42bdee",
+    "tests/standins/shellcheck": "8b2c74792a70f6cafbf637d86c9275d898a35573dfeca26711e6ff3ef1ba75db",
+    "truefit.toml [[standin]]": "32ee80c13c56e7c4e4fa5a0a39398b97581d82adba33bc00bac4078541261fbc"
+  },
+  "target": null,
+  "version": "version: 0.11.0"
+}

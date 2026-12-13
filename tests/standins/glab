@@ -1,0 +1,11 @@
+#!/bin/sh
+# A stand-in of GitLab's `glab`: the answers of the world a test gives it
+# (tests/lib/standin.sh); else, with TRUEFIT_FAULT=auth, its refusal on a
+# host it is not logged in to.
+. "$(dirname "$(readlink "$0" || printf '%s' "$0")")/../lib/standin.sh"
+if [ "${TRUEFIT_FAULT:-}" = auth ]; then
+    echo 'glab: 401 Unauthorized' >&2
+    exit 1
+fi
+echo "glab stand-in: no answer for: $*" >&2
+exit 1

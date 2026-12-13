@@ -1,0 +1,21 @@
+#!/bin/sh
+# A stand-in of `pnpm`: `run <script>` runs the project's script, `<bin>`
+# and `exec <bin>` its bin, as pnpm does; `add` installs nothing.
+. "$(dirname "$(readlink "$0" || printf '%s' "$0")")/../lib/standin.sh"
+case "$1" in
+add | remove) exit 0 ;;
+run)
+    shift
+    script=$(standin_project_script "$1")
+    if [ -z "$script" ]; then
+        printf 'Error: ERR_PNPM_NO_SCRIPT\n\n  × Missing script: %s\n' "$1" >&2
+        exit 1
+    fi
+    shift
+    standin_project_run "$script" "$@"
+    ;;
+exec) shift ;;
+esac
+standin_project_bin "$@"
+printf 'Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL\n\n  × Command "%s" not found\n' "$1" >&2
+exit 1

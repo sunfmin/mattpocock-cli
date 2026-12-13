@@ -201,22 +201,12 @@ let tickets : String =
 
 ///|
 async test "doctor answers no finding where git and every program a command runs are on PATH, exit 0" {
-  let dir = scratch()
-  for
-    name in [
-      "gh", "glab", "bash", "shellcheck", "jq", "claude", "npx", "pnpm", "npm",
-    ] {
-    @fs.write_text(
-      dir + "/" + name,
-      "#!/bin/sh\n",
-      create_mode=CreateOrTruncate,
-    )
-    @fs.chmod(dir + "/" + name, 0o755)
+  // bash is the system's, in /bin.
+  let dirs = []
+  for name in ["gh", "glab", "shellcheck", "jq", "claude", "npx", "pnpm", "npm"] {
+    dirs.push(standin(name))
   }
-  let (code, out, err) = run(
-    ["doctor"],
-    env=isolated([dir, git_dir(), "/bin", "/usr/bin"]),
-  )
+  let (code, out, err) = run(["doctor"], env=path_with(dirs))
   assert_eq((code, err), (0, ""))
   assert_eq(@json.parse(out), { "findings": [] })
 }

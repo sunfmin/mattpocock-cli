@@ -399,32 +399,33 @@ async test "architecture report refuses a long win, an unknown badge, a script a
 async test "file open answers the absolute path, run by the platform's opener" {
   let dir = scratch()
   put(dir, "report.html", "<p>hi</p>")
-  let log = scratch() + "/opened"
-  let opener = fake("open", "echo \"$@\" > \{log}")
+  let opener = standin("open")
   let (code, out, err) = run(
     ["file", "open", dir + "/report.html", "--platform", "macos"],
-    env=isolated([opener]),
+    env=path_with([opener]),
   )
   assert_eq((code, err), (0, ""), msg=out)
   assert_eq(field(out, "path"), Json::string(dir + "/report.html"))
   assert_eq(field(out, "opened"), true)
-  assert_eq(@fs.read_text(log), dir + "/report.html\n")
-  let linux = fake("xdg-open", "echo \"$@\" > \{log}")
+  assert_eq(recorded(opener, "open", "calls"), dir + "/report.html\n")
+  let linux = standin("xdg-open")
   let (code, out, _) = run(
     ["file", "open", dir + "/report.html", "--platform", "linux"],
-    env=isolated([linux]),
+    env=path_with([linux]),
   )
   assert_eq(code, 0, msg=out)
   assert_eq(
     field(out, "command"),
     Json::string("xdg-open " + dir + "/report.html"),
   )
-  let wsl = fake("wslview", "echo \"$@\" > \{log}")
-  let env = isolated([wsl])
+  assert_eq(recorded(linux, "xdg-open", "calls"), dir + "/report.html\n")
+  let wsl = standin("wslview")
+  let env = path_with([wsl])
   env["WSL_DISTRO_NAME"] = "Ubuntu"
   let (code, out, _) = run(["file", "open", dir + "/report.html"], env~)
   assert_eq(code, 0, msg=out)
   assert_eq(field(out, "platform"), "wsl")
+  assert_eq(recorded(wsl, "wslview", "calls"), dir + "/report.html\n")
 }
 
 ///|
@@ -437,16 +438,17 @@ async test "file open refuses the opener missing, a failing opener and a file no
   )
   assert_eq(code, 7)
   assert_eq(codes(out), ["no_program"])
-  let broken = fake("open", "echo no display >&2; exit 3")
+  let broken = path_with([standin("open")])
+  broken["TRUEFIT_FAULT"] = "fails"
   let (code, out, _) = run(
     ["file", "open", dir + "/lesson.html", "--platform", "macos"],
-    env=isolated([broken]),
+    env=broken,
   )
   assert_eq(code, 7)
   assert_eq(codes(out), ["program_failed"])
   let (code, out, _) = run(
     ["file", "open", dir + "/gone.html", "--platform", "macos"],
-    env=isolated([broken]),
+    env=broken,
   )
   assert_eq(code, 6)
   assert_eq(codes(out), ["unreadable"])

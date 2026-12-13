@@ -1,0 +1,13 @@
+#!/bin/sh
+# A stand-in of macOS `open <file>`: opens nothing, and answers as open does
+# when the file is not there, or with TRUEFIT_FAULT=fails, as if it were not.
+. "$(dirname "$(readlink "$0" || printf '%s' "$0")")/../lib/standin.sh"
+for file; do :; done
+if [ "${TRUEFIT_FAULT:-}" = fails ] || [ ! -e "$file" ]; then
+    case "$file" in
+    /*) ;;
+    *) file="$(pwd -P)/$file" ;;
+    esac
+    echo "The file $file does not exist." >&2
+    exit 1
+fi

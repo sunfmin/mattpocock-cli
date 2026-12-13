@@ -1,0 +1,16 @@
+{
+  "by": "truefit 0.1.49",
+  "cases": {
+    "hook-command": "agree",
+    "version": "agree"
+  },
+  "date": "2026-12-13",
+  "digest": "d386fc56d0efbc8e0f927f2e484d74ff62504d9e202a60200b6774b4de5825ed",
+  "inputs": {
+    "tests/lib/standin.sh": "6c28f9e575682b12aa4000db8a7ea445125ee853646525bf6ec06a333b42bdee",
+    "tests/standins/jq": "b2cbc4a94bf3702c72576ce39e25f9962f845d3ae3db6df0084c21d6be8f5fcd",
+    "truefit.toml [[standin]]": "585609c72bb02bcb546d5fdee8a1c8af62609bf278b18850f70e8233d2eb11bb"
+  },
+  "target": null,
+  "version": "jq-1.7.1-apple"
+}

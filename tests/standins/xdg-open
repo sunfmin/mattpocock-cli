@@ -1,0 +1,8 @@
+#!/bin/sh
+# A stand-in of Linux's `xdg-open <file>`: opens nothing, and answers as
+# xdg-open does when the file is not there.
+. "$(dirname "$(readlink "$0" || printf '%s' "$0")")/../lib/standin.sh"
+if [ ! -e "$1" ]; then
+    echo "xdg-open: file '$1' does not exist" >&2
+    exit 2
+fi

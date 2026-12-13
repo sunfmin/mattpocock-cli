@@ -1,0 +1,23 @@
+#!/bin/sh
+# A stand-in of `npm`: `run <script>` runs the project's script as npm does,
+# under its header; `install` installs nothing.
+. "$(dirname "$(readlink "$0" || printf '%s' "$0")")/../lib/standin.sh"
+case "$1" in
+run)
+    shift
+    script_name=$1
+    script=$(standin_project_script "$1")
+    if [ -z "$script" ]; then
+        printf 'npm error Missing script: "%s"\n' "$1" >&2
+        exit 1
+    fi
+    name=$(sed -n 's/^ *"name": *"\([^"]*\)".*/\1/p' package.json | head -n 1)
+    version=$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' package.json | head -n 1)
+    shift
+    printf '\n> %s@%s %s\n> %s\n\n' "$name" "$version" "$script_name" "$script${*:+ $*}"
+    standin_project_run "$script" "$@"
+    ;;
+install | uninstall) exit 0 ;;
+esac
+echo "npm stand-in: no answer for: $*" >&2
+exit 1

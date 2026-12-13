@@ -1,0 +1,16 @@
+#!/bin/sh
+# A stand-in of `jq`, for the one filter the guardrails hook runs: its
+# version, and `-r .tool_input.command` of the payload on stdin.
+. "$(dirname "$(readlink "$0" || printf '%s' "$0")")/../lib/standin.sh"
+case "$*" in
+--version)
+    echo 'jq-1.7.1'
+    ;;
+"-r .tool_input.command")
+    printf '%s\n' "$(sed -n 's/.*"command": *"\([^"]*\)".*/\1/p')"
+    ;;
+*)
+    echo "jq stand-in: no answer for: $*" >&2
+    exit 2
+    ;;
+esac
