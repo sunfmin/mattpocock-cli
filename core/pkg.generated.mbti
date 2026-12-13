@@ -65,6 +65,26 @@ pub fn command_line(Array[String]) -> String
 
 pub fn coverage_faults(@inventory.Coverage) -> FixedArray[Fault]
 
+pub fn deepmodules_config(String) -> String
+
+pub fn deepmodules_config_root(String) -> String?
+
+pub let deepmodules_deep_import : String
+
+pub fn deepmodules_modules(String) -> Int32?
+
+pub fn deepmodules_pointer(String) -> String
+
+pub fn deepmodules_root(Bool) -> String
+
+pub fn deepmodules_scaffold(String, Array[String]) -> Array[(String, String)]
+
+pub fn deepmodules_scripts(Map[String, @json.Json], String, Array[String]) -> (Map[String, @json.Json], String?, String?)
+
+pub fn deepmodules_typescript(String) -> Array[String]
+
+pub fn deepmodules_umbrellas(Array[(String, String)]) -> Array[String]
+
 pub fn design_banned() -> Array[Banned]
 
 pub fn design_constraints() -> Array[String]
@@ -98,6 +118,44 @@ pub fn diagnose_tag_pick(String, Array[String]) -> String?
 pub fn diagnose_tags_in(String) -> Array[String]
 
 pub fn diff(String, String) -> Diff
+
+pub fn docs_broken(Array[DocsPage], Array[String]) -> (Array[@json.Json], Array[Fault])
+
+pub fn docs_candidates(String) -> Array[String]
+
+pub fn docs_coverage(Array[String], Array[DocsEntry]) -> (Array[String], Array[DocsEntry], Array[Fault])
+
+pub fn docs_crosslinks(Array[DocsPage], Array[String], Array[DocsEntry], String, String) -> (Array[@json.Json], Array[Fault])
+
+pub fn docs_entries(Array[DocsPage], String, Int32) -> Array[DocsEntry]
+
+pub fn docs_examples(Array[DocsPage], Array[String]) -> (Array[DocsExample], Int32, Array[Fault])
+
+pub fn docs_export_names(String) -> Array[String]
+
+pub fn docs_in_section(String, String) -> Bool
+
+pub fn docs_is_page(String) -> Bool
+
+pub fn docs_normal(String) -> String
+
+pub let docs_not_code : FixedArray[String]
+
+pub fn docs_outside(Array[DocsPage]) -> Array[String]
+
+pub fn docs_redirects(String) -> Array[(String, String)]
+
+pub fn docs_resolve(String, String) -> (String, String)?
+
+pub fn docs_scan(String, String) -> DocsScan
+
+pub fn docs_slug(String) -> String
+
+pub fn docs_url(String) -> String
+
+pub fn docs_url_check(Array[String], Array[String], Array[(String, String)]) -> (Array[String], Array[String], Array[Fault])
+
+pub fn docs_url_list(Array[DocsPage]) -> Array[String]
 
 pub fn file_opener(String) -> (String, Array[String])
 
@@ -179,6 +237,28 @@ pub fn paths_hits(String) -> Array[PathsHit]
 
 pub fn pinned(String) -> String
 
+pub fn pm_default_kind(String) -> String
+
+pub fn pm_forms(String) -> PmForms
+
+pub let pm_lockfiles : FixedArray[(String, String)]
+
+pub let pm_managers : FixedArray[String]
+
+pub fn pm_name(String) -> String
+
+pub fn pm_package(String) -> Map[String, @json.Json] raise Refuse
+
+pub fn pm_package_text(Map[String, @json.Json]) -> String
+
+pub fn pm_pick(Array[String]) -> (String, Bool)
+
+pub fn pm_present(Map[String, @json.Json]) -> Array[String]
+
+pub fn pm_runs(String, String) -> Bool
+
+pub fn pm_scripts(Map[String, @json.Json]) -> Array[(String, String)]
+
 pub fn pr_assemble(String) -> String raise Refuse
 
 pub fn pr_doors() -> Array[String]
@@ -186,6 +266,20 @@ pub fn pr_doors() -> Array[String]
 pub fn pr_surface(String) -> Bool
 
 pub fn pr_template() -> String
+
+pub fn precommit_hook(Array[String], Array[(String, String)]) -> (String, Array[String])
+
+pub fn precommit_husky_default(String) -> Bool
+
+pub let precommit_lintstaged : String
+
+pub let precommit_message : String
+
+pub fn precommit_prettier_config(Array[String], Map[String, @json.Json]) -> String?
+
+pub let precommit_prettier_files : FixedArray[String]
+
+pub let precommit_prettierrc : String
 
 pub let prototype_dom_names : FixedArray[String]
 
@@ -520,6 +614,69 @@ pub(all) struct Diff {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) struct DocsBlock {
+  line : Int32
+  info : String
+  text : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DocsEntry {
+  name : String
+  anchor : String
+  page : String
+  line : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DocsExample {
+  page : String
+  line : Int32
+  lang : String
+  file : String
+  text : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DocsHeading {
+  level : Int32
+  text : String
+  anchor : String
+  name : String
+  line : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DocsLink {
+  line : Int32
+  target : String
+  path : String
+  anchor : String
+  code : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DocsMention {
+  line : Int32
+  code : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DocsPage {
+  path : String
+  text : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DocsScan {
+  headings : Array[DocsHeading]
+  anchors : Array[String]
+  links : Array[DocsLink]
+  blocks : Array[DocsBlock]
+  mentions : Array[DocsMention]
+}
+
+#derive(Eq, @debug.Debug)
 pub struct ExitCode {
   code : Int32
 }
@@ -642,6 +799,15 @@ pub(all) struct Planned {
   id : String
   title : String
   text : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PmForms {
+  add_dev : Array[String]
+  add : Array[String]
+  run : Array[String]
+  exec : Array[String]
+  remove : Array[String]
 }
 
 #derive(Eq, @debug.Debug)

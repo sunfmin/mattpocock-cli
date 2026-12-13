@@ -1536,24 +1536,24 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Keep examples concise; fold lines that are not the point", "what is the point of an example is judgment",
       ),
-      Plan(
+      Run(
         "Examples check: every code block compiles against current source unless explicitly marked not-code",
         "docs examples",
       ),
-      Plan(
+      Run(
         "Coverage check both ways: every public export has an entry; every entry names a public export",
         "docs coverage",
       ),
-      Plan(
+      Run(
         "Cross-links check: every export mention in Learn and Guides links its entry; every entry links Learn",
         "docs crosslinks",
       ),
-      Plan("Link check: every internal link and anchor resolves", "docs links"),
-      Plan(
+      Run("Link check: every internal link and anchor resolves", "docs links"),
+      Run(
         "Commit the build-regenerated list of every published page and heading anchor",
         "docs urls",
       ),
-      Plan(
+      Run(
         "Redirects check: every page or anchor leaving the URL list has a redirect or alias",
         "docs urls",
       ),
@@ -1573,48 +1573,48 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
     "28d7d4dca67c99c0b084b53e33d31f053da805f9",
     [
       Run("Load codebase-design's vocabulary", "help codebase-design"),
-      Plan(
+      Run(
         "Detect the package manager from lockfiles: pnpm, yarn, bun, else npm", "pm detect",
       ),
-      Plan(
+      Run(
         "Detect the packages root: src/packages if src/ exists, else packages", "deepmodules install",
       ),
       Judge(
         "Confirm the root with the user if the repo has a different obvious convention",
         "recognising a convention and the user's agreement are judgment",
       ),
-      Plan(
+      Run(
         "Detect an existing .dependency-cruiser.* and refuse to overwrite it", "deepmodules install",
       ),
       Judge(
         "Merge the four rules and options into an existing config and tell the user what was added",
         "merging into a hand-edited JS config needs reading it",
       ),
-      Plan(
+      Run(
         "Install dependency-cruiser as a devDependency with the detected package manager",
         "pm add",
       ),
-      Plan(
+      Run(
         "Copy dependency-cruiser.config.cjs to .dependency-cruiser.cjs with PACKAGES_ROOT set",
         "deepmodules install",
       ),
-      Plan(
+      Run(
         "Add a lint:boundaries script and fold it into the umbrella script that runs typecheck; else tell the user",
         "deepmodules install",
       ),
-      Plan(
+      Run(
         "Scaffold <root>/example/: index.ts delegating to lib/impl.ts, tests/example.test.ts importing ../index",
         "deepmodules scaffold",
       ),
-      Plan(
+      Run(
         "Prove the rules bite: pass, a deep import fails with tests-through-entrypoints, revert passes",
         "deepmodules prove",
       ),
-      Plan(
+      Run(
         "If 0 modules were cruised, report the supported TypeScript range from depcruise --info",
         "deepmodules prove",
       ),
-      Plan(
+      Run(
         "Write <root>/README.md: layout, import only through entry points, lint:boundaries, discourage barrels",
         "deepmodules scaffold",
       ),
@@ -1811,7 +1811,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Ask which test files have problem 'as' assertions, whether objects are large, whether wrong data is needed",
         "the user's answers are theirs",
       ),
-      Plan("Install @total-typescript/shoehorn", "pm add"),
+      Run("Install @total-typescript/shoehorn", "pm add"),
       Plan(
         "Find test files with ' as [A-Z]' assertions (*.test.ts, *.spec.ts)", "shoehorn find",
       ),
@@ -1853,29 +1853,29 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
     "setup-pre-commit",
     "31df14f9a1dd371bd5988d722f8fd6edc6bde4dd",
     [
-      Plan(
+      Run(
         "Detect the package manager from lockfiles, npm when unclear", "pm detect",
       ),
-      Plan(
+      Run(
         "Install husky, lint-staged and prettier as devDependencies", "pm add",
       ),
-      Plan("Run npx husky init", "precommit setup"),
-      Plan(
+      Run("Run npx husky init", "precommit setup"),
+      Run(
         "Write .husky/pre-commit for the detected manager, omitting missing typecheck/test scripts and saying so",
         "precommit setup",
       ),
-      Plan(
+      Run(
         "Write .lintstagedrc running prettier --ignore-unknown --write", "precommit setup",
       ),
-      Plan(
+      Run(
         "Write .prettierrc with the defaults only when no Prettier config exists",
         "precommit setup",
       ),
-      Plan(
+      Run(
         "Verify: hook executable, .lintstagedrc, prepare is husky, Prettier config, npx lint-staged runs",
         "precommit verify",
       ),
-      Plan(
+      Run(
         "Stage and commit with 'Add pre-commit hooks (husky + lint-staged + prettier)'",
         "precommit setup",
       ),
@@ -2010,7 +2010,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Run(
         "Save the lesson as ./lessons/NNNN-<slug>.html with the next number", "record new",
       ),
-      Plan(
+      Run(
         "Check the lesson's anchors to other lessons and reference documents resolve",
         "docs links",
       ),
