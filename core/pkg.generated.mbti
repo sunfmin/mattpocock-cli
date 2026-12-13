@@ -23,6 +23,22 @@ pub fn change_to(String, String?, String) -> FileChange?
 
 pub fn changes_json(Array[FileChange], Bool, Map[String, @json.Json]) -> @json.Json
 
+pub fn checks_kind(String) -> String?
+
+pub let checks_kinds : FixedArray[String]
+
+pub fn checks_make(String) -> Array[Check]
+
+pub fn checks_manager(Array[String]) -> String
+
+pub fn checks_package(String, String) -> Array[Check] raise Refuse
+
+pub fn checks_runs(String, Array[Check]) -> Array[String]
+
+pub fn checks_tool(String) -> Array[Check]
+
+pub fn checks_with_file(Check, String) -> Array[String] raise Refuse
+
 pub fn command_line(Array[String]) -> String
 
 pub fn coverage_faults(@inventory.Coverage) -> FixedArray[Fault]
@@ -44,6 +60,10 @@ pub fn glossary_terms(String) -> Array[Term]
 pub fn glossary_upsert(String, String, String, Array[String]) -> String raise Refuse
 
 pub fn h1(String) -> String
+
+pub fn handoff_document(String, Array[String], String) -> String raise Refuse
+
+pub fn handoff_stamp(UInt64) -> (String, String)
 
 pub fn host_kind(String) -> String
 
@@ -69,6 +89,10 @@ pub fn pinned(String) -> String
 
 pub fn pr_surface(String) -> Bool
 
+pub fn questionnaire_compound(String) -> Bool
+
+pub fn questionnaire_render(@json.Json, String) -> (String, String) raise Refuse
+
 pub fn record_file(String, Array[String], String, String, String) -> (String, String) raise Refuse
 
 pub fn record_number(String) -> Int32?
@@ -82,6 +106,22 @@ pub fn render_labels(Array[(String, String)]) -> String
 pub fn report(@json.Json, Array[Fault]) -> @json.Json raise Refuse
 
 pub fn sentence_count(String) -> Int32
+
+pub fn session_calls(String) -> Array[SessionCall]
+
+pub fn session_costs(Array[SessionCall], Int32) -> @json.Json
+
+pub fn session_entries(String) -> Array[Map[String, @json.Json]]
+
+pub fn session_is_date(String) -> Bool
+
+pub fn session_pick(Array[SessionSpan], String, String) -> Array[SessionSpan]
+
+pub fn session_slug(String) -> String
+
+pub fn session_span(String, String, String) -> SessionSpan
+
+pub fn session_tokens(Int32) -> Int32
 
 pub fn setup_check(SetupDocs, Array[String], Bool) -> @json.Json raise Refuse
 
@@ -98,6 +138,12 @@ pub fn smells() -> FixedArray[Smell]
 pub fn spec_candidates(FixedArray[String], String) -> Array[String]
 
 pub fn standards_sources(FixedArray[String]) -> Array[String]
+
+pub fn steering_pointer(String?, String?, String) -> FileChange raise Refuse
+
+pub fn steering_size(String, String, String?) -> @json.Json
+
+pub let steering_standards_limit : Int32
 
 pub fn supersede(String, String) -> String
 
@@ -116,6 +162,22 @@ pub fn upsert_block(String, String) -> String
 pub let upstream_paths : FixedArray[String]
 
 pub fn vocab_hits(String, Array[Banned], Array[String]) -> Array[@json.Json]
+
+pub fn wiki_links(String) -> Array[String]
+
+pub fn wiki_lint(Array[(String, String)], Array[String]) -> (@json.Json, Array[Fault])
+
+pub fn wiki_resolve(String, String, Array[String]) -> String?
+
+pub fn wiki_undated(String) -> Array[(Int32, String)]
+
+pub fn wizard_faults(String) -> Array[Fault]
+
+pub fn wizard_library(String) -> String?
+
+pub fn wizard_scaffold(String) -> String
+
+pub fn wizard_stages(String) -> (Int32?, Int32)
 
 // Errors
 pub(all) suberror Refuse {
@@ -178,6 +240,17 @@ pub(all) struct Change {
   added : Int32?
   deleted : Int32?
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Check {
+  name : String
+  kind : String
+  program : String
+  args : Array[String]
+  source : String
+}
+pub fn Check::command(Self) -> String
+pub impl @json.ToJson for Check
 
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Commit {
@@ -396,6 +469,24 @@ pub(all) struct Review {
   next : FixedArray[String]
 }
 pub impl @json.ToJson for Review
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SessionCall {
+  tool : String
+  id : String
+  input : String
+  chars : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SessionSpan {
+  id : String
+  path : String
+  start : String
+  end : String
+  entries : Int32
+}
+pub impl @json.ToJson for SessionSpan
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Settled {
