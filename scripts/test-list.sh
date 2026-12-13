@@ -1,5 +1,5 @@
 #!/bin/sh
-# Writes cmd/main/tests.mbt: the suite's test names, which `coverage` names
+# Writes cmd/main/tests.mbt, formatted: the suite's test names, which `coverage` names
 # as the tests holding each command, read from the sources by
 # scripts/test-names.sh. Run it after adding or renaming a test; the test
 # "the test names the binary carries are the suite's as its sources hold
@@ -14,3 +14,6 @@ out=cmd/main/tests.mbt
   printf ']\n'
 } > "$out.tmp"
 mv "$out.tmp" "$out"
+# As `moon fmt --check` in the gate wants it: run with the gate's moon on
+# PATH (`. scripts/moon-path`).
+moon fmt "$out"
