@@ -1,7 +1,7 @@
 ///|
 /// The help of this section's op commands: `guardrails`, `shoehorn`, `exercises`, `teach`, `quiz`, `doc`, `ground`, `factory`, `skill`.
 fn craft_help() -> Array[(String, @help.CommandHelp)] {
-  [("guardrails", guardrails_help())]
+  [("guardrails", guardrails_help()), ("shoehorn", shoehorn_help())]
 }
 
 ///|
@@ -40,6 +40,41 @@ fn guardrails_help() -> @help.CommandHelp {
       ),
       many("block", help="A pattern to add to `DANGEROUS_PATTERNS`."),
       many("unblock", help="A pattern to remove from `DANGEROUS_PATTERNS`."),
+      write_arg,
+    ],
+  )
+}
+
+///|
+fn shoehorn_help() -> @help.CommandHelp {
+  @help.CommandHelp::new(
+    "shoehorn",
+    group=by_the_agent,
+    text=(
+      #|Finds and rewrites the `as` assertions of test files to `@total-typescript/shoehorn`, as the skill `migrate-to-shoehorn` does. Which files cause trouble is the person's answer (its step 1); installing the package is `pm add @total-typescript/shoehorn`, and the type check afterwards `checks run`.
+      #|
+      #|- `shoehorn find` searches the `*.test.ts` and `*.spec.ts` files under `--dir` (not `node_modules`, not hidden directories) for the lines `grep -r " as [A-Z]" --include="*.test.ts" --include="*.spec.ts"` matches, and writes nothing. It searches in the tool itself, so it needs no `grep`.
+      #|- `shoehorn migrate [--file <test file>]… [--write]` rewrites each `e as unknown as T` to `fromAny(e)` and each `e as T` to `fromPartial(e)`, and adds `import { fromPartial, fromAny } from "@total-typescript/shoehorn";` (only the names it used) before the first import, or merges them into the shoehorn import already there. `as const` is kept. Without `--file` it migrates every test file `find` lists. It touches test files only.
+      #|
+      #|The rewrite reads text, not a syntax tree. It finds the expression before `as` by reading back over one chain of names, calls, indexes, `!`, `?.`, a bracketed literal (`{…}`, `[…]`, `(…)`, across lines) or a string, with `new` or `await` before it. It leaves, in `skipped` with why: a type that is not capitalised (`as any`, `as string`), a union or intersection type, and an `as` with no such expression before it. It cannot see operators: `a + b as T` becomes `a + fromPartial(b)`, which the type check then names; renames in `import`/`export { a as B }` and `as` in `//` comments are not assertions and are kept. Read `rewrites` before writing.
+      #|
+      #|`find` answers `{"files": [{"path": "src/user.test.ts", "lines": [{"line": 12, "text": "getUser({ body: { id: \"123\" } } as Request);"}]}], "count": 1}`.
+      #|
+      #|`migrate` answers the write with `{"rewrites": [{"path", "line": 12, "before": "{ body: { id: \"123\" } } as Request", "after": "fromPartial({ body: { id: \"123\" } })"}], "skipped": [{"path", "line", "before", "why"}], "then": "…"}` beside `write`, `changes` and `undo`. Without `--write` it writes nothing.
+      #|
+      #|## Refusals
+      #|
+      #|- `invalid` for a `--file` that is not a test file: shoehorn is for test code only.
+      #|- `unreadable` for a file that cannot be read, or a `--dir` that is no directory.
+      #|- `edited_since` when a file changed while it ran.
+    ),
+    args=[
+      verbs([
+        ("find", "The test files' lines with an `as` assertion."),
+        ("migrate", "Rewrites them to `fromPartial` and `fromAny`."),
+      ]),
+      dir_arg,
+      many("file", help="A test file to migrate, under `--dir`."),
       write_arg,
     ],
   )

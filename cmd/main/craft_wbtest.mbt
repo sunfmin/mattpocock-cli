@@ -138,3 +138,93 @@ async test "guardrails verify refuses without jq, without a script, and a script
   assert_eq(code, 7, msg=out)
   assert_eq(codes(out), ["program_failed"])
 }
+
+///|
+let craft_user_test : String =
+  #|import { it } from "vitest";
+  #|import { type Request as Req } from "./types";
+  #|
+  #|it("gets user by id", () => {
+  #|  getUser({ body: { id: "123" } } as Request);
+  #|  getUser({ body: { id: 123 } } as unknown as Request); // wrong on purpose
+  #|  const xs = [1, 2] as const;
+  #|  const r = makeReq().with(a[0]) as Req;
+  #|  const n = foo as any;
+  #|});
+
+///|
+async test "shoehorn find answers the test files' lines with an as assertion" {
+  let dir = scratch()
+  put(dir, "src/user.test.ts", craft_user_test)
+  put(dir, "src/user.ts", "export const a = b as Request;\n")
+  put(dir, "node_modules/x/y.test.ts", "a as B\n")
+  let (code, out, err) = run(["shoehorn", "find", "--dir", dir])
+  assert_eq((code, err), (0, ""), msg=out)
+  assert_eq(field(out, "count"), 4)
+  let files = items(field(out, "files"))
+  assert_eq(files.map(f => str(at(f, "path"))), ["src/user.test.ts"])
+  assert_eq(items(at(files[0], "lines")).map(l => at(l, "line")), [2, 5, 6, 8])
+}
+
+///|
+async test "shoehorn find refuses a dir that is no directory: unreadable, exit 6" {
+  let (code, out, _) = run(["shoehorn", "find", "--dir", scratch() + "/nothing"])
+  assert_eq(code, 6)
+  assert_eq(codes(out), ["unreadable"])
+}
+
+///|
+async test "shoehorn migrate answers fromPartial and fromAny rewrites and the import, then writes them" {
+  let dir = scratch()
+  put(dir, "src/user.test.ts", craft_user_test)
+  let (code, out, err) = run(["shoehorn", "migrate", "--dir", dir])
+  assert_eq((code, err), (0, ""), msg=out)
+  assert_eq(text_of(dir, "src/user.test.ts"), craft_user_test)
+  assert_eq(items(field(out, "rewrites")).map(r => str(at(r, "after"))), [
+    "fromPartial({ body: { id: \"123\" } })", "fromAny({ body: { id: 123 } })", "fromPartial(makeReq().with(a[0]))",
+  ])
+  assert_eq(items(field(out, "skipped")).map(r => at(r, "line")), [9])
+  let (code, _, _) = run([
+    "shoehorn", "migrate", "--dir", dir, "--file", "src/user.test.ts", "--write",
+  ])
+  assert_eq(code, 0)
+  assert_eq(
+    text_of(dir, "src/user.test.ts"),
+    (
+      #|import { fromPartial, fromAny } from "@total-typescript/shoehorn";
+      #|import { it } from "vitest";
+      #|import { type Request as Req } from "./types";
+      #|
+      #|it("gets user by id", () => {
+      #|  getUser(fromPartial({ body: { id: "123" } }));
+      #|  getUser(fromAny({ body: { id: 123 } })); // wrong on purpose
+      #|  const xs = [1, 2] as const;
+      #|  const r = fromPartial(makeReq().with(a[0]));
+      #|  const n = foo as any;
+      #|});
+    ),
+  )
+  // A shoehorn import already there is merged into.
+  put(
+    dir, "b.spec.ts", "import { fromExact } from '@total-typescript/shoehorn';\nf(x as T);\n",
+  )
+  let (_, _, _) = run([
+    "shoehorn", "migrate", "--dir", dir, "--file", "b.spec.ts", "--write",
+  ])
+  assert_eq(
+    text_of(dir, "b.spec.ts"),
+    "import { fromExact, fromPartial } from '@total-typescript/shoehorn';\nf(fromPartial(x));\n",
+  )
+}
+
+///|
+async test "shoehorn migrate refuses a production file: test code only" {
+  let dir = scratch()
+  put(dir, "src/user.ts", "export const a = b as Request;\n")
+  let (code, out, _) = run([
+    "shoehorn", "migrate", "--dir", dir, "--file", "src/user.ts", "--write",
+  ])
+  assert_eq(code, 3)
+  assert_eq(codes(out), ["invalid"])
+  assert_eq(text_of(dir, "src/user.ts"), "export const a = b as Request;\n")
+}

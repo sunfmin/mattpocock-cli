@@ -4,6 +4,8 @@ async fn craft_op(op : @core.Op) -> Json {
   match (op.command, op.verb) {
     ("guardrails", "install") => guardrails_install(op)
     ("guardrails", _) => guardrails_verify(op)
+    ("shoehorn", "find") => shoehorn_find(op)
+    ("shoehorn", _) => shoehorn_migrate(op)
     _ => not_yet(op)
   }
 }
@@ -129,4 +131,126 @@ async fn guardrails_verify(op : @core.Op) -> Json {
       @core.guardrails_has_hook(settings, @core.guardrails_command(scope)),
     ),
   }
+}
+
+///|
+/// The test files under `dir`, as paths under it, sorted; `node_modules`
+/// and hidden directories skipped.
+async fn shoehorn_files(dir : String, under : String) -> Array[String] {
+  let out = []
+  for name in names(join(dir, under)) {
+    let rel = if under == "" { name } else { under + "/" + name }
+    if is_dir(join(dir, rel)) {
+      if name != "node_modules" {
+        out.append(shoehorn_files(dir, rel))
+      }
+    } else if @core.shoehorn_is_test(name) {
+      out.push(rel)
+    }
+  }
+  out
+}
+
+///|
+/// Refused `unreadable` when `dir` is no directory.
+async fn craft_need_dir(dir : String) -> Unit {
+  if !is_dir(dir) {
+    @core.refuse(
+      Unreadable,
+      "`\{dir}` is not a directory",
+      "give `--dir` the directory to read",
+    )
+  }
+}
+
+///|
+/// `shoehorn find`: the test files' lines with an `as` assertion.
+async fn shoehorn_find(op : @core.Op) -> Json {
+  let dir = op.value("dir")
+  craft_need_dir(dir)
+  let files = []
+  let mut count = 0
+  for path in shoehorn_files(dir, "") {
+    let hits = @core.shoehorn_hits(read_maybe(join(dir, path)).unwrap_or(""))
+    if !hits.is_empty() {
+      count = count + hits.length()
+      files.push(
+        Json::object({
+          "path": Json::string(path),
+          "lines": Json::array(
+            hits.map(h => {
+              "line": Json::number(h.0.to_double()),
+              "text": Json::string(h.1),
+            }),
+          ),
+        }),
+      )
+    }
+  }
+  {
+    "files": Json::array(files),
+    "count": Json::number(count.to_double()),
+    "next": Json::string(
+      "Ask the person which of these cause trouble, then `shoehorn migrate --file <path>` for each.",
+    ),
+  }
+}
+
+///|
+fn shoehorn_edit_json(path : String, e : @core.ShoehornEdit) -> Json {
+  let o : Map[String, Json] = {
+    "path": Json::string(path),
+    "line": Json::number(e.line.to_double()),
+    "before": Json::string(e.before),
+  }
+  if e.why == "" {
+    o["after"] = Json::string(e.after)
+  } else {
+    o["why"] = Json::string(e.why)
+  }
+  Json::object(o)
+}
+
+///|
+/// `shoehorn migrate`: the test files' `as` assertions rewritten.
+async fn shoehorn_migrate(op : @core.Op) -> Json {
+  let dir = op.value("dir")
+  let given = op.values("file")
+  let others = given.filter(f => !@core.shoehorn_is_test(f))
+  if !others.is_empty() {
+    @core.refuse(
+      Invalid,
+      "\{others.map(f => "`" + f + "`").join(", ")} is not a test file (`*.test.ts`, `*.spec.ts`): shoehorn is for test code only",
+      "give only test files; never use shoehorn in production code",
+    )
+  }
+  let paths = if given.is_empty() {
+    craft_need_dir(dir)
+    shoehorn_files(dir, "").map(p => join(dir, p))
+  } else {
+    given.map(f => join(dir, f))
+  }
+  let changes = []
+  let rewrites = []
+  let skipped = []
+  for path in paths {
+    let before = read_need(path)
+    let (after, done, left) = @core.shoehorn_migrate(before)
+    for e in done {
+      rewrites.push(shoehorn_edit_json(path, e))
+    }
+    for e in left {
+      skipped.push(shoehorn_edit_json(path, e))
+    }
+    if @core.change_to(path, Some(before), after) is Some(c) {
+      changes.push(c)
+    }
+  }
+  wrote(changes, op.flag("write"), extra={
+    "rewrites": Json::array(rewrites),
+    "skipped": Json::array(skipped),
+    "then": Json::string(
+      "Install the package (`\{@core.binary} pm add @total-typescript/shoehorn`) and run the type check (`\{@core.binary} checks run`).",
+    ),
+  })
 }

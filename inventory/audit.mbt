@@ -1812,13 +1812,13 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "the user's answers are theirs",
       ),
       Plan("Install @total-typescript/shoehorn", "pm add"),
-      Plan(
+      Run(
         "Find test files with ' as [A-Z]' assertions (*.test.ts, *.spec.ts)", "shoehorn find",
       ),
-      Plan("Replace 'as Type' with fromPartial()", "shoehorn migrate"),
-      Plan("Replace 'as unknown as Type' with fromAny()", "shoehorn migrate"),
-      Plan("Add imports from @total-typescript/shoehorn", "shoehorn migrate"),
-      Plan("Test code only: never touch production files", "shoehorn migrate"),
+      Run("Replace 'as Type' with fromPartial()", "shoehorn migrate"),
+      Run("Replace 'as unknown as Type' with fromAny()", "shoehorn migrate"),
+      Run("Add imports from @total-typescript/shoehorn", "shoehorn migrate"),
+      Run("Test code only: never touch production files", "shoehorn migrate"),
       Plan("Run the type check to verify", "checks run"),
     ],
   ),

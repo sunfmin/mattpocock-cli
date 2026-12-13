@@ -101,6 +101,12 @@ pub fn setup_files(String, Array[(String, String)]?, String, String, String?, St
 
 pub fn shell_word(String) -> String
 
+pub fn shoehorn_hits(String) -> Array[(Int32, String)]
+
+pub fn shoehorn_is_test(String) -> Bool
+
+pub fn shoehorn_migrate(String) -> (String, Array[ShoehornEdit], Array[ShoehornEdit])
+
 pub fn skill_banned(String) -> Array[Banned]?
 
 pub fn slug(String) -> String
@@ -429,6 +435,14 @@ pub(all) struct SetupDocs {
   claude : String?
   agents : String?
   glossary_map : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ShoehornEdit {
+  line : Int32
+  before : String
+  after : String
+  why : String
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)
