@@ -475,7 +475,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "If the ticket reference is ambiguous, ask", "which ticket the user meant is theirs to say",
       ),
       Run("Build at pre-agreed seams by tdd's guidance", "help tdd"),
-      Plan(
+      Run(
         "Run typechecking and single test files regularly, and the full suite once at the end",
         "checks run",
       ),
@@ -740,7 +740,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Run(
         "Load writing-for-agents as the style guide for steering files", "help writing-for-agents",
       ),
-      Plan(
+      Run(
         "Find the primary sources: the specified session's logs on this machine, defaulting to the current session",
         "session find",
       ),
@@ -748,7 +748,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Navigation: where did the agent take long to find information; would a navigation pointer help?",
         "reading a transcript for wasted search is interpretation",
       ),
-      Plan(
+      Run(
         "Automated checks: read the repo's check scripts and CI; flag a repo with no pre-commit hook and no CI guardrail",
         "checks inventory",
       ),
@@ -760,7 +760,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Coding standards: classify each missed violation mechanical (build a check) or judgment (CODING_STANDARDS.md)",
         "the classification itself is the judgment the step asks for",
       ),
-      Plan(
+      Run(
         "Global AGENTS.md: measure repo and global CLAUDE.md/AGENTS.md size to see whether it is particularly large",
         "steering measure",
       ),
@@ -768,7 +768,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Global AGENTS.md: which steering instructions belong in coding standards or checks instead",
         "deciding where an instruction belongs needs reading it",
       ),
-      Plan(
+      Run(
         "Tool economy: rank the session's tool calls by the tokens they returned",
         "session costs",
       ),
@@ -787,7 +787,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Present the candidates to the user, most severe first", "ranking severity is judgment",
       ),
-      Plan(
+      Run(
         "Reference: add navigation pointers to docs when CODING_STANDARDS.md passes 1,000 lines",
         "steering measure",
       ),
@@ -926,7 +926,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Mock only at system boundaries, SDK-style (mocking.md)", "what counts as a system boundary depends on the system",
       ),
-      Plan(
+      Run(
         "Red before green: run the new test and see it fail, then pass after the minimal code",
         "checks run",
       ),
@@ -1313,7 +1313,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Map each stage's journey (URL, clicks, value); never invent UI steps, ask or check docs",
         "knowing a third-party UI's current path needs docs or the user",
       ),
-      Plan(
+      Run(
         "Copy template.sh to the target path, leaving the library above the STAGES marker untouched",
         "wizard scaffold",
       ),
@@ -1329,8 +1329,8 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "confirm before any irreversible action; keep each stage to one focused task",
         "what is irreversible and what is one task are judgments",
       ),
-      Plan("Set TOTAL_STAGES to the number of stages written", "wizard check"),
-      Plan(
+      Run("Set TOTAL_STAGES to the number of stages written", "wizard check"),
+      Run(
         "bash -n, shellcheck if available, chmod +x, and check the library is byte-identical to the template",
         "wizard check",
       ),
@@ -1382,7 +1382,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Look for a shared wiki first and follow its conventions; else agree a location before the first write",
         "recognising a wiki and agreeing a location involve the user",
       ),
-      Plan(
+      Run(
         "Keep index.md listing every page with a link, grouped by category", "wiki lint",
       ),
       Judge(
@@ -1396,14 +1396,14 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Query: read index.md and the pages it points to before a decision or a brief; file worthwhile answers",
         "which pages bear on a decision is judgment",
       ),
-      Plan(
+      Run(
         "Lint: orphan pages, broken or missing links, pages absent from the index",
         "wiki lint",
       ),
       Judge(
         "Lint: contradictions and claims newer sources have overtaken", "contradiction is about meaning",
       ),
-      Plan(
+      Run(
         "Flag undated claims and bare 'currently' / 'now' about code without a date or repo@commit",
         "wiki lint",
       ),
@@ -1425,7 +1425,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Write a handoff summary of the conversation", "summarising a conversation is writing",
       ),
-      Plan(
+      Run(
         "Save it to the OS temp directory with a suggested skills section", "handoff assemble",
       ),
       Judge(
@@ -1444,7 +1444,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Choose a descriptive --name for the background agent", "naming the work is writing",
       ),
-      Plan(
+      Run(
         "Launch claude --bg --name <name> -- \"$(cat <file>)\" from the current directory",
         "handoff launch",
       ),
@@ -1618,7 +1618,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Write <root>/README.md: layout, import only through entry points, lint:boundaries, discourage barrels",
         "deepmodules scaffold",
       ),
-      Plan(
+      Run(
         "Add a one-line context pointer to it from CLAUDE.md, else AGENTS.md, creating AGENTS.md if neither",
         "steering pointer",
       ),
@@ -1819,7 +1819,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Plan("Replace 'as unknown as Type' with fromAny()", "shoehorn migrate"),
       Plan("Add imports from @total-typescript/shoehorn", "shoehorn migrate"),
       Plan("Test code only: never touch production files", "shoehorn migrate"),
-      Plan("Run the type check to verify", "checks run"),
+      Run("Run the type check to verify", "checks run"),
     ],
   ),
   // skills/misc/scaffold-exercises/SKILL.md
@@ -1943,15 +1943,15 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Write a handoff document summarising the conversation", "summarising a conversation is writing",
       ),
-      Plan(
+      Run(
         "Save to the OS temp dir ($TMPDIR, else /tmp; %TEMP% on Windows), not the workspace",
         "handoff assemble",
       ),
-      Plan(
+      Run(
         "Start with the date and time written and a warning to re-check state before acting",
         "handoff assemble",
       ),
-      Plan("Include a suggested skills section", "handoff assemble"),
+      Run("Include a suggested skills section", "handoff assemble"),
       Judge(
         "Name the skills the next agent should call", "which skills fit the next work is judgment",
       ),
@@ -2069,7 +2069,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Step 3: draft single-idea questions aimed at the gap, most important first, grouped by theme",
         "finding the gap between two people's knowledge is judgment",
       ),
-      Plan(
+      Run(
         "Write to-questionnaire-<slug>.md in the template (Purpose, From/To, Context, How to answer, themes) and report it",
         "questionnaire assemble",
       ),
