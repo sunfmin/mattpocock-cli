@@ -6,6 +6,7 @@ import {
   "mattpocock-cli/inventory",
   "mattpocock-cli/upstream",
   "moonbitlang/core/json",
+  "moonbitlang/core/string",
 }
 
 proof_enabled = true

@@ -54,7 +54,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Standalone: recommend /grill-me, /grilling, /prototype, /research, /to-questionnaire, /wizard, /wait-what, /teach",
         "matching the situation to a standalone skill needs understanding what the user wants",
       ),
-      Plan(
+      Run(
         "Precondition: check the repo is configured by /setup-matt-pocock-skills before the first engineering flow",
         "setup check",
       ),
@@ -65,7 +65,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
     "code-review",
     "b429d6443082c71d38a33ea9e18f9963f2d7029b",
     [
-      Plan(
+      Run(
         "Check the issue tracker is configured; if not, tell the user to run /setup-matt-pocock-skills",
         "setup check",
       ),
@@ -84,7 +84,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Spec source 1: collect issue references (#123, Closes #45, !67) from the commit messages",
         "review prepare",
       ),
-      Plan(
+      Run(
         "Fetch each referenced issue's body and comments through the tracker doc's workflow",
         "tracker read",
       ),
@@ -121,11 +121,11 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Spec sub-agent: report missing/partial requirements, scope creep, and wrong-looking implementations",
         "deciding whether code meets a requirement needs reading both",
       ),
-      Plan(
+      Run(
         "Skip the Spec sub-agent when no spec exists and note it in the final report",
         "review aggregate",
       ),
-      Plan(
+      Run(
         "Present both reports verbatim under ## Standards and ## Spec, without merging or reranking",
         "review aggregate",
       ),
@@ -140,7 +140,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
     "codebase-design",
     "ac568283a2620e650386db8b3af0c0e91742aa4e",
     [
-      Plan(
+      Run(
         "Use the glossary terms exactly; flag component, service, unit, API, signature, boundary as substitutes",
         "vocab check",
       ),
@@ -183,7 +183,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "DESIGN-IT-TWICE 2: write each sub-agent's technical brief (files, coupling, category, what sits behind the seam)",
         "describing the coupling and what sits behind the seam needs understanding the code",
       ),
-      Plan(
+      Run(
         "DESIGN-IT-TWICE 2: assemble 3-4 prompts, one fixed design constraint each, with SKILL.md and GLOSSARY.md vocabulary",
         "design prompts",
       ),
@@ -206,7 +206,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
     "diagnosing-bugs",
     "a4c58ba6c129f2269ec70af555fcb024b615850e",
     [
-      Plan(
+      Run(
         "Find GLOSSARY.md and the ADRs in the area being touched", "context find",
       ),
       Judge(
@@ -221,7 +221,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Phase 1: build a feedback loop, trying the ten constructions in order (failing test ... HITL script)",
         "which seam reaches the bug and which construction can go red on it needs understanding the bug",
       ),
-      Plan(
+      Run(
         "HITL loop: generate the script from step/capture lines on hitl-loop.template.sh and parse its KEY=VALUE output",
         "diagnose loop",
       ),
@@ -232,7 +232,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Tighten the loop: faster, sharper signal, more deterministic", "what to cache, narrow, pin or seed depends on the code under test",
       ),
-      Plan(
+      Run(
         "Non-deterministic bugs: loop the trigger N times and report the reproduction rate",
         "diagnose repeat",
       ),
@@ -240,7 +240,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "If no loop can be built: stop, list what was tried, ask for access, an artifact, or instrumentation",
         "deciding that every construction has failed is judgment",
       ),
-      Plan(
+      Run(
         "Completion: one command already run, same verdict every run, finishing in seconds",
         "diagnose repeat",
       ),
@@ -248,7 +248,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Completion: the command is red-capable, driving the bug path and asserting the user's exact symptom",
         "whether an assertion matches the user's symptom needs understanding the report",
       ),
-      Plan(
+      Run(
         "Phase 2: run the loop, watch it go red, confirm it reproduces across runs",
         "diagnose repeat",
       ),
@@ -256,7 +256,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Phase 2: confirm the failure is the one the user described, not a nearby one",
         "matching a failure to the user's description needs reading both",
       ),
-      Plan(
+      Run(
         "Phase 2: capture the exact symptom (error message, output, timing) for later phases",
         "diagnose repeat",
       ),
@@ -276,7 +276,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Phase 4: instrument one variable at a time, each probe mapped to a prediction; debugger before logs",
         "choosing where a probe distinguishes hypotheses needs understanding the code",
       ),
-      Plan(
+      Run(
         "Phase 4: tag every debug log with a unique prefix such as [DEBUG-a4f2]",
         "diagnose tag",
       ),
@@ -290,20 +290,20 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Phase 5: turn the minimised repro into a failing test at that seam", "writing the test is authoring code",
       ),
-      Plan(
+      Run(
         "Phase 5: watch the test fail; if the red was forced by a mutation, diff against a pristine copy",
         "diagnose mutation",
       ),
       Judge("Phase 5: apply the fix", "the fix is authored code"),
-      Plan(
+      Run(
         "Phase 5: watch the test pass, then re-run the Phase 1 loop on the original scenario",
         "diagnose repeat",
       ),
-      Plan(
+      Run(
         "Phase 6: the original repro no longer reproduces and the regression test passes",
         "diagnose repeat",
       ),
-      Plan(
+      Run(
         "Phase 6: no [DEBUG-...] instrumentation remains (grep the prefix)", "diagnose cleanup",
       ),
       Judge(
@@ -321,7 +321,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
     "domain-modeling",
     "5845dcc4844eb5878d71fb340533bf24f96ba647",
     [
-      Plan(
+      Run(
         "Infer the layout: GLOSSARY-MAP.md means multi-context, a root GLOSSARY.md single, neither means create lazily",
         "context find",
       ),
@@ -348,11 +348,11 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Write the resolved term: tight 1-2 sentence definition of what it IS, _Avoid_ list, project-specific only",
         "defining a term and judging it project-specific rather than general is domain judgment",
       ),
-      Plan(
+      Run(
         "Update GLOSSARY.md inline in GLOSSARY-FORMAT, creating it lazily; bold other glossary terms",
         "glossary add",
       ),
-      Plan(
+      Run(
         "Check GLOSSARY.md stays in format: H1, description, ## Language, **Term**: entries, _Avoid_ lines",
         "glossary check",
       ),
@@ -363,7 +363,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Offer an ADR only when hard to reverse, surprising without context, and a real trade-off",
         "all three criteria are judgments about the decision",
       ),
-      Plan(
+      Run(
         "Write the ADR as docs/adr/NNNN-slug.md, next number, directory created lazily, title plus 1-3 sentences",
         "record new",
       ),
@@ -398,14 +398,14 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
     "implement-spec",
     "972569d4201cfa4cbdae01e9628d5b8b4c253389",
     [
-      Plan(
+      Run(
         "Check the issue tracker is configured; if not, tell the user to run /setup-matt-pocock-skills",
         "setup check",
       ),
       Judge(
         "Read the spec and tickets to understand the task graph", "understanding what each ticket asks needs reading its prose",
       ),
-      Plan(
+      Run(
         "Export the spec's tickets with their blocking edges and states from the tracker into tickets.json",
         "tracker export",
       ),
@@ -413,30 +413,30 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Optionally run an exploration subagent that saves notes outside the repo for all implementers",
         "whether the tickets need exploration first is a judgment",
       ),
-      Plan("Create the integration branch", "integration branch"),
+      Run("Create the integration branch", "integration branch"),
       Run("Compute the ready frontier of tickets", "tickets ready"),
-      Plan(
+      Run(
         "Start one implementer per ready ticket in its own worktree and branch, based on the integration branch",
         "integration worktree",
       ),
-      Plan(
+      Run(
         "Implementer: confirm the worktree is based on the integration branch, reset onto it if not",
         "integration worktree",
       ),
       Run("Implementer: build the ticket by tdd's guidance", "help tdd"),
-      Plan(
+      Run(
         "Implementer: merge the integration tip into its own branch before reporting done",
         "integration merge",
       ),
-      Plan(
+      Run(
         "Merger: merge a finished implementer's branch into the integration branch, refusing on conflict",
         "integration merge",
       ),
-      Plan(
+      Run(
         "Open a draft PR after the first merge, closing the spec and tickets, when the tracker closes by PR",
         "integration pr",
       ),
-      Plan("Mark the ticket done once its work is merged", "tickets mark"),
+      Run("Mark the ticket done once its work is merged", "tickets mark"),
       Run(
         "Recompute the frontier and start implementers for newly ready tickets",
         "tickets ready",
@@ -451,15 +451,15 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Draft PR: rewrite its body, keeping the closing references", "the body is prose describing the change (see pr)",
       ),
-      Plan(
+      Run(
         "Draft PR: comment the review's reports on it and mark it ready for review",
         "integration pr",
       ),
-      Plan(
+      Run(
         "No PR: resolve each ticket the way the tracker closes work and report the integration branch",
         "tracker close",
       ),
-      Plan("Clean up all implementer worktrees", "integration worktree"),
+      Run("Clean up all implementer worktrees", "integration worktree"),
     ],
   ),
   // skills/engineering/implement/SKILL.md
@@ -467,7 +467,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
     "implement",
     "216cf01cb6c8067d19da097896c2bd0ecb8d2e3f",
     [
-      Plan(
+      Run(
         "Fetch a passed ticket reference (and its spec) from the tracker and state its title",
         "tracker read",
       ),
@@ -475,7 +475,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "If the ticket reference is ambiguous, ask", "which ticket the user meant is theirs to say",
       ),
       Run("Build at pre-agreed seams by tdd's guidance", "help tdd"),
-      Plan(
+      Run(
         "Run typechecking and single test files regularly, and the full suite once at the end",
         "checks run",
       ),
@@ -496,18 +496,18 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Run(
         "Load codebase-design's vocabulary and principles", "help codebase-design",
       ),
-      Plan(
+      Run(
         "Use module, interface, depth, seam, adapter, leverage, locality exactly; flag drift to component/service/API/boundary",
         "vocab check",
       ),
-      Plan(
+      Run(
         "Find GLOSSARY.md and the ADRs in docs/adr/ in the area being touched", "context find",
       ),
       Judge(
         "Scope: take the direction the user named (a module, subsystem, pain point), if any",
         "the direction is the user's",
       ),
-      Plan(
+      Run(
         "Otherwise rank hot spots: files and areas changed most over a stretch of git log",
         "architecture hotspots",
       ),
@@ -521,7 +521,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Apply the deletion test to every suspected shallow module", "see codebase-design: imagining deletion needs understanding the code",
       ),
-      Plan(
+      Run(
         "Write the HTML-REPORT scaffold to <tmpdir>/architecture-review-<timestamp>.html",
         "architecture report",
       ),
@@ -533,7 +533,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Draw each before/after diagram (Mermaid, boxes, cross-section, mass, call-graph collapse)",
         "choosing and drawing the view that shows the shallowness is design",
       ),
-      Plan(
+      Run(
         "Render each card in the HTML-REPORT layout: badges, mono file list, wins of at most 6 words, ADR callout",
         "architecture report",
       ),
@@ -544,7 +544,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "End with a Top recommendation: which candidate first and why", "ranking candidates is judgment",
       ),
-      Plan(
+      Run(
         "Open the report for the user and give its absolute path", "file open",
       ),
       Judge(
@@ -558,14 +558,14 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Delegate to grilling's steps for the picked candidate's decision tree",
         "grill next",
       ),
-      Plan(
+      Run(
         "Add a new or sharpened term to GLOSSARY.md, creating it lazily", "glossary add",
       ),
       Judge(
         "On a load-bearing rejection, offer an ADR so future reviews don't re-suggest it",
         "telling a load-bearing reason from an ephemeral one is judgment",
       ),
-      Plan("Write the accepted ADR as docs/adr/NNNN-slug.md", "record new"),
+      Run("Write the accepted ADR as docs/adr/NNNN-slug.md", "record new"),
       Run(
         "Explore alternative interfaces with codebase-design's design-it-twice pattern",
         "help codebase-design",
@@ -577,11 +577,11 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
     "pr",
     "277f4c7f5a3a6ed5dc42829af498b9d56d1ecc46",
     [
-      Plan(
+      Run(
         "Lay the body out in the template: ## Summary, ## Evidence (Before/After), ## Merge Danger (Door, Blast Radius)",
         "pr assemble",
       ),
-      Plan(
+      Run(
         "Use GLOSSARY.md's domain terms, not their _Avoid_ synonyms", "vocab check",
       ),
       Judge(
@@ -642,7 +642,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Capture: fold any validated decision into the real code", "folding a decision into production code is authoring",
       ),
-      Plan(
+      Run(
         "Capture: commit the prototype to a throwaway prototype/<name> branch off main, pointer on the implementation issue",
         "branch capture",
       ),
@@ -661,7 +661,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "LOGIC 3: label everything in domain language for a non-developer", "translating code into the business's words needs understanding both",
       ),
-      Plan(
+      Run(
         "LOGIC 3: build the one-file shell: title, state panel, free-play buttons, walkthrough tabs that reset state",
         "prototype shell",
       ),
@@ -669,7 +669,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "LOGIC 3: choose scenarios showing the awkward cases: happy path, tricky edge, an illegal attempt",
         "which cases are awkward is a judgment about the model",
       ),
-      Plan("LOGIC 4: hand the file over or open it for them", "file open"),
+      Run("LOGIC 4: hand the file over or open it for them", "file open"),
       Judge(
         "LOGIC 4: add new actions or scenarios the user asks for", "extending the model is authoring",
       ),
@@ -705,7 +705,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "UI 6: fold the winner into the page or promote it to a real route, rewritten properly",
         "rewriting prototype code for production is authoring",
       ),
-      Plan(
+      Run(
         "UI 6: move the full variant set and switcher onto the throwaway branch, out of main",
         "branch capture",
       ),
@@ -740,7 +740,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Run(
         "Load writing-for-agents as the style guide for steering files", "help writing-for-agents",
       ),
-      Plan(
+      Run(
         "Find the primary sources: the specified session's logs on this machine, defaulting to the current session",
         "session find",
       ),
@@ -748,7 +748,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Navigation: where did the agent take long to find information; would a navigation pointer help?",
         "reading a transcript for wasted search is interpretation",
       ),
-      Plan(
+      Run(
         "Automated checks: read the repo's check scripts and CI; flag a repo with no pre-commit hook and no CI guardrail",
         "checks inventory",
       ),
@@ -760,7 +760,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Coding standards: classify each missed violation mechanical (build a check) or judgment (CODING_STANDARDS.md)",
         "the classification itself is the judgment the step asks for",
       ),
-      Plan(
+      Run(
         "Global AGENTS.md: measure repo and global CLAUDE.md/AGENTS.md size to see whether it is particularly large",
         "steering measure",
       ),
@@ -768,7 +768,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Global AGENTS.md: which steering instructions belong in coding standards or checks instead",
         "deciding where an instruction belongs needs reading it",
       ),
-      Plan(
+      Run(
         "Tool economy: rank the session's tool calls by the tokens they returned",
         "session costs",
       ),
@@ -787,7 +787,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Present the candidates to the user, most severe first", "ranking severity is judgment",
       ),
-      Plan(
+      Run(
         "Reference: add navigation pointers to docs when CODING_STANDARDS.md passes 1,000 lines",
         "steering measure",
       ),
@@ -798,11 +798,11 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
     "setup-matt-pocock-skills",
     "3bcd720d603eefdc5b355d82bd80a3e3a35a31a2",
     [
-      Plan(
+      Run(
         "Explore: git remote host, CLAUDE.md/AGENTS.md and ## Agent skills, GLOSSARY and legacy CONTEXT files, ADR dirs",
         "setup explore",
       ),
-      Plan(
+      Run(
         "Explore: docs/agents/ prior output, .scratch/ local-tracker sign, and whether the triage skill is installed",
         "setup explore",
       ),
@@ -813,14 +813,14 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Offer to git mv a legacy CONTEXT.md / CONTEXT-MAP.md to its GLOSSARY name",
         "the user accepts or declines the rename",
       ),
-      Plan(
+      Run(
         "On yes: git mv the legacy files and rewrite those names in docs/agents/domain.md",
         "setup migrate",
       ),
-      Plan(
+      Run(
         "Present findings: summarise what is present and what is missing", "setup explore",
       ),
-      Plan(
+      Run(
         "Section A: propose GitHub or GitLab from the git remote, else offer GitHub, GitLab, local markdown, other",
         "setup explore",
       ),
@@ -828,7 +828,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Section A: the user picks the tracker; for Other, they describe the workflow in one paragraph",
         "the user's answer is theirs alone",
       ),
-      Plan(
+      Run(
         "Section A: for GitHub/GitLab with no matching remote, git init / git remote add, then check gh/glab repo view",
         "setup remote",
       ),
@@ -836,7 +836,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Section A: get the repo URL from the user when no remote points at the host",
         "only the user knows the URL",
       ),
-      Plan(
+      Run(
         "Section B: skip it when the triage skill isn't installed", "setup explore",
       ),
       Judge(
@@ -847,28 +847,28 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Section C: default single-context; offer multi-context only when several contexts were found and confirm",
         "the bounded-context count and the layout choice are judgment and the user's",
       ),
-      Plan(
+      Run(
         "Step 3: draft the ## Agent skills block and docs/agents/*.md from the seed templates for review",
         "setup write",
       ),
       Judge(
         "Step 3: let the user edit the drafts before writing", "the edits are the user's",
       ),
-      Plan(
+      Run(
         "Step 4: pick the file: CLAUDE.md, else AGENTS.md; never create one when the other exists",
         "setup write",
       ),
       Judge(
         "Step 4: if neither exists, ask the user which to create", "the source forbids picking for them",
       ),
-      Plan(
+      Run(
         "Step 4: upsert the ## Agent skills block in place; triage sub-block only when Section B ran; GitLab MR line",
         "setup write",
       ),
-      Plan(
+      Run(
         "Step 4: create each configured label the GitHub/GitLab tracker lacks", "setup labels",
       ),
-      Plan(
+      Run(
         "Step 4: write docs/agents/issue-tracker.md, triage-labels.md, domain.md from the seed templates",
         "setup write",
       ),
@@ -876,11 +876,11 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Step 4: for an Other tracker, write docs/agents/issue-tracker.md from the user's description",
         "turning a prose description into a tracker doc is writing",
       ),
-      Plan(
+      Run(
         "Step 5: report completion and that docs/agents/*.md may be edited directly",
         "setup write",
       ),
-      Plan(
+      Run(
         "Seed rule (GitHub): before the first issue create, check gh repo view --json nameWithOwner; refuse mattpocock/skills",
         "tracker publish",
       ),
@@ -888,7 +888,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Seed rule (GitHub): confirm with the user when the target repo is not theirs",
         "ownership intent is the user's",
       ),
-      Plan(
+      Run(
         "Seed rule (domain.md): read GLOSSARY.md or GLOSSARY-MAP.md and ADRs before exploring; proceed silently if absent",
         "context find",
       ),
@@ -902,7 +902,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
     "tdd",
     "57252a942949792d40bcf9991056a700831428b4",
     [
-      Plan(
+      Run(
         "Find GLOSSARY.md and the ADRs in the area being touched", "context find",
       ),
       Judge(
@@ -926,7 +926,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Mock only at system boundaries, SDK-style (mocking.md)", "what counts as a system boundary depends on the system",
       ),
-      Plan(
+      Run(
         "Red before green: run the new test and see it fail, then pass after the minimal code",
         "checks run",
       ),
@@ -944,11 +944,11 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
     "to-spec",
     "caf4d5fcf0e5c7ca9ff2355c8e58a8bdacb2d151",
     [
-      Plan(
+      Run(
         "Check the tracker and triage labels are configured; if not, tell the user to run /setup-matt-pocock-skills",
         "setup check",
       ),
-      Plan(
+      Run(
         "Find GLOSSARY.md and the ADRs in the area being touched", "context find",
       ),
       Judge(
@@ -965,14 +965,14 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Synthesise the spec from the conversation without interviewing: problem, solution, long user stories, decisions",
         "synthesis of a conversation is writing",
       ),
-      Plan(
+      Run(
         "Assemble the spec in the template's sections, in order", "spec assemble",
       ),
-      Plan(
+      Run(
         "Flag file paths or code snippets in the spec (prototype-derived decision snippets excepted)",
         "paths check",
       ),
-      Plan(
+      Run(
         "Publish the spec to the tracker with the ready-for-agent label", "tracker publish",
       ),
     ],
@@ -982,14 +982,14 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
     "to-tickets",
     "b65f250d712c9c78b1e535921fdc6022b8273617",
     [
-      Plan(
+      Run(
         "Check the tracker and triage labels are configured; if not, tell the user to run /setup-matt-pocock-skills",
         "setup check",
       ),
-      Plan(
+      Run(
         "If a reference was passed, fetch its full body and comments", "tracker read",
       ),
-      Plan(
+      Run(
         "Find GLOSSARY.md and the ADRs in the area being touched", "context find",
       ),
       Judge(
@@ -1019,19 +1019,19 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Local tracker: write one file per ticket at .scratch/<slug>/issues/<NN>-<slug>.md, blockers first",
         "tickets write",
       ),
-      Plan(
+      Run(
         "Real tracker: publish one issue per ticket in dependency order with ready-for-agent, from the issue template",
         "tracker publish",
       ),
-      Plan(
+      Run(
         "Real tracker: wire native blocking links (else Blocked by sections) and sub-issues of a source issue",
         "tracker link",
       ),
       Run(
         "Work the frontier: tickets whose blockers are all done", "tickets ready",
       ),
-      Plan("Never close or modify the parent issue", "tracker link"),
-      Plan(
+      Run("Never close or modify the parent issue", "tracker link"),
+      Run(
         "Flag file paths and code snippets in tickets (prototype-derived decision snippets excepted)",
         "paths check",
       ),
@@ -1042,54 +1042,54 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
     "triage",
     "142fc8d6a65a4d695f863b16ae631cf99d1194d7",
     [
-      Plan(
+      Run(
         "Resolve a bare #42 to an issue or a PR per the tracker config", "tracker read",
       ),
-      Plan(
+      Run(
         "Prefix every comment or issue posted during triage with the AI disclaimer",
         "tracker comment",
       ),
-      Plan(
+      Run(
         "Check the role-to-label mapping is configured; if not, tell the user to run /setup-matt-pocock-skills",
         "setup check",
       ),
-      Plan(
+      Run(
         "Enforce exactly one category and one state role; flag conflicting state roles before anything else",
         "triage transition",
       ),
-      Plan(
+      Run(
         "Validate transitions (unlabeled to needs-triage, onward; needs-info back) and flag unusual ones",
         "triage transition",
       ),
       Judge(
         "Interpret the maintainer's natural-language request", "the request is free prose",
       ),
-      Plan(
+      Run(
         "Show what needs attention: unlabeled, needs-triage, needs-info with reporter activity, oldest first, counts",
         "triage queue",
       ),
-      Plan(
+      Run(
         "With PRs in scope, include external PRs tagged [PR]/[issue], per the tracker's external-author rule",
         "triage queue",
       ),
       Judge(
         "Give a one-line summary per item and let the maintainer pick", "summarising an issue is writing; the pick is theirs",
       ),
-      Plan(
+      Run(
         "Gather: read the full issue or PR (body, comments, labels, author, dates, diff)",
         "tracker read",
       ),
-      Plan(
+      Run(
         "Parse prior triage notes so resolved questions aren't re-asked", "triage notes",
       ),
-      Plan(
+      Run(
         "Find GLOSSARY.md and the ADRs in the area of the request", "context find",
       ),
       Judge(
         "Redundancy check: search for an existing implementation by domain concept and report where you looked",
         "matching a request to code by concept, not wording, is interpretation",
       ),
-      Plan("Prior rejection: read every .out-of-scope/*.md", "outofscope list"),
+      Run("Prior rejection: read every .out-of-scope/*.md", "outofscope list"),
       Judge(
         "Match the request to an out-of-scope concept by similarity and surface it to the maintainer",
         "OUT-OF-SCOPE.md says matching is by concept, not keyword",
@@ -1113,7 +1113,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "ready-for-agent: write the agent brief: durable, behavioural, testable criteria, explicit scope",
         "AGENT-BRIEF.md's principles are writing judgments",
       ),
-      Plan(
+      Run(
         "Check the brief has every template field and names no file paths or line numbers",
         "brief check",
       ),
@@ -1124,11 +1124,11 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "needs-info: write specific, actionable questions and capture what grilling settled",
         "writing good questions is prose",
       ),
-      Plan(
+      Run(
         "needs-info: render the triage notes in the template (established so far / still need from @reporter)",
         "triage notes",
       ),
-      Plan(
+      Run(
         "Post the brief or notes and apply the outcome's state role", "triage transition",
       ),
       Judge(
@@ -1139,7 +1139,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "wontfix: write the closing comment (where it lives, or a polite explanation)",
         "the comment is prose",
       ),
-      Plan(
+      Run(
         "Rejected enhancement: create or append .out-of-scope/<concept>.md Prior requests, link it from the comment",
         "outofscope record",
       ),
@@ -1147,14 +1147,14 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Rejected enhancement: write a substantive, durable reason and a kebab-case concept name",
         "OUT-OF-SCOPE.md asks for a reason that is substantive, not 'we don't want this'",
       ),
-      Plan(
+      Run(
         "wontfix: post the comment, then close with the wontfix role", "tracker close",
       ),
-      Plan(
+      Run(
         "Reconsidered concept: delete its .out-of-scope file; the new issue goes through normal triage",
         "outofscope record",
       ),
-      Plan(
+      Run(
         "Quick override: preview the role changes, comment and close, then apply them without grilling",
         "triage transition",
       ),
@@ -1162,7 +1162,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Quick override to ready-for-agent: ask whether they want an agent brief",
         "the answer is the maintainer's",
       ),
-      Plan(
+      Run(
         "Resuming: read prior triage notes and whether the reporter has replied since",
         "triage notes",
       ),
@@ -1176,7 +1176,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
     "wayfinder",
     "2d7279bab6e579c64365cb717b7be6bb08c1d4a7",
     [
-      Plan(
+      Run(
         "Check the tracker is configured; default to local markdown when none is",
         "setup check",
       ),
@@ -1197,7 +1197,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Chart 2: map the frontier breadth-first; with no fog, stop and ask the user how to proceed",
         "whether the way is already clear is judgment",
       ),
-      Plan(
+      Run(
         "Chart 3: create the map issue labelled wayfinder:map with the map body's five sections",
         "map create",
       ),
@@ -1211,11 +1211,11 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Choose each ticket's type: research, prototype, grilling or task", "the type follows from what the question needs",
       ),
-      Plan(
+      Run(
         "Chart 4: create the specifiable tickets as child issues with a ## Question body and wayfinder:<type> label",
         "tracker publish",
       ),
-      Plan(
+      Run(
         "Chart 4: second pass: wire blocking edges and cross-references with real ids",
         "tracker link",
       ),
@@ -1223,15 +1223,15 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Chart 5: resolve each research ticket in a parallel fresh subagent using research",
         "research is reading and judging sources",
       ),
-      Plan(
+      Run(
         "Chart 5: capture findings on a pushed research/<name> branch, no PR, with a pointer from the ticket",
         "branch capture",
       ),
-      Plan(
+      Run(
         "Resolve at most one non-research ticket per session; charting resolves none",
         "tracker claim",
       ),
-      Plan(
+      Run(
         "Work 1: load the map body and export its children (state, assignee, blockers) to tickets.json",
         "tracker export",
       ),
@@ -1239,10 +1239,10 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Work 2: without a named ticket, take the first frontier ticket in map order",
         "tickets ready",
       ),
-      Plan(
+      Run(
         "Work 2: claim it by assigning it to yourself before any work", "tracker claim",
       ),
-      Plan(
+      Run(
         "Work 3: read the ticket's wayfinder:<type> label; fetch related or closed tickets' bodies on demand",
         "tracker read",
       ),
@@ -1256,7 +1256,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Work 4: write the resolution answer and its one-line gist", "the answer is the decision itself",
       ),
-      Plan(
+      Run(
         "Work 4: post the resolution comment, close the ticket, add a name-linked gist under ## Decisions so far",
         "map record",
       ),
@@ -1264,14 +1264,14 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Work 5: surface new tickets and graduate fog the answer made specifiable",
         "what is now specifiable is judgment",
       ),
-      Plan("Work 5: create-then-wire new tickets", "tracker link"),
-      Plan(
+      Run("Work 5: create-then-wire new tickets", "tracker link"),
+      Run(
         "Work 5: clear each graduated patch from Not yet specified", "map record",
       ),
       Judge(
         "Work 5: rule tickets beyond the destination out of scope", "scope against the destination is judgment",
       ),
-      Plan(
+      Run(
         "Out of scope: close the ticket and add a gist-plus-why line under ## Out of scope",
         "map record",
       ),
@@ -1313,7 +1313,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Map each stage's journey (URL, clicks, value); never invent UI steps, ask or check docs",
         "knowing a third-party UI's current path needs docs or the user",
       ),
-      Plan(
+      Run(
         "Copy template.sh to the target path, leaving the library above the STAGES marker untouched",
         "wizard scaffold",
       ),
@@ -1329,8 +1329,8 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "confirm before any irreversible action; keep each stage to one focused task",
         "what is irreversible and what is one task are judgments",
       ),
-      Plan("Set TOTAL_STAGES to the number of stages written", "wizard check"),
-      Plan(
+      Run("Set TOTAL_STAGES to the number of stages written", "wizard check"),
+      Run(
         "bash -n, shellcheck if available, chmod +x, and check the library is byte-identical to the template",
         "wizard check",
       ),
@@ -1382,7 +1382,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Look for a shared wiki first and follow its conventions; else agree a location before the first write",
         "recognising a wiki and agreeing a location involve the user",
       ),
-      Plan(
+      Run(
         "Keep index.md listing every page with a link, grouped by category", "wiki lint",
       ),
       Judge(
@@ -1396,14 +1396,14 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Query: read index.md and the pages it points to before a decision or a brief; file worthwhile answers",
         "which pages bear on a decision is judgment",
       ),
-      Plan(
+      Run(
         "Lint: orphan pages, broken or missing links, pages absent from the index",
         "wiki lint",
       ),
       Judge(
         "Lint: contradictions and claims newer sources have overtaken", "contradiction is about meaning",
       ),
-      Plan(
+      Run(
         "Flag undated claims and bare 'currently' / 'now' about code without a date or repo@commit",
         "wiki lint",
       ),
@@ -1425,7 +1425,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Write a handoff summary of the conversation", "summarising a conversation is writing",
       ),
-      Plan(
+      Run(
         "Save it to the OS temp directory with a suggested skills section", "handoff assemble",
       ),
       Judge(
@@ -1444,7 +1444,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Choose a descriptive --name for the background agent", "naming the work is writing",
       ),
-      Plan(
+      Run(
         "Launch claude --bg --name <name> -- \"$(cat <file>)\" from the current directory",
         "handoff launch",
       ),
@@ -1536,28 +1536,28 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Keep examples concise; fold lines that are not the point", "what is the point of an example is judgment",
       ),
-      Plan(
+      Run(
         "Examples check: every code block compiles against current source unless explicitly marked not-code",
         "docs examples",
       ),
-      Plan(
+      Run(
         "Coverage check both ways: every public export has an entry; every entry names a public export",
         "docs coverage",
       ),
-      Plan(
+      Run(
         "Cross-links check: every export mention in Learn and Guides links its entry; every entry links Learn",
         "docs crosslinks",
       ),
-      Plan("Link check: every internal link and anchor resolves", "docs links"),
-      Plan(
+      Run("Link check: every internal link and anchor resolves", "docs links"),
+      Run(
         "Commit the build-regenerated list of every published page and heading anchor",
         "docs urls",
       ),
-      Plan(
+      Run(
         "Redirects check: every page or anchor leaving the URL list has a redirect or alias",
         "docs urls",
       ),
-      Plan(
+      Run(
         "Name things with GLOSSARY.md terms spelled and cased exactly; flag _Avoid_ synonyms",
         "vocab check",
       ),
@@ -1573,52 +1573,52 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
     "28d7d4dca67c99c0b084b53e33d31f053da805f9",
     [
       Run("Load codebase-design's vocabulary", "help codebase-design"),
-      Plan(
+      Run(
         "Detect the package manager from lockfiles: pnpm, yarn, bun, else npm", "pm detect",
       ),
-      Plan(
+      Run(
         "Detect the packages root: src/packages if src/ exists, else packages", "deepmodules install",
       ),
       Judge(
         "Confirm the root with the user if the repo has a different obvious convention",
         "recognising a convention and the user's agreement are judgment",
       ),
-      Plan(
+      Run(
         "Detect an existing .dependency-cruiser.* and refuse to overwrite it", "deepmodules install",
       ),
       Judge(
         "Merge the four rules and options into an existing config and tell the user what was added",
         "merging into a hand-edited JS config needs reading it",
       ),
-      Plan(
+      Run(
         "Install dependency-cruiser as a devDependency with the detected package manager",
         "pm add",
       ),
-      Plan(
+      Run(
         "Copy dependency-cruiser.config.cjs to .dependency-cruiser.cjs with PACKAGES_ROOT set",
         "deepmodules install",
       ),
-      Plan(
+      Run(
         "Add a lint:boundaries script and fold it into the umbrella script that runs typecheck; else tell the user",
         "deepmodules install",
       ),
-      Plan(
+      Run(
         "Scaffold <root>/example/: index.ts delegating to lib/impl.ts, tests/example.test.ts importing ../index",
         "deepmodules scaffold",
       ),
-      Plan(
+      Run(
         "Prove the rules bite: pass, a deep import fails with tests-through-entrypoints, revert passes",
         "deepmodules prove",
       ),
-      Plan(
+      Run(
         "If 0 modules were cruised, report the supported TypeScript range from depcruise --info",
         "deepmodules prove",
       ),
-      Plan(
+      Run(
         "Write <root>/README.md: layout, import only through entry points, lint:boundaries, discourage barrels",
         "deepmodules scaffold",
       ),
-      Plan(
+      Run(
         "Add a one-line context pointer to it from CLAUDE.md, else AGENTS.md, creating AGENTS.md if neither",
         "steering pointer",
       ),
@@ -1629,7 +1629,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
     "software-factory",
     "de767b7a638d24a636ec2bc38becacdbc37df036",
     [
-      Plan(
+      Run(
         "Use the canonical terms; name the canonical one when the user reaches for an _Avoid_ word",
         "vocab check",
       ),
@@ -1649,7 +1649,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Answer the five questions for every task and the duplicate question for every ticket source",
         "the answers are the design",
       ),
-      Plan(
+      Run(
         "Finished when every slot names a product (or a deliberate none) and every task and source answers every question",
         "factory check",
       ),
@@ -1672,20 +1672,18 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Write 2-3 candidate starting beats from the raw material, noting what each requires and grounds",
         "drafting beats is writing",
       ),
-      Plan(
+      Run(
         "Check each candidate beat requires only grounded concepts, and list what it grounds",
         "ground check",
       ),
       Judge(
         "The user picks a starting beat; preview what beats the pick unlocks", "the pick is the user's and the preview is drafting",
       ),
-      Plan(
+      Run(
         "Re-read the article from disk and append only that beat, preserving user edits",
         "doc append",
       ),
-      Plan(
-        "Update the running grounded list as each beat lands", "ground check",
-      ),
+      Run("Update the running grounded list as each beat lands", "ground check"),
       Judge(
         "Offer 2-3 next beats reachable from the grounded set; when a beat needs an ungrounded concept, ground or promote it",
         "choosing directions for an article is writing",
@@ -1716,10 +1714,10 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Capture fragments from either side, from the very first thing the user says",
         "recognising a piece of good writing is judgment",
       ),
-      Plan(
+      Run(
         "On first write, put a single H1 working title and nothing else", "doc append",
       ),
-      Plan(
+      Run(
         "Append each fragment separated by ---, re-reading the file from disk first, never overwriting",
         "doc append",
       ),
@@ -1743,7 +1741,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "If the user didn't say where to save the article, ask once and remember the path",
         "the path is the user's choice",
       ),
-      Plan("Never edit the raw material file: it is read-only", "doc append"),
+      Run("Never edit the raw material file: it is read-only", "doc append"),
       Judge(
         "Establish the prerequisites: what the reader knows walking in", "the audience is the user's call",
       ),
@@ -1755,11 +1753,11 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Grow paragraph by paragraph: what does the reader need next? Argue each block's format",
         "format arguments are judgments the source wants said out loud",
       ),
-      Plan(
+      Run(
         "Check the next block leans only on grounded concepts and record what it grounds",
         "ground check",
       ),
-      Plan(
+      Run(
         "Append each agreed block after re-reading the file from disk; never overwrite blindly",
         "doc append",
       ),
@@ -1782,21 +1780,21 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Ask scope: this project (.claude/settings.json) or all projects (~/.claude/settings.json)",
         "the user's answer is theirs alone",
       ),
-      Plan(
+      Run(
         "Copy block-dangerous-git.sh to .claude/hooks/ or ~/.claude/hooks/ and chmod +x",
         "guardrails install",
       ),
-      Plan(
+      Run(
         "Merge the PreToolUse Bash hook into the settings file without overwriting other settings",
         "guardrails install",
       ),
       Judge(
         "Ask whether to add or remove blocked patterns", "the user's answer is theirs alone",
       ),
-      Plan(
+      Run(
         "Edit the copied script's DANGEROUS_PATTERNS accordingly", "guardrails install",
       ),
-      Plan(
+      Run(
         "Verify: pipe a git push payload into the script; expect exit 2 and BLOCKED on stderr",
         "guardrails verify",
       ),
@@ -1811,15 +1809,15 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Ask which test files have problem 'as' assertions, whether objects are large, whether wrong data is needed",
         "the user's answers are theirs",
       ),
-      Plan("Install @total-typescript/shoehorn", "pm add"),
-      Plan(
+      Run("Install @total-typescript/shoehorn", "pm add"),
+      Run(
         "Find test files with ' as [A-Z]' assertions (*.test.ts, *.spec.ts)", "shoehorn find",
       ),
-      Plan("Replace 'as Type' with fromPartial()", "shoehorn migrate"),
-      Plan("Replace 'as unknown as Type' with fromAny()", "shoehorn migrate"),
-      Plan("Add imports from @total-typescript/shoehorn", "shoehorn migrate"),
-      Plan("Test code only: never touch production files", "shoehorn migrate"),
-      Plan("Run the type check to verify", "checks run"),
+      Run("Replace 'as Type' with fromPartial()", "shoehorn migrate"),
+      Run("Replace 'as unknown as Type' with fromAny()", "shoehorn migrate"),
+      Run("Add imports from @total-typescript/shoehorn", "shoehorn migrate"),
+      Run("Test code only: never touch production files", "shoehorn migrate"),
+      Run("Run the type check to verify", "checks run"),
     ],
   ),
   // skills/misc/scaffold-exercises/SKILL.md
@@ -1830,22 +1828,22 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Parse the plan: section names, exercise names and variant types", "the plan is free prose",
       ),
-      Plan(
+      Run(
         "Create XX-section/XX.YY-exercise dash-case directories with variant folders, explainer by default",
         "exercises scaffold",
       ),
-      Plan(
+      Run(
         "Create a non-empty stub readme.md (# Title, description) in each variant folder",
         "exercises scaffold",
       ),
-      Plan("Run pnpm ai-hero-cli internal lint", "exercises lint"),
+      Run("Run pnpm ai-hero-cli internal lint", "exercises lint"),
       Judge(
         "Fix lint errors until lint passes", "a fix depends on which rule failed and on the content",
       ),
-      Plan(
+      Run(
         "Renumber or move with git mv, update numeric prefixes, re-run lint", "exercises renumber",
       ),
-      Plan("Commit with git commit", "exercises scaffold"),
+      Run("Commit with git commit", "exercises scaffold"),
     ],
   ),
   // skills/misc/setup-pre-commit/SKILL.md
@@ -1853,29 +1851,29 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
     "setup-pre-commit",
     "31df14f9a1dd371bd5988d722f8fd6edc6bde4dd",
     [
-      Plan(
+      Run(
         "Detect the package manager from lockfiles, npm when unclear", "pm detect",
       ),
-      Plan(
+      Run(
         "Install husky, lint-staged and prettier as devDependencies", "pm add",
       ),
-      Plan("Run npx husky init", "precommit setup"),
-      Plan(
+      Run("Run npx husky init", "precommit setup"),
+      Run(
         "Write .husky/pre-commit for the detected manager, omitting missing typecheck/test scripts and saying so",
         "precommit setup",
       ),
-      Plan(
+      Run(
         "Write .lintstagedrc running prettier --ignore-unknown --write", "precommit setup",
       ),
-      Plan(
+      Run(
         "Write .prettierrc with the defaults only when no Prettier config exists",
         "precommit setup",
       ),
-      Plan(
+      Run(
         "Verify: hook executable, .lintstagedrc, prepare is husky, Prettier config, npx lint-staged runs",
         "precommit verify",
       ),
-      Plan(
+      Run(
         "Stage and commit with 'Add pre-commit hooks (husky + lint-staged + prettier)'",
         "precommit setup",
       ),
@@ -1943,15 +1941,15 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Write a handoff document summarising the conversation", "summarising a conversation is writing",
       ),
-      Plan(
+      Run(
         "Save to the OS temp dir ($TMPDIR, else /tmp; %TEMP% on Windows), not the workspace",
         "handoff assemble",
       ),
-      Plan(
+      Run(
         "Start with the date and time written and a warning to re-check state before acting",
         "handoff assemble",
       ),
-      Plan("Include a suggested skills section", "handoff assemble"),
+      Run("Include a suggested skills section", "handoff assemble"),
       Judge(
         "Name the skills the next agent should call", "which skills fit the next work is judgment",
       ),
@@ -1972,7 +1970,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
     "teach",
     "9d707e0a338361a35fd36865243edcdba54973c6",
     [
-      Plan(
+      Run(
         "Resolve workspace paths from the run directory; list which of MISSION.md, RESOURCES.md, records, lessons, assets exist",
         "teach status",
       ),
@@ -2000,17 +1998,17 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Design one short lesson tied to the mission: knowledge first, then practice with a tight feedback loop",
         "lesson design is teaching judgment",
       ),
-      Plan(
+      Run(
         "Read ./assets/ before authoring and list the components to reuse", "teach status",
       ),
       Judge(
         "Write new reusable components into ./assets/, a shared stylesheet first",
         "what a second lesson would reuse is judgment",
       ),
-      Plan(
+      Run(
         "Save the lesson as ./lessons/NNNN-<slug>.html with the next number", "record new",
       ),
-      Plan(
+      Run(
         "Check the lesson's anchors to other lessons and reference documents resolve",
         "docs links",
       ),
@@ -2018,11 +2016,11 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Each lesson recommends one primary source and reminds the user to ask follow-up questions",
         "choosing the best source is judgment",
       ),
-      Plan(
+      Run(
         "Quizzes: every answer the same number of words (and characters); the correct position varies",
         "quiz check",
       ),
-      Plan("Open the lesson for the user with a CLI command", "file open"),
+      Run("Open the lesson for the user with a CLI command", "file open"),
       Judge(
         "Create reference documents (cheat sheets, glossaries) and adhere to a glossary once made",
         "compressing a lesson into reference is writing",
@@ -2031,11 +2029,11 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Write a learning record when understanding is shown, prior knowledge disclosed, a misconception fixed",
         "LEARNING-RECORD-FORMAT.md says coverage is not learning: wait for evidence",
       ),
-      Plan(
+      Run(
         "Write it as ./learning-records/NNNN-slug.md, the directory created lazily",
         "record new",
       ),
-      Plan(
+      Run(
         "Mark a contradicted record Status: superseded by LR-NNNN rather than deleting it",
         "record supersede",
       ),
@@ -2069,7 +2067,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Step 3: draft single-idea questions aimed at the gap, most important first, grouped by theme",
         "finding the gap between two people's knowledge is judgment",
       ),
-      Plan(
+      Run(
         "Write to-questionnaire-<slug>.md in the template (Purpose, From/To, Context, How to answer, themes) and report it",
         "questionnaire assemble",
       ),
@@ -2083,7 +2081,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
     "wait-what",
     "08e4a3b10430522d5b272b07faecb887194f7cd1",
     [
-      Plan(
+      Run(
         "Find GLOSSARY.md, following GLOSSARY-MAP.md to the right one when there are several",
         "context find",
       ),
@@ -2091,9 +2089,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Re-pitch the last message with context in ASD-STE100 Simplified Technical English",
         "rewriting for a reader who is lost is writing",
       ),
-      Plan(
-        "Use the glossary's terms, not their _Avoid_ synonyms", "vocab check",
-      ),
+      Run("Use the glossary's terms, not their _Avoid_ synonyms", "vocab check"),
     ],
   ),
   // skills/productivity/writing-for-agents/SKILL.md
@@ -2138,7 +2134,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "SKILL-MECHANICS: choose model-invoked or user-invoked", "whether the agent or another skill must reach it is judgment",
       ),
-      Plan(
+      Run(
         "SKILL-MECHANICS: frontmatter matches the choice: disable-model-invocation for user-invoked, description present",
         "skill check",
       ),

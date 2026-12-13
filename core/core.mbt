@@ -62,6 +62,18 @@ pub(all) enum Refusal {
   EmptyChange
   /// The inventory does not cover the pinned upstream whole.
   CoverageGap
+  /// The repository lacks the configuration the command reads.
+  NotConfigured
+  /// A value breaks a rule the skill sets for it.
+  Invalid
+  /// What the command would do clashes with what is there.
+  Conflict
+  /// A program the command runs is not on `PATH`.
+  NoProgram
+  /// A program the command runs failed.
+  ProgramFailed
+  /// A check found what it looks for.
+  Found
 }
 
 ///|
@@ -92,6 +104,12 @@ pub fn Refusal::all() -> Array[Refusal] {
     BadRef,
     EmptyChange,
     CoverageGap,
+    NotConfigured,
+    Invalid,
+    Conflict,
+    NoProgram,
+    ProgramFailed,
+    Found,
   ]
 }
 
@@ -183,7 +201,31 @@ fn Refusal::entry(self : Refusal) -> (String, String) {
       )
     CoverageGap =>
       (
-        "coverage_gap", "The inventory does not cover the pinned upstream whole: a skill missing, twice, stale, dangling, or a command untested. Each fault names it. Exit 9.",
+        "coverage_gap", "The inventory does not cover the pinned upstream whole: a skill missing, twice, stale, dangling, a step still planned, or a command untested. Each fault names it. Exit 9.",
+      )
+    NotConfigured =>
+      (
+        "not_configured", "The repository lacks the configuration the command reads, such as `docs/agents/issue-tracker.md`: run the skill `setup-matt-pocock-skills` (`mattpocock-cli setup write`). Exit 5.",
+      )
+    Invalid =>
+      (
+        "invalid", "A value breaks a rule the skill sets for it, such as a name that is not kebab-case or a definition longer than two sentences: the message names the rule. Exit 3.",
+      )
+    Conflict =>
+      (
+        "conflict", "What the command would do clashes with what is there, such as a branch or a record that already exists, or a ticket already claimed: nothing was changed. Exit 5.",
+      )
+    NoProgram =>
+      (
+        "no_program", "A program the command runs is not on `PATH`, such as `gh`, `glab`, `jq` or `shellcheck`: the message names it; `mattpocock-cli doctor` lists which commands need which. Exit 7.",
+      )
+    ProgramFailed =>
+      (
+        "program_failed", "A program the command runs exited non-zero: the message holds what it printed. Exit 7.",
+      )
+    Found =>
+      (
+        "found", "A check found what it looks for, such as a leftover debug log or a broken link: the answer lists each, and the agent decides. Exit 8.",
       )
   }
 }
@@ -245,7 +287,11 @@ pub fn Refusal::exit_code(
       ExitCode::new(4)
     NoSuchId | NotReady | SettledDependants | Unwritten => ExitCode::new(5)
     Unreadable | WouldOverwrite | EditedSince => ExitCode::new(6)
-    NoGit | NotARepo | BadRef | EmptyChange => ExitCode::new(7)
+    NoGit | NotARepo | BadRef | EmptyChange | NoProgram | ProgramFailed =>
+      ExitCode::new(7)
+    NotConfigured | Conflict => ExitCode::new(5)
+    Invalid => ExitCode::new(3)
+    Found => ExitCode::new(8)
     CoverageGap => ExitCode::new(9)
   }
 }

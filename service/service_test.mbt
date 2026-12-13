@@ -311,7 +311,15 @@ async test "an upstream checkout is compared with the pin, or refused" {
 
 ///|
 async test "doctor and coverage answer in process" {
-  assert_eq(handle(Doctor), { "findings": [] })
+  // git runs here; what else this host lacks is a finding each.
+  guard at(handle(Doctor), "findings") is Array(findings) else {
+    fail("no findings")
+  }
+  for f in findings {
+    let text = at(f, "finding").stringify()
+    assert_true(text.contains("is not on PATH"), msg=text)
+    assert_false(text.contains("`git`"), msg=text)
+  }
   let coverage = @service.handle(Coverage, commands=[], tests=[])
   assert_eq(coverage.exit_code().get(), 9)
   assert_eq(at(at(ToJson::to_json(coverage), "counts"), "skills"), 40)

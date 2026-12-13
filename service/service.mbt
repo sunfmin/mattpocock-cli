@@ -14,25 +14,57 @@ pub async fn handle(
     Review(base~, dir~) => review(base, dir)
     Coverage => Coverage(@inventory.coverage(commands, tests))
     Upstream(checkout~, rev~) => upstream(checkout, rev)
+    Op(op) => ops(op)
   }
 }
 
 ///|
-/// `doctor`: whether this host can run every command. `git` is the one
-/// program any command runs; without it `review prepare` and `upstream diff`
-/// refuse, the rest work.
+/// `doctor`: whether this host can run every command. Each program a
+/// command runs, and the commands that refuse `no_git` or `no_program`
+/// without it; the rest work.
 async fn doctor() -> @core.Answer {
   let findings = []
   match git(".", ["--version"]) {
     Err(_) =>
       findings.push(@core.Finding::{
-        finding: "`git` is not on PATH: `review prepare` and `upstream diff` refuse `no_git`; help, grill, tickets and coverage work without it",
+        finding: "`git` is not on PATH: `review prepare`, `upstream diff`, `integration`, `branch capture`, `architecture hotspots`, `diagnose tag|cleanup|mutation` and `setup remote|migrate` refuse `no_git`; help, grill, tickets and coverage work without it",
         fix: "install git, such as `brew install git`, or put it on PATH",
       })
     Ok(_) => ()
   }
+  for needed in doctor_programs {
+    let (name, commands) = needed
+    let found = match program_maybe("/bin/sh", ["-c", "command -v \{name}"]) {
+      Some(ran) => ran.code == 0
+      None => false
+    }
+    if !found {
+      findings.push({
+        finding: "`\{name}` is not on PATH: \{commands} refuse `no_program` without it",
+        fix: "install `\{name}` if you use those commands, or put it on PATH",
+      })
+    }
+  }
   Doctor(findings=FixedArray::from_array(findings))
 }
+
+///|
+/// Each program besides git a command runs, and the commands that need it.
+let doctor_programs : Array[(String, String)] = [
+  (
+    "gh", "on a GitHub tracker, `setup remote|labels`, `tracker`, `triage queue` and `map record`",
+  ),
+  (
+    "glab", "on a GitLab tracker, `setup remote|labels`, `tracker`, `triage queue` and `map record`",
+  ),
+  ("bash", "`wizard check`"),
+  ("shellcheck", "`wizard check` (it skips the lint when absent)"),
+  ("jq", "`guardrails verify`"),
+  ("claude", "`handoff launch`"),
+  ("npx", "`precommit setup|verify`, `deepmodules prove` and `docs examples`"),
+  ("pnpm", "`exercises lint`, and `pm add` and `checks run` in a pnpm project"),
+  ("npm", "`pm add` and `checks run` in an npm project"),
+]
 
 ///|
 /// What a program printed and its exit code.
@@ -43,12 +75,18 @@ priv struct Ran {
 }
 
 ///|
-/// Runs `git -C <dir> <args>`; `Err` when git cannot be run at all.
-async fn git(dir : String, args : Array[String]) -> Result[Ran, String] {
+/// Runs `git -C <dir> <args>`, `env` set over the inherited environment;
+/// `Err` when git cannot be run at all.
+async fn git(
+  dir : String,
+  args : Array[String],
+  env~ : Map[String, String] = Map([]),
+) -> Result[Ran, String] {
   try {
     let ran = @process.run(
       "git",
       ["-C", dir] + args,
+      extra_env=env,
       stdin=Empty,
       stdout=Collect,
       stderr=Collect,

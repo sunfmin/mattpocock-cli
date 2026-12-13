@@ -200,8 +200,23 @@ let tickets : String =
   #|]}
 
 ///|
-async test "doctor answers no finding where git runs, exit 0" {
-  let (code, out, err) = run(["doctor"])
+async test "doctor answers no finding where git and every program a command runs are on PATH, exit 0" {
+  let dir = scratch()
+  for
+    name in [
+      "gh", "glab", "bash", "shellcheck", "jq", "claude", "npx", "pnpm", "npm",
+    ] {
+    @fs.write_text(
+      dir + "/" + name,
+      "#!/bin/sh\n",
+      create_mode=CreateOrTruncate,
+    )
+    @fs.chmod(dir + "/" + name, 0o755)
+  }
+  let (code, out, err) = run(
+    ["doctor"],
+    env=isolated([dir, git_dir(), "/bin", "/usr/bin"]),
+  )
   assert_eq((code, err), (0, ""))
   assert_eq(@json.parse(out), { "findings": [] })
 }
@@ -210,10 +225,14 @@ async test "doctor answers no finding where git runs, exit 0" {
 async test "doctor answers that git is missing from a PATH without it, exit 0" {
   let (code, out, _) = run(["doctor"], env=isolated(["/nonexistent"]))
   assert_eq(code, 0)
-  guard field(out, "findings") is Array([Object(finding)]) else {
-    fail("not one finding: \{out}")
+  guard field(out, "findings") is Array([Object(finding), .. rest]) else {
+    fail("no finding: \{out}")
   }
   assert_true(finding["finding"].stringify().contains("`git` is not on PATH"))
+  assert_eq(rest.length(), 9)
+  assert_true(
+    rest[4].stringify().contains("`jq` is not on PATH: `guardrails verify`"),
+  )
 }
 
 ///|

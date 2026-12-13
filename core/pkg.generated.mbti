@@ -9,39 +9,549 @@ import {
 }
 
 // Values
+pub fn agent_skills(String, Array[(String, String)]?, String) -> String
+
+pub fn agent_skills_block(String) -> String?
+
+pub fn author_between(String, String, String) -> String
+
+pub fn author_html(String) -> String
+
+pub fn author_object(String, String) -> Map[String, @json.Json] raise Refuse
+
+pub fn author_text(Map[String, @json.Json], String) -> String
+
+pub fn author_texts(Map[String, @json.Json], String) -> Array[String]?
+
+pub fn avoid_words(String) -> Array[String]
+
 pub let binary : String
+
+pub fn bold_terms(String, Array[String]) -> String
+
+pub fn branch_check(String) -> Unit raise Refuse
+
+pub fn branch_comment(String, String, String) -> String?
+
+pub let branch_kinds : FixedArray[String]
+
+pub fn branch_pointer(String, String, String?) -> String
+
+pub fn branch_web(String) -> String?
+
+pub fn brief_faults(String) -> Array[String]
+
+pub fn change_to(String, String?, String) -> FileChange?
+
+pub fn changes_json(Array[FileChange], Bool, Map[String, @json.Json]) -> @json.Json
+
+pub fn changes_to(String, String?, String) -> Array[FileChange]
+
+pub fn checks_kind(String) -> String?
+
+pub let checks_kinds : FixedArray[String]
+
+pub fn checks_make(String) -> Array[Check]
+
+pub fn checks_manager(Array[String]) -> String
+
+pub fn checks_package(String, String) -> Array[Check] raise Refuse
+
+pub fn checks_runs(String, Array[Check]) -> Array[String]
+
+pub fn checks_tool(String) -> Array[Check]
+
+pub fn checks_with_file(Check, String) -> Array[String] raise Refuse
 
 pub fn command_line(Array[String]) -> String
 
 pub fn coverage_faults(@inventory.Coverage) -> FixedArray[Fault]
 
+pub fn deepmodules_config(String) -> String
+
+pub fn deepmodules_config_root(String) -> String?
+
+pub let deepmodules_deep_import : String
+
+pub fn deepmodules_modules(String) -> Int32?
+
+pub fn deepmodules_pointer(String) -> String
+
+pub fn deepmodules_root(Bool) -> String
+
+pub fn deepmodules_scaffold(String, Array[String]) -> Array[(String, String)]
+
+pub fn deepmodules_scripts(Map[String, @json.Json], String, Array[String]) -> (Map[String, @json.Json], String?, String?)
+
+pub fn deepmodules_typescript(String) -> Array[String]
+
+pub fn deepmodules_umbrellas(Array[(String, String)]) -> Array[String]
+
+pub fn design_banned() -> Array[Banned]
+
+pub fn design_constraints() -> Array[String]
+
+pub fn design_glossary() -> String
+
+pub fn design_outputs() -> Array[String]
+
+pub fn design_prompts(String, Int32, Array[Term]) -> Array[(String, String)] raise Refuse
+
+pub fn diagnose_captured(String) -> Array[(String, String)]
+
+pub let diagnose_fast_ms : Int64
+
+pub fn diagnose_is_name(String) -> Bool
+
+pub fn diagnose_leftovers(String, Array[String]) -> Array[DiagnoseLeftover]
+
+pub fn diagnose_loop_lines(String) -> Array[DiagnoseLoopLine] raise Refuse
+
+pub fn diagnose_loop_script(String, Array[DiagnoseLoopLine]) -> String
+
+pub let diagnose_loop_template : String
+
+pub fn diagnose_recorded(String) -> Array[String]
+
+pub fn diagnose_repeat_report(String, Array[DiagnoseRun], String) -> (Map[String, @json.Json], Array[Fault])
+
+pub fn diagnose_tag_pick(String, Array[String]) -> String?
+
+pub fn diagnose_tags_in(String) -> Array[String]
+
 pub fn diff(String, String) -> Diff
+
+pub fn doc_appended(String?, String, String, String) -> String raise Refuse
+
+pub fn docs_broken(Array[DocsPage], Array[String]) -> (Array[@json.Json], Array[Fault])
+
+pub fn docs_candidates(String) -> Array[String]
+
+pub fn docs_coverage(Array[String], Array[DocsEntry]) -> (Array[String], Array[DocsEntry], Array[Fault])
+
+pub fn docs_crosslinks(Array[DocsPage], Array[String], Array[DocsEntry], String, String) -> (Array[@json.Json], Array[Fault])
+
+pub fn docs_entries(Array[DocsPage], String, Int32) -> Array[DocsEntry]
+
+pub fn docs_examples(Array[DocsPage], Array[String]) -> (Array[DocsExample], Int32, Array[Fault])
+
+pub fn docs_export_names(String) -> Array[String]
+
+pub fn docs_in_section(String, String) -> Bool
+
+pub fn docs_is_page(String) -> Bool
+
+pub fn docs_normal(String) -> String
+
+pub let docs_not_code : FixedArray[String]
+
+pub fn docs_outside(Array[DocsPage]) -> Array[String]
+
+pub fn docs_redirects(String) -> Array[(String, String)]
+
+pub fn docs_resolve(String, String) -> (String, String)?
+
+pub fn docs_scan(String, String) -> DocsScan
+
+pub fn docs_slug(String) -> String
+
+pub fn docs_url(String) -> String
+
+pub fn docs_url_check(Array[String], Array[String], Array[(String, String)]) -> (Array[String], Array[String], Array[Fault])
+
+pub fn docs_url_list(Array[DocsPage]) -> Array[String]
+
+pub fn exercises_lint_summary(String) -> Array[(String, Array[String])]
+
+pub fn exercises_number(String) -> (Int32, Int32)?
+
+pub fn exercises_renumber(Array[(String, Array[String])], String, String, Bool) -> Array[(String, String)] raise Refuse
+
+pub fn exercises_scaffold(@json.Json, Array[(String, Array[String])]) -> Array[(String, String)] raise Refuse
+
+pub fn factory_gaps(@json.Json) -> Array[String] raise Refuse
+
+pub fn factory_questions() -> (Array[String], String)
+
+pub fn factory_slots() -> Array[String]
+
+pub fn file_opener(String) -> (String, Array[String])
+
+pub fn find_word(String, String, inside? : (Char) -> Bool, fold? : Bool) -> Array[(Int32, String)]
+
+pub fn glossary_entry(String, String, Array[String]) -> String
+
+pub fn glossary_faults(String) -> Array[String]
+
+pub fn glossary_new(String, String) -> String
+
+pub fn glossary_terms(String) -> Array[Term]
+
+pub fn glossary_upsert(String, String, String, Array[String]) -> String raise Refuse
+
+pub fn ground_blocks(@json.Json) -> Array[GroundBlock] raise Refuse
+
+pub fn ground_missing(GroundBlock, Array[String]) -> Array[String]
+
+pub fn ground_report(Array[String], Array[GroundBlock]) -> @json.Json
+
+pub fn ground_state(@json.Json) -> GroundState raise Refuse
+
+pub fn guardrails_command(String) -> String
+
+pub fn guardrails_edit(String, Array[String], Array[String]) -> (String, Array[String]) raise Refuse
+
+pub fn guardrails_has_hook(String, String) -> Bool
+
+pub fn guardrails_patterns(String) -> Array[String]?
+
+pub fn guardrails_script() -> String
+
+pub fn guardrails_settings(String?, String) -> String? raise Refuse
+
+pub fn h1(String) -> String
+
+pub fn handoff_document(String, Array[String], String) -> String raise Refuse
+
+pub fn handoff_stamp(UInt64) -> (String, String)
+
+pub fn host_kind(String) -> String
+
+pub fn hotspots(String) -> Hotspots
+
+pub let hotspots_scatter_top : Int32
+
+pub fn integration_issue_ref(String) -> String?
+
+pub fn integration_manifest(String?) -> Array[IntegrationWorktree] raise Refuse
+
+pub let integration_manifest_kind : String
+
+pub fn integration_manifest_text(Array[IntegrationWorktree]) -> String
+
+pub fn integration_pr_open(String, String, String, String, Array[String]) -> Array[String]
+
+pub fn integration_pr_ready(String, String, Array[(String, String)]) -> Array[String]
+
+pub fn is_kebab(String) -> Bool
 
 pub fn is_slug(String) -> Bool
 
 pub fn issue_refs(String) -> Array[String]
 
+pub fn js_name_char(Char) -> Bool
+
+pub fn json_texts(Array[String]) -> @json.Json
+
+pub fn label_map(String) -> Array[(String, String)]
+
+pub fn label_overrides(String) -> Array[(String, String)] raise Refuse
+
+pub fn map_body(String, String, String, String) -> String raise Refuse
+
+pub fn map_clear(String, String) -> String raise Refuse
+
+pub fn map_contexts(String) -> Array[(String, String, String)]
+
+pub fn map_decide(String, String, String) -> String raise Refuse
+
+pub fn map_line(String, String, String) -> String raise Refuse
+
+pub fn map_resolve_ticket(String, String) -> String
+
+pub fn map_rule_out(String, String, String) -> String raise Refuse
+
+pub let map_sections : FixedArray[String]
+
 pub fn[T : @json.FromJson] optional_from(@json.Json?, @json.DecodeContext) -> T? raise @json.JsonDecodeError
 
 pub fn[T : @json.ToJson] optional_json(T?) -> @json.Json
 
+pub fn outofscope_entry(String, String) -> @json.Json
+
+pub fn outofscope_record(String, String, String, String?, String, String, String) -> FileChange? raise Refuse
+
+pub fn paths_findings(String) -> (Array[PathsHit], Array[Fault])
+
+pub fn paths_hits(String) -> Array[PathsHit]
+
+pub fn pinned(String) -> String
+
+pub fn pm_default_kind(String) -> String
+
+pub fn pm_forms(String) -> PmForms
+
+pub let pm_lockfiles : FixedArray[(String, String)]
+
+pub let pm_managers : FixedArray[String]
+
+pub fn pm_name(String) -> String
+
+pub fn pm_package(String) -> Map[String, @json.Json] raise Refuse
+
+pub fn pm_package_text(Map[String, @json.Json]) -> String
+
+pub fn pm_pick(Array[String]) -> (String, Bool)
+
+pub fn pm_present(Map[String, @json.Json]) -> Array[String]
+
+pub fn pm_runs(String, String) -> Bool
+
+pub fn pm_scripts(Map[String, @json.Json]) -> Array[(String, String)]
+
+pub fn pr_assemble(String) -> String raise Refuse
+
+pub fn pr_doors() -> Array[String]
+
+pub fn pr_surface(String) -> Bool
+
+pub fn pr_template() -> String
+
+pub fn precommit_hook(Array[String], Array[(String, String)]) -> (String, Array[String])
+
+pub fn precommit_husky_default(String) -> Bool
+
+pub let precommit_lintstaged : String
+
+pub let precommit_message : String
+
+pub fn precommit_prettier_config(Array[String], Map[String, @json.Json]) -> String?
+
+pub let precommit_prettier_files : FixedArray[String]
+
+pub let precommit_prettierrc : String
+
+pub let prototype_dom_names : FixedArray[String]
+
+pub fn prototype_dom_refs(String) -> Array[String]
+
+pub fn prototype_shell(String, String) -> String raise Refuse
+
+pub fn questionnaire_compound(String) -> Bool
+
+pub fn questionnaire_render(@json.Json, String) -> (String, String) raise Refuse
+
+pub fn quiz_faults(Array[Array[QuizOption]]) -> Array[Fault]
+
+pub fn quiz_json(Array[Array[QuizOption]]) -> @json.Json
+
+pub fn quiz_questions(String) -> Array[Array[QuizOption]]
+
+pub fn record_file(String, Array[String], String, String, String) -> (String, String) raise Refuse
+
+pub fn record_number(String) -> Int32?
+
+pub fn[T] refuse(Refusal, String, String) -> T raise Refuse
+
+pub fn rename_context(String) -> String
+
+pub fn render_labels(Array[(String, String)]) -> String
+
+pub fn report(@json.Json, Array[Fault]) -> @json.Json raise Refuse
+
+pub fn report_anchor(String) -> String
+
+pub fn report_categories() -> Array[String]
+
+pub fn report_html(String, String, String) -> String raise Refuse
+
+pub fn report_legend() -> Array[String]
+
+pub fn report_scaffold() -> String
+
+pub fn report_strengths() -> Array[(String, String)]
+
+pub let report_win_words : Int32
+
+pub fn review_aggregate(String, String?) -> String raise Refuse
+
+pub let review_no_spec : String
+
+pub let review_spec_heading : String
+
+pub let review_standards_heading : String
+
+pub fn sentence_count(String) -> Int32
+
+pub fn session_calls(String) -> Array[SessionCall]
+
+pub fn session_costs(Array[SessionCall], Int32) -> @json.Json
+
+pub fn session_entries(String) -> Array[Map[String, @json.Json]]
+
+pub fn session_is_date(String) -> Bool
+
+pub fn session_pick(Array[SessionSpan], String, String) -> Array[SessionSpan]
+
+pub fn session_slug(String) -> String
+
+pub fn session_span(String, String, String) -> SessionSpan
+
+pub fn session_tokens(Int32) -> Int32
+
+pub fn setup_check(SetupDocs, Array[String], Bool) -> @json.Json raise Refuse
+
+pub fn setup_files(String, Array[(String, String)]?, String, String, String?, String?, SetupDocs) -> Array[FileChange] raise Refuse
+
 pub fn shell_word(String) -> String
+
+pub fn shoehorn_hits(String) -> Array[(Int32, String)]
+
+pub fn shoehorn_is_test(String) -> Bool
+
+pub fn shoehorn_migrate(String) -> (String, Array[ShoehornEdit], Array[ShoehornEdit])
+
+pub fn skill_banned(String) -> Array[Banned]?
+
+pub fn skill_faults(SkillFront, String) -> Array[Fault]
+
+pub fn skill_front(String) -> SkillFront?
 
 pub fn slug(String) -> String
 
 pub fn smells() -> FixedArray[Smell]
 
+pub fn spec_assemble(String) -> String raise Refuse
+
 pub fn spec_candidates(FixedArray[String], String) -> Array[String]
+
+pub fn spec_sections() -> Array[String]
+
+pub let spec_stories_section : String
+
+pub fn spec_story_ok(String) -> Bool
 
 pub fn standards_sources(FixedArray[String]) -> Array[String]
 
+pub fn steering_pointer(String?, String?, String) -> FileChange raise Refuse
+
+pub fn steering_size(String, String, String?) -> @json.Json
+
+pub let steering_standards_limit : Int32
+
+pub fn supersede(String, String) -> String
+
+pub fn teach_next(Array[String]) -> String
+
+pub fn teach_paths() -> Array[String]
+
+pub fn text_lines(String) -> Array[String]
+
 pub let tickets_kind : String
+
+pub fn tickets_mark(@json.Json, String, String) -> (@json.Json, String) raise Refuse
+
+pub fn tracker_append_comment(String, String) -> String
+
+pub fn tracker_blockers(String) -> Array[String]
+
+pub fn tracker_claim_record(String?, String, String, String) -> String raise Refuse
+
+pub fn tracker_closed_status(String) -> Bool
+
+pub fn tracker_comment_body(String, Bool) -> String raise Refuse
+
+pub let tracker_disclaimer : String
+
+pub fn tracker_edges(Tickets, Array[(String, String)]) -> Array[(String, Array[String])] raise Refuse
+
+pub fn tracker_export(Array[TrackerItem]) -> @json.Json
+
+pub fn tracker_field_value(String, String) -> String
+
+pub fn tracker_gh_native(String) -> Bool
+
+pub fn tracker_int(String) -> Int32 raise Refuse
+
+pub fn tracker_issue_body(Ticket, String) -> String
+
+pub fn tracker_kind(String) -> String
+
+pub fn tracker_lead(String, Array[String]) -> String
+
+pub fn tracker_number(String) -> String raise Refuse
+
+pub fn tracker_part_of(String) -> String
+
+pub fn tracker_publish_order(Tickets) -> Array[Ticket] raise Refuse
+
+pub fn tracker_set_field(String, String, String) -> String
+
+pub fn tracker_task_refs(String) -> Array[String]
+
+pub fn tracker_ticket(String) -> TrackerTicket
+
+pub fn tracker_type(Array[String]) -> String
 
 pub let tree_kind : String
 
+pub fn triage_allowed(String, String) -> Bool
+
+pub let triage_categories : FixedArray[String]
+
+pub fn triage_commands(String, String, String, TriageMove, String) -> Array[String]
+
+pub fn triage_disclaimed(String) -> String
+
+pub let triage_disclaimer : String
+
+pub fn triage_from_gh(@json.Json, String) -> TriageItem
+
+pub fn triage_from_glab(@json.Json, String, Array[@json.Json], Array[String]) -> TriageItem
+
+pub fn triage_from_local(String, String) -> TriageItem
+
+pub fn triage_from_pull(@json.Json) -> TriageItem
+
+pub fn triage_line(String, String) -> String
+
+pub fn triage_local_apply(String, TriageMove, Array[(String, String)], String, String) -> String
+
+pub fn triage_notes(TriageItem) -> @json.Json
+
+pub fn triage_notes_render(Array[String], Array[String], String) -> String raise Refuse
+
+pub fn triage_number(String, String) -> String raise Refuse
+
+pub fn triage_queue(Array[TriageItem], Array[(String, String)], Bool) -> @json.Json
+
+pub fn triage_reporter_since(TriageItem) -> Bool
+
+pub let triage_roles : FixedArray[String]
+
+pub fn triage_set_line(Array[String], String, String) -> Array[String]
+
+pub fn triage_text_at(@json.Json, String) -> String
+
+pub fn triage_transition(Array[String], Array[(String, String)], String, String, Bool) -> TriageMove raise Refuse
+
+pub fn upsert_block(String, String) -> String
+
 pub let upstream_paths : FixedArray[String]
 
+pub fn vocab_hits(String, Array[Banned], Array[String]) -> Array[@json.Json]
+
+pub fn wiki_links(String) -> Array[String]
+
+pub fn wiki_lint(Array[(String, String)], Array[String]) -> (@json.Json, Array[Fault])
+
+pub fn wiki_resolve(String, String, Array[String]) -> String?
+
+pub fn wiki_undated(String) -> Array[(Int32, String)]
+
+pub fn wizard_faults(String) -> Array[Fault]
+
+pub fn wizard_library(String) -> String?
+
+pub fn wizard_scaffold(String) -> String
+
+pub fn wizard_stages(String) -> (Int32?, Int32)
+
 // Errors
+pub(all) suberror Refuse {
+  Refuse(FixedArray[Fault])
+  Report(@json.Json, FixedArray[Fault])
+}
 
 // Types and methods
 #derive(Eq, @debug.Debug)
@@ -56,7 +566,9 @@ pub(all) enum Answer {
   Review(Review)
   Coverage(@inventory.Coverage)
   Diff(Diff)
+  Data(json~ : String, faults~ : FixedArray[Fault])
 }
+pub fn Answer::data(@json.Json, faults? : Array[Fault]) -> Self
 pub fn Answer::error(Self) -> String
 pub fn Answer::exit_code(Self) -> ExitCode
 pub fn Answer::faults(FixedArray[Fault]) -> Self
@@ -70,6 +582,13 @@ pub(all) struct Asked {
   number : Int32
   id : String
   title : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Banned {
+  word : String
+  canonical : String
+  source : String
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)
@@ -90,6 +609,17 @@ pub(all) struct Change {
   deleted : Int32?
 }
 
+#derive(Eq, @debug.Debug)
+pub(all) struct Check {
+  name : String
+  kind : String
+  program : String
+  args : Array[String]
+  source : String
+}
+pub fn Check::command(Self) -> String
+pub impl @json.ToJson for Check
+
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Commit {
   sha : String
@@ -108,6 +638,30 @@ pub(all) struct Decision {
 pub impl @json.ToJson for Decision
 
 #derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct DiagnoseLeftover {
+  path : String
+  line : Int32
+  text : String
+  tag : String
+  recorded : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DiagnoseLoopLine {
+  Step(String)
+  Capture(String, String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DiagnoseRun {
+  code : Int32
+  ms : Int64
+  tail : Array[String]
+  symptom : Bool?
+}
+pub fn DiagnoseRun::verdict(Self) -> String
+
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Diff {
   pinned : String
   revision : String
@@ -117,6 +671,69 @@ pub(all) struct Diff {
   skills : FixedArray[String]
   same : Bool
   next : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DocsBlock {
+  line : Int32
+  info : String
+  text : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DocsEntry {
+  name : String
+  anchor : String
+  page : String
+  line : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DocsExample {
+  page : String
+  line : Int32
+  lang : String
+  file : String
+  text : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DocsHeading {
+  level : Int32
+  text : String
+  anchor : String
+  name : String
+  line : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DocsLink {
+  line : Int32
+  target : String
+  path : String
+  anchor : String
+  code : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DocsMention {
+  line : Int32
+  code : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DocsPage {
+  path : String
+  text : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DocsScan {
+  headings : Array[DocsHeading]
+  anchors : Array[String]
+  links : Array[DocsLink]
+  blocks : Array[DocsBlock]
+  mentions : Array[DocsMention]
 }
 
 #derive(Eq, @debug.Debug)
@@ -134,6 +751,16 @@ pub(all) struct Fault {
 }
 pub impl @json.FromJson for Fault
 pub impl @json.ToJson for Fault
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FileChange {
+  Create(path~ : String, text~ : String)
+  Edit(path~ : String, before~ : String, after~ : String)
+  Delete(path~ : String, before~ : String)
+}
+pub fn FileChange::at(Self, String) -> Self
+pub fn FileChange::path(Self) -> String
+pub fn FileChange::undo(Self) -> String
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Finding {
@@ -163,11 +790,69 @@ pub(all) enum GrillVerb {
   Reopen(file~ : String, id~ : String, dry_run~ : Bool)
 }
 
+#derive(Eq, @debug.Debug)
+pub(all) struct GroundBlock {
+  name : String
+  requires : Array[String]
+  grounds : Array[String]
+}
+pub impl @json.ToJson for GroundBlock
+
+#derive(Eq, @debug.Debug)
+pub(all) struct GroundState {
+  prerequisites : Array[String]
+  landed : Array[GroundBlock]
+}
+pub fn GroundState::grounded(Self) -> Array[String]
+pub impl @json.ToJson for GroundState
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Hotspots {
+  commits : Int32
+  touches : Int32
+  files : Array[(String, Int32)]
+  directories : Array[(String, Int32)]
+  top_touches : Int32
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct IntegrationWorktree {
+  ticket : String
+  branch : String
+  path : String
+  base : String
+}
+
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Named {
   id : String
   title : String
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Op {
+  command : String
+  verb : String
+  given : FixedArray[(String, FixedArray[String])]
+}
+pub fn Op::choice(Self, String, Array[String], default? : String) -> String raise Refuse
+pub fn Op::count(Self, String, default~ : Int32, least? : Int32) -> Int32 raise Refuse
+pub fn Op::flag(Self, String) -> Bool
+pub fn Op::from_object(Map[String, @json.Json], @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Op::name(Self) -> String
+pub fn Op::need(Self, String, String) -> String raise Refuse
+pub fn[T] Op::unknown(Self) -> T raise Refuse
+pub fn Op::value(Self, String) -> String
+pub fn Op::values(Self, String) -> Array[String]
+pub impl @json.ToJson for Op
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PathsHit {
+  line : Int32
+  kind : String
+  text : String
+}
+pub impl @json.ToJson for PathsHit
 
 #derive(Eq, @debug.Debug)
 pub(all) struct PlanAnswer {
@@ -191,6 +876,23 @@ pub(all) struct Planned {
   id : String
   title : String
   text : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PmForms {
+  add_dev : Array[String]
+  add : Array[String]
+  run : Array[String]
+  exec : Array[String]
+  remove : Array[String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct QuizOption {
+  text : String
+  words : Int32
+  chars : Int32
+  correct : Bool
 }
 
 #derive(Eq, @debug.Debug)
@@ -219,6 +921,12 @@ pub(all) enum Refusal {
   BadRef
   EmptyChange
   CoverageGap
+  NotConfigured
+  Invalid
+  Conflict
+  NoProgram
+  ProgramFailed
+  Found
 }
 pub fn Refusal::all() -> Array[Self]
 pub fn Refusal::exit_code(Self) -> ExitCode
@@ -250,6 +958,7 @@ pub(all) enum Request {
   Review(base~ : String, dir~ : String)
   Coverage
   Upstream(checkout~ : String, rev~ : String)
+  Op(Op)
 }
 pub impl @json.FromJson for Request
 pub impl @json.ToJson for Request
@@ -276,6 +985,24 @@ pub(all) struct Review {
 pub impl @json.ToJson for Review
 
 #derive(Eq, @debug.Debug)
+pub(all) struct SessionCall {
+  tool : String
+  id : String
+  input : String
+  chars : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SessionSpan {
+  id : String
+  path : String
+  start : String
+  end : String
+  entries : Int32
+}
+pub impl @json.ToJson for SessionSpan
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Settled {
   file : String
   id : String
@@ -286,6 +1013,32 @@ pub(all) struct Settled {
   frontier : FixedArray[String]
 }
 pub impl @json.ToJson for Settled
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SetupDocs {
+  tracker : String?
+  labels : String?
+  domain : String?
+  claude : String?
+  agents : String?
+  glossary_map : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ShoehornEdit {
+  line : Int32
+  before : String
+  after : String
+  why : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SkillFront {
+  name : String
+  user_only : Bool
+  description : String
+  lines : Int32
+}
 
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Smell {
@@ -301,6 +1054,14 @@ pub(all) enum Status {
   Done
 }
 pub fn Status::name(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Term {
+  term : String
+  definition : String
+  avoid : Array[String]
+  line : Int32
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Ticket {
@@ -329,6 +1090,23 @@ pub(all) enum TicketsVerb {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) struct TrackerItem {
+  id : String
+  title : String
+  closed : Bool
+  assigned : Bool
+  blocked_by : FixedArray[String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TrackerTicket {
+  title : String
+  status : String
+  kind : String
+  blocked_by : FixedArray[String]
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Tree {
   decisions : FixedArray[Decision]
 }
@@ -336,6 +1114,35 @@ pub fn Tree::answer(Self, String, String?) -> Result[(Self, String?), Fault]
 pub fn Tree::frontier(Self) -> Frontier
 pub fn Tree::read(@json.Json) -> Result[Self, FixedArray[Fault]]
 pub impl @json.ToJson for Tree
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TriageComment {
+  author : String
+  body : String
+  created : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TriageItem {
+  kind : String
+  number : String
+  title : String
+  author : String
+  created : String
+  labels : Array[String]
+  comments : Array[TriageComment]
+  external : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TriageMove {
+  from : String
+  to : String
+  add : Array[String]
+  remove : Array[String]
+  close : Bool
+  unusual : Array[String]
+}
 
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Waiting {

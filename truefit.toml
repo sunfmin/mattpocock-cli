@@ -48,7 +48,7 @@ check = ["test upstream diff answers additions, edits of references and scripts,
 name = "one-audit-table"
 says = "`inventory/audit.mbt` is the one table of every skill's steps, in source order."
 source = "docs/adr/0002-one-audit-of-every-step.md:7"
-check = ["test a fault put in the inventory is a gap: missing, duplicate, stale, dangling, empty, untested"]
+check = ["test a fault put in the inventory is a gap: missing, duplicate, stale, dangling, empty, planned, untested"]
 
 [[promise]]
 name = "writes-are-local-and-reversible"
@@ -65,3 +65,9 @@ name = "no-env-or-secret-commands"
 says = "The wizard skill's writes of `.env` files and its handling of secrets are not carried forward: those steps are judgements in the audit, never commands."
 source = "docs/adr/0003-local-reversible-writes-only.md:11"
 check = ["test the wizard's .env and secret steps are judgements, never commands"]
+
+[[promise]]
+name = "a-planned-step-is-a-gap"
+says = "A `Plan` is a gap: a step is either done by a command or names what needs judgement, so the gate holds every fixed step executable."
+source = "docs/adr/0002-one-audit-of-every-step.md:18"
+check = ["test a fault put in the inventory is a gap: missing, duplicate, stale, dangling, empty, planned, untested", "test coverage answers every pinned skill audited, each command it runs tested, exit 0"]

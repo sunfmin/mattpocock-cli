@@ -12,19 +12,15 @@ enum Command {
   Review
   Coverage
   Upstream
+  /// A command doing steps the skills name, by its name and help.
+  Op(String, @help.CommandHelp)
 }
 
 ///|
 /// Every command, in the order the manual lists them.
-let commands : Array[Command] = [
-  Grill,
-  Tickets,
-  Review,
-  Coverage,
-  Upstream,
-  Doctor,
-  Help,
-]
+let commands : Array[Command] = [Grill, Tickets, Review] +
+  op_commands().map(c => Command::Op(c.0, c.1)) +
+  [Coverage, Upstream, Doctor, Help]
 
 ///|
 /// The option every write takes.
@@ -45,6 +41,7 @@ fn input(kind : String) -> @help.Arg {
 ///|
 impl @help.Command for Command with fn help(self) {
   match self {
+    Op(_, help) => help
     Doctor =>
       @help.CommandHelp::new(
         "doctor",
@@ -52,7 +49,7 @@ impl @help.Command for Command with fn help(self) {
         text=(
           #|Says whether this machine can run `mattpocock-cli`: reads everything, changes nothing.
           #|
-          #|It asks `git --version`: `git` is the one program any command runs, and only `review prepare` and `upstream diff` need it.
+          #|It asks `git --version`, and looks on PATH (`command -v`) for each other program a command runs: `gh`, `glab`, `bash`, `shellcheck`, `jq`, `claude`, `npx`, `pnpm`, `npm`. Each one missing is a finding naming the commands that refuse `no_git` or `no_program` without it; every other command works.
           #|
           #|Answers `{"findings": [{"finding": "…", "fix": "…"}]}`, empty when there is nothing to fix. Exit 0 whatever it finds.
         ),
@@ -156,11 +153,13 @@ impl @help.Command for Command with fn help(self) {
           #|- `tickets write <file> --feature <slug>` writes the files that are `new`, once the person approved the breakdown; it is refused `would_overwrite`, writing nothing, when any `differs`. Answers `{"dry_run", "changed", "paths", "undo": ["mattpocock-cli tickets remove …"]}`. Run again, it writes nothing.
           #|- `tickets remove <file> --feature <slug>` removes exactly the files `write` would write that still hold that text, then their directories once empty; refused `edited_since`, removing nothing, when one was edited. Its `undo` writes them again.
           #|
-          #|`write` and `remove` take `--dry-run`, and need the list as a file. Run one at a time.
+          #|- `tickets mark <file> --id <id> --status open|claimed|done` sets one ticket's status in the list and writes the list back (implement-spec step 5: done once its work is merged); the write half `ready` lacks. It answers `{"file", "id", "status", "before": "open", "changed": true, "dry_run": false, "undo": ["mattpocock-cli tickets mark … --status open"], "board": {…}}`, `board` being what `ready` would answer now. `no_such_id` for an id the list lacks; marked again, it changes nothing.
+          #|
+          #|`write`, `remove` and `mark` take `--dry-run`, and need the list as a file. Run one at a time.
           #|
           #|## Refusals
           #|
-          #|The input's and its graph's, as `grill` names them; `unwritten` for a ticket with no `what` or `acceptance`; `bad_feature`; `needs_file`; `would_overwrite`; `edited_since`; `unreadable`.
+          #|The input's and its graph's, as `grill` names them; `unwritten` for a ticket with no `what` or `acceptance`; `bad_feature`; `needs_file`; `no_such_id` and `usage` (no `--id`, or a `--status` of none of the three) for `mark`; `would_overwrite`; `edited_since`; `unreadable`.
         ),
         args=[
           @help.Arg::positional("verb", help="What to do.", values=[
@@ -168,6 +167,7 @@ impl @help.Command for Command with fn help(self) {
             ("plan", "Previews the local ticket files: takes `--feature`."),
             ("write", "Writes them: takes `--feature`."),
             ("remove", "Removes what `write` wrote: takes `--feature`."),
+            ("mark", "Sets a ticket's status: takes `--id` and `--status`."),
           ]),
           input("mattpocock-cli.tickets"),
           @help.Arg::option(
@@ -184,6 +184,12 @@ impl @help.Command for Command with fn help(self) {
             help="Each file's `**Status:**`: the triage label for an agent to take it.",
             default="ready-for-agent",
           ),
+          @help.Arg::option("id", help="`mark`: the ticket's id."),
+          @help.Arg::option("status", help="`mark`: its new status.", values=[
+            ("open", "Not started."),
+            ("claimed", "Someone works it."),
+            ("done", "Its work is merged."),
+          ]),
           dry_run,
         ],
       )
@@ -202,11 +208,14 @@ impl @help.Command for Command with fn help(self) {
           #|
           #|## Refusals
           #|
-          #|A bad ref or an empty change fails here, not inside two sub-agents: `bad_ref`, `empty_change` (no diff and no untracked file); `not_a_repo`; `no_git`; `usage` without `--base`: ask the person for the fixed point.
+          #|`review aggregate --standards <file>|- [--spec <file>|-]` is step 5: it takes the two sub-agents' reports and answers them verbatim under `## Standards` and `## Spec`, never merged or reranked. Without `--spec` (the Spec sub-agent skipped: there is no spec) it puts "no spec available" under `## Spec`. It writes nothing. `{"text": "## Standards\n\n…\n\n## Spec\n\n…\n", "spec": true, "next": "…"}`: present `text` as it is, then end with your one-line summary.
+          #|
+          #|A bad ref or an empty change fails here, not inside two sub-agents: `bad_ref`, `empty_change` (no diff and no untracked file); `not_a_repo`; `no_git`; `usage` without `--base`: ask the person for the fixed point. `review aggregate` refuses `usage` without `--standards`, `invalid` for an empty report, `unreadable` for a file it cannot read.
         ),
         args=[
           @help.Arg::positional("verb", help="What to do.", values=[
             ("prepare", "Reads the change and assembles both reviews' prompts."),
+            ("aggregate", "Answers both reports under their headings."),
           ]),
           @help.Arg::option(
             "base",
@@ -216,6 +225,14 @@ impl @help.Command for Command with fn help(self) {
             "dir",
             help="A directory in the repository to review.",
             default=".",
+          ),
+          @help.Arg::option(
+            "standards",
+            help="The Standards sub-agent's report: a file, or `-` for stdin.",
+          ),
+          @help.Arg::option(
+            "spec",
+            help="The Spec sub-agent's report: a file, or `-` for stdin; leave it out when there is no spec.",
           ),
         ],
       )
@@ -232,7 +249,7 @@ impl @help.Command for Command with fn help(self) {
           #|
           #|## Refusals
           #|
-          #|When the inventory does not cover the pin whole, it answers the same report with `error` and `faults`, each `coverage_gap`, and exits 9: a skill `missing` from the inventory or audited twice (`duplicate`); `stale`, its files changed since its audit; `dangling`, an entry with no skill or a step naming no command; `empty`, a skill with no step or a judgement with no reason; `untested`, a command a step runs with no test of the binary answering (`<command> answers …`) and refusing (`<command> refuses …`).
+          #|When the inventory does not cover the pin whole, it answers the same report with `error` and `faults`, each `coverage_gap`, and exits 9: a skill `missing` from the inventory or audited twice (`duplicate`); `stale`, its files changed since its audit; `dangling`, an entry with no skill or a step naming no command; `empty`, a skill with no step or a judgement with no reason; `planned`, a step whose command is not built yet; `untested`, a command a step runs with no test of the binary answering (`<command> answers …`) and refusing (`<command> refuses …`).
         ),
       )
     Upstream =>
@@ -365,6 +382,7 @@ fn request(
     (Grill, "reopen") if id == "" => needs("id", "id")
     (Grill, "reopen") => Ok(Grill(Reopen(file~, id~, dry_run~)))
     (Tickets, "ready") => Ok(Tickets(Ready(file~)))
+    (Tickets, "mark") => Ok(Op(op_of("tickets", "mark", args)))
     (Tickets, _) if feature == "" => needs("feature", "slug")
     (Tickets, verb) => {
       let dir = value(args, "dir")
@@ -375,6 +393,7 @@ fn request(
         _ => Ok(Tickets(Remove(file~, feature~, dir~, label~, dry_run~)))
       }
     }
+    (Review, "aggregate") => Ok(Op(op_of("review", "aggregate", args)))
     (Review, _) if value(args, "base") == "" =>
       Err(
         "`review prepare` takes `--base <ref>`, the fixed point: ask the person for it",
@@ -382,6 +401,7 @@ fn request(
     (Review, _) => Ok(Review(base=value(args, "base"), dir=value(args, "dir")))
     (Upstream, _) =>
       Ok(Upstream(checkout=value(args, "checkout"), rev=value(args, "rev")))
+    (Op(name, _), verb) => Ok(Op(op_of(name, verb, args)))
     (Coverage, _) => Ok(Coverage)
     (Doctor, _) => Ok(Doctor)
     _ => Err("no verb `\{verb}`")

@@ -84,6 +84,11 @@ test "every request reads back as written" {
     ),
     Review(base="main", dir="."),
     Upstream(checkout=".", rev="HEAD"),
+    Op({
+      command: "setup",
+      verb: "check",
+      given: [("need", ["tracker", "labels"]), ("write", ["true"])],
+    }),
   ]
   for request in requests {
     assert_eq(round_trip(request), request)
