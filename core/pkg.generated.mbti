@@ -29,6 +29,28 @@ pub fn coverage_faults(@inventory.Coverage) -> FixedArray[Fault]
 
 pub fn design_banned() -> Array[Banned]
 
+pub fn diagnose_captured(String) -> Array[(String, String)]
+
+pub let diagnose_fast_ms : Int64
+
+pub fn diagnose_is_name(String) -> Bool
+
+pub fn diagnose_leftovers(String, Array[String]) -> Array[DiagnoseLeftover]
+
+pub fn diagnose_loop_lines(String) -> Array[DiagnoseLoopLine] raise Refuse
+
+pub fn diagnose_loop_script(String, Array[DiagnoseLoopLine]) -> String
+
+pub let diagnose_loop_template : String
+
+pub fn diagnose_recorded(String) -> Array[String]
+
+pub fn diagnose_repeat_report(String, Array[DiagnoseRun], String) -> (Map[String, @json.Json], Array[Fault])
+
+pub fn diagnose_tag_pick(String, Array[String]) -> String?
+
+pub fn diagnose_tags_in(String) -> Array[String]
+
 pub fn diff(String, String) -> Diff
 
 pub fn find_word(String, String) -> Array[(Int32, String)]
@@ -46,6 +68,18 @@ pub fn glossary_upsert(String, String, String, Array[String]) -> String raise Re
 pub fn h1(String) -> String
 
 pub fn host_kind(String) -> String
+
+pub fn integration_issue_ref(String) -> String?
+
+pub fn integration_manifest(String?) -> Array[IntegrationWorktree] raise Refuse
+
+pub let integration_manifest_kind : String
+
+pub fn integration_manifest_text(Array[IntegrationWorktree]) -> String
+
+pub fn integration_pr_open(String, String, String, String, Array[String]) -> Array[String]
+
+pub fn integration_pr_ready(String, String, Array[(String, String)]) -> Array[String]
 
 pub fn is_kebab(String) -> Bool
 
@@ -104,6 +138,8 @@ pub fn supersede(String, String) -> String
 pub fn text_lines(String) -> Array[String]
 
 pub let tickets_kind : String
+
+pub fn tickets_mark(@json.Json, String, String) -> (@json.Json, String) raise Refuse
 
 pub fn tracker_kind(String) -> String
 
@@ -197,6 +233,30 @@ pub(all) struct Decision {
 pub impl @json.ToJson for Decision
 
 #derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct DiagnoseLeftover {
+  path : String
+  line : Int32
+  text : String
+  tag : String
+  recorded : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DiagnoseLoopLine {
+  Step(String)
+  Capture(String, String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DiagnoseRun {
+  code : Int32
+  ms : Int64
+  tail : Array[String]
+  symptom : Bool?
+}
+pub fn DiagnoseRun::verdict(Self) -> String
+
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Diff {
   pinned : String
   revision : String
@@ -260,6 +320,14 @@ pub(all) enum GrillVerb {
   Next(file~ : String)
   Settle(file~ : String, id~ : String, answer~ : String, dry_run~ : Bool)
   Reopen(file~ : String, id~ : String, dry_run~ : Bool)
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct IntegrationWorktree {
+  ticket : String
+  branch : String
+  path : String
+  base : String
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)

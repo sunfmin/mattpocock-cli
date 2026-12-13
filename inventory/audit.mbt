@@ -221,7 +221,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Phase 1: build a feedback loop, trying the ten constructions in order (failing test ... HITL script)",
         "which seam reaches the bug and which construction can go red on it needs understanding the bug",
       ),
-      Plan(
+      Run(
         "HITL loop: generate the script from step/capture lines on hitl-loop.template.sh and parse its KEY=VALUE output",
         "diagnose loop",
       ),
@@ -232,7 +232,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Tighten the loop: faster, sharper signal, more deterministic", "what to cache, narrow, pin or seed depends on the code under test",
       ),
-      Plan(
+      Run(
         "Non-deterministic bugs: loop the trigger N times and report the reproduction rate",
         "diagnose repeat",
       ),
@@ -240,7 +240,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "If no loop can be built: stop, list what was tried, ask for access, an artifact, or instrumentation",
         "deciding that every construction has failed is judgment",
       ),
-      Plan(
+      Run(
         "Completion: one command already run, same verdict every run, finishing in seconds",
         "diagnose repeat",
       ),
@@ -248,7 +248,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Completion: the command is red-capable, driving the bug path and asserting the user's exact symptom",
         "whether an assertion matches the user's symptom needs understanding the report",
       ),
-      Plan(
+      Run(
         "Phase 2: run the loop, watch it go red, confirm it reproduces across runs",
         "diagnose repeat",
       ),
@@ -256,7 +256,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Phase 2: confirm the failure is the one the user described, not a nearby one",
         "matching a failure to the user's description needs reading both",
       ),
-      Plan(
+      Run(
         "Phase 2: capture the exact symptom (error message, output, timing) for later phases",
         "diagnose repeat",
       ),
@@ -276,7 +276,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Phase 4: instrument one variable at a time, each probe mapped to a prediction; debugger before logs",
         "choosing where a probe distinguishes hypotheses needs understanding the code",
       ),
-      Plan(
+      Run(
         "Phase 4: tag every debug log with a unique prefix such as [DEBUG-a4f2]",
         "diagnose tag",
       ),
@@ -290,20 +290,20 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Phase 5: turn the minimised repro into a failing test at that seam", "writing the test is authoring code",
       ),
-      Plan(
+      Run(
         "Phase 5: watch the test fail; if the red was forced by a mutation, diff against a pristine copy",
         "diagnose mutation",
       ),
       Judge("Phase 5: apply the fix", "the fix is authored code"),
-      Plan(
+      Run(
         "Phase 5: watch the test pass, then re-run the Phase 1 loop on the original scenario",
         "diagnose repeat",
       ),
-      Plan(
+      Run(
         "Phase 6: the original repro no longer reproduces and the regression test passes",
         "diagnose repeat",
       ),
-      Plan(
+      Run(
         "Phase 6: no [DEBUG-...] instrumentation remains (grep the prefix)", "diagnose cleanup",
       ),
       Judge(
@@ -413,30 +413,30 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Optionally run an exploration subagent that saves notes outside the repo for all implementers",
         "whether the tickets need exploration first is a judgment",
       ),
-      Plan("Create the integration branch", "integration branch"),
+      Run("Create the integration branch", "integration branch"),
       Run("Compute the ready frontier of tickets", "tickets ready"),
-      Plan(
+      Run(
         "Start one implementer per ready ticket in its own worktree and branch, based on the integration branch",
         "integration worktree",
       ),
-      Plan(
+      Run(
         "Implementer: confirm the worktree is based on the integration branch, reset onto it if not",
         "integration worktree",
       ),
       Run("Implementer: build the ticket by tdd's guidance", "help tdd"),
-      Plan(
+      Run(
         "Implementer: merge the integration tip into its own branch before reporting done",
         "integration merge",
       ),
-      Plan(
+      Run(
         "Merger: merge a finished implementer's branch into the integration branch, refusing on conflict",
         "integration merge",
       ),
-      Plan(
+      Run(
         "Open a draft PR after the first merge, closing the spec and tickets, when the tracker closes by PR",
         "integration pr",
       ),
-      Plan("Mark the ticket done once its work is merged", "tickets mark"),
+      Run("Mark the ticket done once its work is merged", "tickets mark"),
       Run(
         "Recompute the frontier and start implementers for newly ready tickets",
         "tickets ready",
@@ -451,7 +451,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Draft PR: rewrite its body, keeping the closing references", "the body is prose describing the change (see pr)",
       ),
-      Plan(
+      Run(
         "Draft PR: comment the review's reports on it and mark it ready for review",
         "integration pr",
       ),
@@ -459,7 +459,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "No PR: resolve each ticket the way the tracker closes work and report the integration branch",
         "tracker close",
       ),
-      Plan("Clean up all implementer worktrees", "integration worktree"),
+      Run("Clean up all implementer worktrees", "integration worktree"),
     ],
   ),
   // skills/engineering/implement/SKILL.md

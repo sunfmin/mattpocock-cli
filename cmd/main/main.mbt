@@ -153,11 +153,13 @@ impl @help.Command for Command with fn help(self) {
           #|- `tickets write <file> --feature <slug>` writes the files that are `new`, once the person approved the breakdown; it is refused `would_overwrite`, writing nothing, when any `differs`. Answers `{"dry_run", "changed", "paths", "undo": ["mattpocock-cli tickets remove …"]}`. Run again, it writes nothing.
           #|- `tickets remove <file> --feature <slug>` removes exactly the files `write` would write that still hold that text, then their directories once empty; refused `edited_since`, removing nothing, when one was edited. Its `undo` writes them again.
           #|
-          #|`write` and `remove` take `--dry-run`, and need the list as a file. Run one at a time.
+          #|- `tickets mark <file> --id <id> --status open|claimed|done` sets one ticket's status in the list and writes the list back (implement-spec step 5: done once its work is merged); the write half `ready` lacks. It answers `{"file", "id", "status", "before": "open", "changed": true, "dry_run": false, "undo": ["mattpocock-cli tickets mark … --status open"], "board": {…}}`, `board` being what `ready` would answer now. `no_such_id` for an id the list lacks; marked again, it changes nothing.
+          #|
+          #|`write`, `remove` and `mark` take `--dry-run`, and need the list as a file. Run one at a time.
           #|
           #|## Refusals
           #|
-          #|The input's and its graph's, as `grill` names them; `unwritten` for a ticket with no `what` or `acceptance`; `bad_feature`; `needs_file`; `would_overwrite`; `edited_since`; `unreadable`.
+          #|The input's and its graph's, as `grill` names them; `unwritten` for a ticket with no `what` or `acceptance`; `bad_feature`; `needs_file`; `no_such_id` and `usage` (no `--id`, or a `--status` of none of the three) for `mark`; `would_overwrite`; `edited_since`; `unreadable`.
         ),
         args=[
           @help.Arg::positional("verb", help="What to do.", values=[
@@ -165,6 +167,7 @@ impl @help.Command for Command with fn help(self) {
             ("plan", "Previews the local ticket files: takes `--feature`."),
             ("write", "Writes them: takes `--feature`."),
             ("remove", "Removes what `write` wrote: takes `--feature`."),
+            ("mark", "Sets a ticket's status: takes `--id` and `--status`."),
           ]),
           input("mattpocock-cli.tickets"),
           @help.Arg::option(
@@ -181,6 +184,12 @@ impl @help.Command for Command with fn help(self) {
             help="Each file's `**Status:**`: the triage label for an agent to take it.",
             default="ready-for-agent",
           ),
+          @help.Arg::option("id", help="`mark`: the ticket's id."),
+          @help.Arg::option("status", help="`mark`: its new status.", values=[
+            ("open", "Not started."),
+            ("claimed", "Someone works it."),
+            ("done", "Its work is merged."),
+          ]),
           dry_run,
         ],
       )
