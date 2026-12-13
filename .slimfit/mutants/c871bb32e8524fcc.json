@@ -1,0 +1,40 @@
+{
+  "tree": "ecb7b45880c1b4889a6c400ed469f97b3442329b+e5f36a09c9291e60",
+  "picker": "codex:01a26f84-26c5-7003-aa1c-24a108f23e11:default",
+  "author": "claude-code:550f808a-cbbb-5e27-94ce-4a421dae1267:opus",
+  "picks": {
+    "moonbit": [
+      {
+        "name": "core/craft_check.mbt:201:13: replace v.has_prefix(\"@\") || v.has_prefix(\"`\") with false in plain_refusal [m-0a64500fbeab6823]",
+        "why": "The invalid scalar fixture exercises the colon rule, leaving reserved leading characters untested.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "core/craft_check.mbt:232:19: replace || with && in skill_front [m-f002c3ed6e97e48d]",
+        "why": "The frontmatter fixtures have no standalone blank or comment lines, so losing both skip cases could survive.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "core/craft_check.mbt:237:10: replace plain && plain_refusal(bare.to_owned()) is Some(why) with false in skill_front [m-41278bf83753fc8a]",
+        "why": "The colon error is on the key's own line, so silently accepting it on an indented plain continuation could survive.",
+        "outcome": "unviable",
+        "first_outcome": "unviable"
+      },
+      {
+        "name": "core/craft_check.mbt:243:16: replace - with + in skill_front [m-94645651f22346d4]",
+        "why": "The line-number assertion covers an invalid scalar, leaving a two-line offset for a keyless line unchecked.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "core/craft_check.mbt:272:29: replace && with || in skill_front [m-26420f7537a388c3]",
+        "why": "The successful fixture uses a folded block, leaving a quoted scalar containing colon-space untested.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      }
+    ]
+  },
+  "added_lines": 47
+}
