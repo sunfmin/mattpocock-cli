@@ -28,6 +28,14 @@
       "end": 1050,
       "hash": "c3075be80c365b61",
       "reason": "run through the built program by cmd/main/project_wbtest.mbt (24 tests: docs links/urls/coverage/crosslinks/examples, pm detect/add, deepmodules install/scaffold/prove, precommit setup/verify, e.g. \"pm detect answers the manager the lockfiles pick, npm when none, and flags several\"), which assert each answer, write and refusal"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/repair.mbt",
+      "start": 4,
+      "end": 939,
+      "hash": "32208b927628fc8f",
+      "reason": "run through the built program by cmd/main/repair_wbtest.mbt (20 tests, e.g. \"diagnose loop answers the template with its region and captured lines replaced, and parses the output back\", \"diagnose repeat answers each verdict, the rate, determinism and speed, saves the first red as the symptom and compares later runs\"), which assert its answers and refusals"
     }
   ],
   "kept_mutants": [
