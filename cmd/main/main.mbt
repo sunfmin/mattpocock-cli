@@ -49,7 +49,7 @@ impl @help.Command for Command with fn help(self) {
         text=(
           #|Says whether this machine can run `mattpocock-cli`: reads everything, changes nothing.
           #|
-          #|It asks `git --version`: `git` is the one program any command runs, and only `review prepare` and `upstream diff` need it.
+          #|It asks `git --version`, and looks on PATH (`command -v`) for each other program a command runs: `gh`, `glab`, `bash`, `shellcheck`, `jq`, `claude`, `npx`, `pnpm`, `npm`. Each one missing is a finding naming the commands that refuse `no_git` or `no_program` without it; every other command works.
           #|
           #|Answers `{"findings": [{"finding": "…", "fix": "…"}]}`, empty when there is nothing to fix. Exit 0 whatever it finds.
         ),
@@ -249,7 +249,7 @@ impl @help.Command for Command with fn help(self) {
           #|
           #|## Refusals
           #|
-          #|When the inventory does not cover the pin whole, it answers the same report with `error` and `faults`, each `coverage_gap`, and exits 9: a skill `missing` from the inventory or audited twice (`duplicate`); `stale`, its files changed since its audit; `dangling`, an entry with no skill or a step naming no command; `empty`, a skill with no step or a judgement with no reason; `untested`, a command a step runs with no test of the binary answering (`<command> answers …`) and refusing (`<command> refuses …`).
+          #|When the inventory does not cover the pin whole, it answers the same report with `error` and `faults`, each `coverage_gap`, and exits 9: a skill `missing` from the inventory or audited twice (`duplicate`); `stale`, its files changed since its audit; `dangling`, an entry with no skill or a step naming no command; `empty`, a skill with no step or a judgement with no reason; `planned`, a step whose command is not built yet; `untested`, a command a step runs with no test of the binary answering (`<command> answers …`) and refusing (`<command> refuses …`).
         ),
       )
     Upstream =>

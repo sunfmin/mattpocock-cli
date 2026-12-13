@@ -54,7 +54,7 @@ test "an inventory faithful to the pin, its commands tested, has no gap" {
 }
 
 ///|
-test "a fault put in the inventory is a gap: missing, duplicate, stale, dangling, empty, untested" {
+test "a fault put in the inventory is a gap: missing, duplicate, stale, dangling, empty, planned, untested" {
   let base = entries().map(e => {
     (e.0, e.1, FixedArray::from_array([@inventory.Step::Judge("t", "why")]))
   })
@@ -78,6 +78,10 @@ test "a fault put in the inventory is a gap: missing, duplicate, stale, dangling
   empty[0] = (empty[0].0, empty[0].1, [])
   empty[1] = (empty[1].0, empty[1].1, [Judge("t", " ")])
   assert_eq(kinds(empty), [("empty", base[0].0), ("empty", base[1].0)])
+  // planned: a step whose command is not built.
+  let planned = base.copy()
+  planned[0] = (planned[0].0, planned[0].1, [Plan("t", "grill sideways")])
+  assert_eq(kinds(planned), [("planned", base[0].0)])
   // untested: a command with no refusing test.
   let untested = base.copy()
   untested[0] = (untested[0].0, untested[0].1, [Run("t", "grill next")])

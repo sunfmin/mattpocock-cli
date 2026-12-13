@@ -48,7 +48,7 @@ check = ["test upstream diff answers additions, edits of references and scripts,
 name = "one-audit-table"
 says = "`inventory/audit.mbt` is the one table of every skill's steps, in source order."
 source = "docs/adr/0002-one-audit-of-every-step.md:7"
-check = ["test a fault put in the inventory is a gap: missing, duplicate, stale, dangling, empty, untested"]
+check = ["test a fault put in the inventory is a gap: missing, duplicate, stale, dangling, empty, planned, untested"]
 
 [[promise]]
 name = "writes-are-local-and-reversible"

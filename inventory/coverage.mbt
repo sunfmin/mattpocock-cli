@@ -19,7 +19,8 @@ pub(all) struct SkillCoverage {
 /// Why the inventory does not cover the pinned upstream whole.
 #derive(Eq, Debug)
 pub(all) struct Gap {
-  /// `missing`, `duplicate`, `stale`, `dangling`, `empty` or `untested`.
+  /// `missing`, `duplicate`, `stale`, `dangling`, `empty`, `planned` or
+  /// `untested`.
   kind : String
   /// The skill or command it is about.
   name : String
@@ -151,7 +152,7 @@ pub fn check(
                 kind: "dangling",
                 name: skill.name,
                 message: "`\{skill.name}`'s step \"\{title}\" runs `\{line}`, which is no command",
-                fix: "name a command `--help` lists, or make the step a `Plan`",
+                fix: "name a command `--help` lists, or audit the step as a `Judge`",
               })
             Some(command) => {
               for t in tests {
@@ -176,8 +177,14 @@ pub fn check(
             }
           }
         }
-        Plan(_, command) => {
+        Plan(title, command) => {
           plan = plan + 1
+          gaps.push({
+            kind: "planned",
+            name: skill.name,
+            message: "`\{skill.name}`'s step \"\{title}\" is still planned (`\{command}`)",
+            fix: "build `\{command}` and make the step a `Run`, or audit it again as a `Judge` saying what needs judgement",
+          })
           match planned.search_by(p => p.0 == command) {
             Some(i) => planned[i] = (command, planned[i].1 + 1)
             None => planned.push((command, 1))
