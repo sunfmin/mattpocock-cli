@@ -1,0 +1,40 @@
+{
+  "tree": "200697293c45bd096bb325076ee2051d0094944c+d1fba762150c532c",
+  "picker": "codex:01a26e25-bd4a-75f3-8498-a13f69428b19:default",
+  "author": "claude-code:d68c8059-12bb-5288-bb6d-69a762fd482a:opus",
+  "picks": {
+    "moonbit": [
+      {
+        "name": "core/tree.mbt:191:17: replace done with false in Tree::frontier [m-299ba89e25650510]",
+        "why": "The completed-tree tests check done and round but leave the final confirmation guidance in next unchecked.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "service/service.mbt:321:12: replace writing with true in tickets [m-72bc8011fe1f424e]",
+        "why": "The tests check the undo verb after writing but never check that undoing a removal calls tickets write.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "core/review.mbt:217:24: replace && with || in Repo::review [m-958bde4bb5666f34]",
+        "why": "The no-spec test checks next when both sources are empty, while the tests with just one source leave next unchecked.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "core/diff.mbt:64:10: replace !skills.contains(name) with true in diff [m-eed84d173cb42232]",
+        "why": "The upstream diff fixtures change at most one path per skill, so duplicate skill names would go unnoticed.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "inventory/coverage.mbt:182:60: replace + with - in check [m-7807d2f0bc8123bc]",
+        "why": "Several audit steps share the same planned command, but the tests never assert its aggregated step count.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      }
+    ]
+  },
+  "added_lines": 5312
+}
