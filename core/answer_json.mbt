@@ -234,6 +234,20 @@ pub impl ToJson for Answer with fn to_json(self) {
     Review(r) => ToJson::to_json(r)
     Coverage(c) => coverage_json(c)
     Diff(d) => ToJson::to_json(d)
+    Data(json~, faults~) => {
+      let json : Json = @json.parse(json) catch { _ => Json::string(json) }
+      if faults.length() == 0 {
+        json
+      } else {
+        let object : Map[String, Json] = match json {
+          Object(o) => o.copy()
+          _ => Map([])
+        }
+        object["error"] = Json::string(Answer::faults(faults).error())
+        object["faults"] = ToJson::to_json(faults)
+        Json::object(object)
+      }
+    }
   }
 }
 

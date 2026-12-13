@@ -14,6 +14,7 @@ pub async fn handle(
     Review(base~, dir~) => review(base, dir)
     Coverage => Coverage(@inventory.coverage(commands, tests))
     Upstream(checkout~, rev~) => upstream(checkout, rev)
+    Op(op) => ops(op)
   }
 }
 

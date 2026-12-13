@@ -46,6 +46,7 @@ pub impl ToJson for Request with fn to_json(self) {
         "checkout": ToJson::to_json(checkout),
         "rev": ToJson::to_json(rev),
       }
+    Op(op) => ToJson::to_json(op)
   }
 }
 
@@ -53,6 +54,9 @@ pub impl ToJson for Request with fn to_json(self) {
 pub impl @json.FromJson for Request with fn from_json(json, path) {
   guard json is Object(o) && o.get("command") is Some(String(command)) else {
     raise path.error("a request is an object naming its `command`")
+  }
+  if o.get("args") is Some(_) {
+    return Op(Op::from_object(o, path))
   }
   fn text(key : String) -> String raise @json.JsonDecodeError {
     guard o.get(key) is Some(String(value)) else {

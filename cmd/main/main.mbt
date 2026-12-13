@@ -12,19 +12,15 @@ enum Command {
   Review
   Coverage
   Upstream
+  /// A command doing steps the skills name, by its name and help.
+  Op(String, @help.CommandHelp)
 }
 
 ///|
 /// Every command, in the order the manual lists them.
-let commands : Array[Command] = [
-  Grill,
-  Tickets,
-  Review,
-  Coverage,
-  Upstream,
-  Doctor,
-  Help,
-]
+let commands : Array[Command] = [Grill, Tickets, Review] +
+  op_commands().map(c => Command::Op(c.0, c.1)) +
+  [Coverage, Upstream, Doctor, Help]
 
 ///|
 /// The option every write takes.
@@ -45,6 +41,7 @@ fn input(kind : String) -> @help.Arg {
 ///|
 impl @help.Command for Command with fn help(self) {
   match self {
+    Op(_, help) => help
     Doctor =>
       @help.CommandHelp::new(
         "doctor",
@@ -382,6 +379,7 @@ fn request(
     (Review, _) => Ok(Review(base=value(args, "base"), dir=value(args, "dir")))
     (Upstream, _) =>
       Ok(Upstream(checkout=value(args, "checkout"), rev=value(args, "rev")))
+    (Op(name, _), verb) => Ok(Op(op_of(name, verb, args)))
     (Coverage, _) => Ok(Coverage)
     (Doctor, _) => Ok(Doctor)
     _ => Err("no verb `\{verb}`")

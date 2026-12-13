@@ -14,6 +14,8 @@ pub(all) enum Request {
   Coverage
   /// `mattpocock-cli upstream diff`.
   Upstream(checkout~ : String, rev~ : String)
+  /// Any other command: a step the skills name.
+  Op(Op)
 }
 
 ///|
@@ -112,6 +114,10 @@ pub(all) enum Answer {
   Review(Review)
   Coverage(@inventory.Coverage)
   Diff(Diff)
+  /// An op's answer, its fields as JSON text (`moon prove` cannot read a
+  /// `Json` in an enum's payload); with faults, a refusal that still answers
+  /// what it found, exiting with the first fault's code.
+  Data(json~ : String, faults~ : FixedArray[Fault])
 }
 
 ///|
@@ -159,6 +165,12 @@ pub fn Answer::exit_code(
       } else {
         ExitCode::new(1)
       }
+    Data(faults~, ..) =>
+      if faults.length() > 0 {
+        faults[0].code.exit_code()
+      } else {
+        ExitCode::new(0)
+      }
     Coverage(coverage) =>
       if coverage.gaps.length() > 0 {
         let gap : Refusal = CoverageGap
@@ -194,4 +206,10 @@ pub fn shell_word(word : String) -> String {
 /// The command line running `binary` with `words`, each quoted for a shell.
 pub fn command_line(words : Array[String]) -> String {
   ([binary] + words.map(shell_word)).join(" ")
+}
+
+///|
+/// An op's answer: `json`, refused with `faults` when there are any.
+pub fn Answer::data(json : Json, faults~ : Array[Fault] = []) -> Answer {
+  Data(json=json.stringify(), faults=FixedArray::from_array(faults))
 }
