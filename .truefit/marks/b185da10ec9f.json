@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "A `Plan` is a gap: a step is either done by a command or names what needs judgement, so the gate holds every fixed step executable.",
+  "source": "docs/adr/0002-one-audit-of-every-step.md:18"
+}
