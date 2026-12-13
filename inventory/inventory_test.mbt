@@ -116,3 +116,19 @@ test "every audited judgement names its reason, and every skill has steps" {
     }
   }
 }
+
+///|
+test "the wizard's .env and secret steps are judgements, never commands" {
+  let steps = @inventory.audit_of("wizard").unwrap()
+  let touching = steps
+    .iter()
+    .filter(s => {
+      s.title().to_lower().contains(".env") ||
+      s.title().to_lower().contains("secret")
+    })
+    .collect()
+  assert_true(touching.length() > 0)
+  for step in touching {
+    assert_true(step is Judge(_, _), msg=step.title())
+  }
+}

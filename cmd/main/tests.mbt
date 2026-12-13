@@ -3,9 +3,6 @@
 ///|
 /// The suite's test names, as the sources held them.
 let test_names : Array[String] = [
-  "the pinned upstream has 40 skills in four groups, 27 of them in its plugin", "an inventory faithful to the pin, its commands tested, has no gap",
-  "a fault put in the inventory is a gap: missing, duplicate, stale, dangling, empty, untested",
-  "a step's command is the longest command its line starts with", "every audited judgement names its reason, and every skill has steps",
   "doctor answers no finding where git runs, exit 0", "doctor answers that git is missing from a PATH without it, exit 0",
   "--version names the binary and its stamped version", "--help answers the manual's index",
   "a command there is not is refused: usage, exit 2", "the manual is whole", "no help text holds a placeholder left unfilled",
@@ -36,6 +33,9 @@ let test_names : Array[String] = [
   "closing an item pushes the frontier outward, parallel branches together", "a held item is off the frontier, and its dependants still wait on it",
   "all closed: nothing is ready and nothing waits", "missing, duplicate, empty and self ids are all named at once",
   "a cycle is refused, named once from its earliest item", "the order puts blockers first and otherwise keeps input order",
-  "a repeated dependency counts once", "a blob id is git's: `git hash-object` of the same text",
+  "a repeated dependency counts once", "the pinned upstream has 40 skills in four groups, 27 of them in its plugin",
+  "an inventory faithful to the pin, its commands tested, has no gap", "a fault put in the inventory is a gap: missing, duplicate, stale, dangling, empty, untested",
+  "a step's command is the longest command its line starts with", "every audited judgement names its reason, and every skill has steps",
+  "the wizard's .env and secret steps are judgements, never commands", "a blob id is git's: `git hash-object` of the same text",
   "every pinned file is the text its blob id names", "lexical orders as a dictionary does, not shortest first",
 ]

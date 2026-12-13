@@ -19,3 +19,49 @@ tests = "scripts/test-names.sh"
 #
 # [contract]
 # standins = ["<directory>"]
+
+[[promise]]
+name = "the-plugin-lists-27-of-40"
+says = "Its plugin manifest lists only 27 of them."
+source = "docs/adr/0001-carry-the-skills-standalone-from-a-pin.md:9"
+check = ["test the pinned upstream has 40 skills in four groups, 27 of them in its plugin"]
+
+[[promise]]
+name = "every-skill-standalone"
+says = "The tool carries every skill standalone: its text is in the binary, and it needs no installed skill, no clone of the upstream and no model at run time."
+source = "docs/adr/0001-carry-the-skills-standalone-from-a-pin.md:13"
+check = ["test help answers every upstream skill by its exact name, offline, with no HOME or PATH"]
+
+[[promise]]
+name = "each-pinned-text-is-its-blob"
+says = "`scripts/vendor-upstream.sh` writes every file under the upstream's skills directory, its license and its plugin manifest at one revision into `upstream/files.mbt`, each with its git blob id; a test holds each text to its id."
+source = "docs/adr/0001-carry-the-skills-standalone-from-a-pin.md:15"
+check = ["test every pinned file is the text its blob id names"]
+
+[[promise]]
+name = "upstream-diff-never-moves-the-pin"
+says = "`upstream diff` answers what another revision adds, edits and removes, and never moves the pin."
+source = "docs/adr/0001-carry-the-skills-standalone-from-a-pin.md:16"
+check = ["test upstream diff answers additions, edits of references and scripts, and removals"]
+
+[[promise]]
+name = "one-audit-table"
+says = "`inventory/audit.mbt` is the one table of every skill's steps, in source order."
+source = "docs/adr/0002-one-audit-of-every-step.md:7"
+check = ["test a fault put in the inventory is a gap: missing, duplicate, stale, dangling, empty, untested"]
+
+[[promise]]
+name = "writes-are-local-and-reversible"
+says = "A command reads, or plans, unless it is a write the caller asks for by name: `grill settle`, `grill reopen`, `tickets write`, `tickets remove`. A write takes `--dry-run`, answers its `undo`, writes only on the caller's machine, and never overwrites or removes a file whose text it did not write."
+source = "docs/adr/0003-local-reversible-writes-only.md:7"
+check = [
+  "test grill settle answers a dry run and writes nothing",
+  "test tickets write refuses to overwrite a file with other text, writing nothing",
+  "test tickets remove refuses a file edited since, removing nothing",
+]
+
+[[promise]]
+name = "no-env-or-secret-commands"
+says = "The wizard skill's writes of `.env` files and its handling of secrets are not carried forward: those steps are judgements in the audit, never commands."
+source = "docs/adr/0003-local-reversible-writes-only.md:11"
+check = ["test the wizard's .env and secret steps are judgements, never commands"]

@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "A command reads, or plans, unless it is a write the caller asks for by name: `grill settle`, `grill reopen`, `tickets write`, `tickets remove`. A write takes `--dry-run`, answers its `undo`, writes only on the caller's machine, and never overwrites or removes a file whose text it did not write.",
+  "source": "docs/adr/0003-local-reversible-writes-only.md:7"
+}

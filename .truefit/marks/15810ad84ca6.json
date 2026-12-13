@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "`scripts/vendor-upstream.sh` writes every file under the upstream's skills directory, its license and its plugin manifest at one revision into `upstream/files.mbt`, each with its git blob id; a test holds each text to its id.",
+  "source": "docs/adr/0001-carry-the-skills-standalone-from-a-pin.md:15"
+}
