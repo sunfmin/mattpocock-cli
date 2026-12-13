@@ -1,0 +1,33 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "mattpocock-cli/upstream"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn blob_id(String) -> String
+
+pub let files : FixedArray[File]
+
+pub fn find(String) -> File?
+
+pub fn lexical(String, String) -> Int32
+
+pub let repository : String
+
+pub let revision : String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct File {
+  path : String
+  blob : String
+  text : String
+}
+
+// Type aliases
+
+// Traits

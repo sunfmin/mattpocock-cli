@@ -3,6 +3,7 @@ package "mattpocock-cli/core"
 
 import {
   "mattpocock-cli/help",
+  "mattpocock-cli/inventory",
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
 }
@@ -10,9 +11,35 @@ import {
 // Values
 pub let binary : String
 
+pub fn command_line(Array[String]) -> String
+
+pub fn coverage_faults(@inventory.Coverage) -> FixedArray[Fault]
+
+pub fn diff(String, String) -> Diff
+
+pub fn is_slug(String) -> Bool
+
+pub fn issue_refs(String) -> Array[String]
+
 pub fn[T : @json.FromJson] optional_from(@json.Json?, @json.DecodeContext) -> T? raise @json.JsonDecodeError
 
 pub fn[T : @json.ToJson] optional_json(T?) -> @json.Json
+
+pub fn shell_word(String) -> String
+
+pub fn slug(String) -> String
+
+pub fn smells() -> FixedArray[Smell]
+
+pub fn spec_candidates(FixedArray[String], String) -> Array[String]
+
+pub fn standards_sources(FixedArray[String]) -> Array[String]
+
+pub let tickets_kind : String
+
+pub let tree_kind : String
+
+pub let upstream_paths : FixedArray[String]
 
 // Errors
 
@@ -21,12 +48,76 @@ pub fn[T : @json.ToJson] optional_json(T?) -> @json.Json
 pub(all) enum Answer {
   Doctor(findings~ : FixedArray[Finding])
   Refused(error~ : String, faults~ : FixedArray[Fault])
+  Frontier(Frontier)
+  Settled(Settled)
+  Board(Board)
+  Plan(PlanAnswer)
+  Wrote(Wrote)
+  Review(Review)
+  Coverage(@inventory.Coverage)
+  Diff(Diff)
 }
+pub fn Answer::error(Self) -> String
 pub fn Answer::exit_code(Self) -> ExitCode
+pub fn Answer::faults(FixedArray[Fault]) -> Self
 pub fn Answer::refuse(Refusal, String, String) -> Self
 pub fn Answer::usage(String) -> Self
 pub impl @json.FromJson for Answer
 pub impl @json.ToJson for Answer
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Asked {
+  number : Int32
+  id : String
+  title : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Board {
+  ready : FixedArray[Named]
+  claimed : FixedArray[Named]
+  waiting : FixedArray[Waiting]
+  done : Int32
+  open : Int32
+  all_done : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Change {
+  path : String
+  status : String
+  added : Int32?
+  deleted : Int32?
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Commit {
+  sha : String
+  subject : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Decision {
+  id : String
+  title : String
+  question : String?
+  recommendation : String?
+  depends_on : FixedArray[String]
+  answer : String?
+}
+pub impl @json.ToJson for Decision
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Diff {
+  pinned : String
+  revision : String
+  added : FixedArray[String]
+  edited : FixedArray[String]
+  removed : FixedArray[String]
+  skills : FixedArray[String]
+  same : Bool
+  next : String
+}
 
 #derive(Eq, @debug.Debug)
 pub struct ExitCode {
@@ -53,8 +144,81 @@ pub impl @json.FromJson for Finding
 pub impl @json.ToJson for Finding
 
 #derive(Eq, @debug.Debug)
+pub(all) struct Frontier {
+  done : Bool
+  frontier : FixedArray[Asked]
+  unworded : FixedArray[String]
+  waiting : FixedArray[Waiting]
+  settled : Int32
+  open : Int32
+  round : String?
+  next : String
+}
+pub impl @json.ToJson for Frontier
+
+#derive(Eq, @debug.Debug)
+pub(all) enum GrillVerb {
+  Next(file~ : String)
+  Settle(file~ : String, id~ : String, answer~ : String, dry_run~ : Bool)
+  Reopen(file~ : String, id~ : String, dry_run~ : Bool)
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Named {
+  id : String
+  title : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PlanAnswer {
+  feature : String
+  dir : String
+  files : FixedArray[PlanFile]
+  next : String
+}
+pub impl @json.ToJson for PlanAnswer
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PlanFile {
+  file : Planned
+  state : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Planned {
+  path : String
+  number : String
+  id : String
+  title : String
+  text : String
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) enum Refusal {
   Usage
+  BadInput
+  UnknownKind
+  UnknownVersion
+  UnknownField
+  NoId
+  DuplicateId
+  MissingDependency
+  SelfDependency
+  Cycle
+  NoSuchId
+  NotReady
+  SettledDependants
+  Unwritten
+  BadFeature
+  NeedsFile
+  Unreadable
+  WouldOverwrite
+  EditedSince
+  NoGit
+  NotARepo
+  BadRef
+  EmptyChange
+  CoverageGap
 }
 pub fn Refusal::all() -> Array[Self]
 pub fn Refusal::exit_code(Self) -> ExitCode
@@ -63,11 +227,131 @@ pub impl @json.FromJson for Refusal
 pub impl @json.ToJson for Refusal
 
 #derive(Eq, @debug.Debug)
+pub(all) struct Repo {
+  base : String
+  commit : String
+  merge_base : String
+  head : String
+  branch : String
+  name_status : String
+  numstat : String
+  untracked : FixedArray[String]
+  log : String
+  files : FixedArray[String]
+}
+pub fn Repo::is_empty(Self) -> Bool
+pub fn Repo::review(Self) -> Review
+
+#derive(Eq, @debug.Debug)
 pub(all) enum Request {
   Doctor
+  Grill(GrillVerb)
+  Tickets(TicketsVerb)
+  Review(base~ : String, dir~ : String)
+  Coverage
+  Upstream(checkout~ : String, rev~ : String)
 }
 pub impl @json.FromJson for Request
 pub impl @json.ToJson for Request
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Review {
+  base : String
+  commit : String
+  merge_base : String
+  head : String
+  branch : String
+  commands : FixedArray[String]
+  changed : FixedArray[Change]
+  untracked : FixedArray[String]
+  commits : FixedArray[Commit]
+  issue_refs : FixedArray[String]
+  spec_candidates : FixedArray[String]
+  standards : FixedArray[String]
+  smells : FixedArray[Smell]
+  standards_prompt : String
+  spec_prompt : String
+  next : FixedArray[String]
+}
+pub impl @json.ToJson for Review
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Settled {
+  file : String
+  id : String
+  answer : String?
+  changed : Bool
+  dry_run : Bool
+  undo : FixedArray[String]?
+  frontier : FixedArray[String]
+}
+pub impl @json.ToJson for Settled
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Smell {
+  name : String
+  what : String
+  fix : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Status {
+  Open
+  Claimed
+  Done
+}
+pub fn Status::name(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Ticket {
+  id : String
+  title : String
+  what : String?
+  acceptance : FixedArray[String]
+  blocked_by : FixedArray[String]
+  status : Status
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Tickets {
+  tickets : FixedArray[Ticket]
+}
+pub fn Tickets::board(Self) -> Board
+pub fn Tickets::plan(Self, String, String) -> Result[FixedArray[Planned], FixedArray[Fault]]
+pub fn Tickets::read(@json.Json) -> Result[Self, FixedArray[Fault]]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TicketsVerb {
+  Ready(file~ : String)
+  Plan(file~ : String, feature~ : String, dir~ : String, label~ : String)
+  Write(file~ : String, feature~ : String, dir~ : String, label~ : String, dry_run~ : Bool)
+  Remove(file~ : String, feature~ : String, dir~ : String, label~ : String, dry_run~ : Bool)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Tree {
+  decisions : FixedArray[Decision]
+}
+pub fn Tree::answer(Self, String, String?) -> Result[(Self, String?), Fault]
+pub fn Tree::frontier(Self) -> Frontier
+pub fn Tree::read(@json.Json) -> Result[Self, FixedArray[Fault]]
+pub impl @json.ToJson for Tree
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Waiting {
+  id : String
+  title : String
+  waits_on : FixedArray[String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Wrote {
+  dry_run : Bool
+  changed : Bool
+  paths : FixedArray[String]
+  undo : FixedArray[String]?
+}
+pub impl @json.ToJson for Wrote
 
 // Type aliases
 

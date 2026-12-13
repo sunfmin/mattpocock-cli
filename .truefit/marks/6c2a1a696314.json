@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "`upstream diff` answers what another revision adds, edits and removes, and never moves the pin.",
+  "source": "docs/adr/0001-carry-the-skills-standalone-from-a-pin.md:16"
+}

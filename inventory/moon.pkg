@@ -1,0 +1,10 @@
+// The pinned inventory, pure: each upstream skill, every step of it as this
+// tool carries it (a command, a command still planned, or a judgement and
+// why), the manual's topic of each, and the check that holds the inventory
+// to the pinned upstream and to the binary's commands and tests.
+import {
+  "mattpocock-cli/upstream",
+  "mattpocock-cli/help",
+}
+
+proof_enabled = true

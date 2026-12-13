@@ -1,0 +1,5 @@
+// The pinned upstream, pure: mattpocock/skills' files at one revision,
+// written by scripts/vendor-upstream.sh, and the git blob id that names each.
+import {
+  "moonbitlang/core/encoding/utf8",
+}

@@ -1,0 +1,50 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "mattpocock-cli/graph"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn number_width(Int32) -> Int32
+
+pub fn open_count(Int32, Int32) -> Int32
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Fault {
+  NoId(at~ : Int32)
+  Duplicate(id~ : String)
+  Missing(id~ : String, waits_on~ : String)
+  OnItself(id~ : String)
+  Cycle(ids~ : FixedArray[String])
+}
+
+pub struct Graph {
+  // private fields
+}
+pub fn Graph::check(Array[Item]) -> Result[Self, Array[Fault]]
+pub fn Graph::order(Self) -> Array[Item]
+pub fn Graph::standings(Self) -> Array[(Item, Standing)]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Item {
+  id : String
+  waits_on : FixedArray[String]
+  closed : Bool
+  held : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Standing {
+  Closed
+  Held
+  Ready
+  Waiting(on~ : FixedArray[String])
+}
+
+// Type aliases
+
+// Traits

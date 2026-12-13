@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "The wizard skill's writes of `.env` files and its handling of secrets are not carried forward: those steps are judgements in the audit, never commands.",
+  "source": "docs/adr/0003-local-reversible-writes-only.md:11"
+}

@@ -1,0 +1,4 @@
+// The dependency computation grilling, to-tickets and wayfinder share,
+// pure: a graph of items, each waiting on others, checked whole, and the
+// frontier and the order it allows.
+proof_enabled = true

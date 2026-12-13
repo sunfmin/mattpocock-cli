@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "The tool carries every skill standalone: its text is in the binary, and it needs no installed skill, no clone of the upstream and no model at run time.",
+  "source": "docs/adr/0001-carry-the-skills-standalone-from-a-pin.md:13"
+}

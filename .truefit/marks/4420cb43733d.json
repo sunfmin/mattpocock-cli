@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "The pin moves only when someone runs that script on a checkout they chose.",
+  "source": "docs/adr/0001-carry-the-skills-standalone-from-a-pin.md:16",
+  "why": "a maintainer's step: the tool has no command that moves the pin"
+}

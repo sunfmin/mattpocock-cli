@@ -2,3 +2,5 @@
 [documents]
 "README.md" = "readme"
 "skills/mattpocock-cli/*.md" = "skill"
+"GLOSSARY.md" = "glossary"
+"docs/adr/*.md" = "adr"

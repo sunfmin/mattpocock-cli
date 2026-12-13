@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "`inventory/audit.mbt` is the one table of every skill's steps, in source order.",
+  "source": "docs/adr/0002-one-audit-of-every-step.md:7"
+}
