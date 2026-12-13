@@ -329,7 +329,7 @@ fn skill_help() -> @help.CommandHelp {
     text=(
       #|Checks a skill's frontmatter against its invocation, as `writing-for-agents/SKILL-MECHANICS.md` "Invocation" sets it.
       #|
-      #|`skill check <SKILL.md|dir> [--invocation user|model]` reads the frontmatter and writes nothing. A user-invoked skill sets `disable-model-invocation: true` and keeps a one-line, human-facing description; a model-invoked one omits the flag and keeps a non-empty description. `--invocation` is the invocation you decided on; left out, it is read from the flag. It answers the description's length in characters as its context load: what a model-invoked skill keeps loaded at all times (0 for a user-invoked one).
+      #|`skill check <SKILL.md|dir> [--invocation user|model]` reads the frontmatter and writes nothing. It finds each frontmatter line YAML does not parse, by its line, such as a plain value holding `: `: quote it or fold it with `>`, as an installer (rolesmith) refuses the skill. A user-invoked skill sets `disable-model-invocation: true` and keeps a one-line, human-facing description; a model-invoked one omits the flag and keeps a non-empty description. `--invocation` is the invocation you decided on; left out, it is read from the flag. It answers the description's length in characters as its context load: what a model-invoked skill keeps loaded at all times (0 for a user-invoked one).
       #|
       #|`{"path": "skills/teach/SKILL.md", "name": "teach", "invocation": "user", "disable_model_invocation": true, "description": "Teach the user a new skill or concept, within this workspace.", "description_lines": 1, "description_chars": 61, "context_load": 0}`
       #|
