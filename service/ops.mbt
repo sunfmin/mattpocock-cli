@@ -26,6 +26,34 @@ async fn op_json(op : @core.Op) -> Json {
   match op.command {
     "setup" => setup(op)
     "context" | "vocab" | "glossary" | "record" => domain(op)
+    "diagnose" | "integration" | "tickets" => repair_op(op)
+    "tracker" => tracker_op(op)
+    "triage" | "brief" | "outofscope" | "map" | "paths" => triage_op(op)
+    "review"
+    | "spec"
+    | "pr"
+    | "design"
+    | "architecture"
+    | "file"
+    | "branch"
+    | "prototype" => author_op(op)
+    "session"
+    | "checks"
+    | "steering"
+    | "handoff"
+    | "questionnaire"
+    | "wizard"
+    | "wiki" => session_op(op)
+    "docs" | "pm" | "deepmodules" | "precommit" => project_op(op)
+    "guardrails"
+    | "shoehorn"
+    | "exercises"
+    | "teach"
+    | "quiz"
+    | "doc"
+    | "ground"
+    | "factory"
+    | "skill" => craft_op(op)
     _ =>
       @core.refuse(
         Usage,
@@ -33,4 +61,17 @@ async fn op_json(op : @core.Op) -> Json {
         "run `\{@core.binary} --help`, then the command with what it takes",
       )
   }
+}
+
+///|
+/// The refusal of a command name no section answers.
+async fn not_yet(op : @core.Op) -> Json {
+  if read_maybe("") is Some(_) {
+    return Json::null()
+  }
+  @core.refuse(
+    Usage,
+    "no command `\{op.name()}`",
+    "run `\{@core.binary} --help`, then the command with what it takes",
+  )
 }

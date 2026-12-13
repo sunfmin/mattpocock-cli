@@ -29,7 +29,15 @@ fn many(name : String, help~ : String) -> @help.Arg {
 /// Every op command, by its name: the commands that do the steps the skills
 /// planned, each with its help.
 fn op_commands() -> Array[(String, @help.CommandHelp)] {
-  [("setup", setup_help())] + domain_help()
+  [("setup", setup_help())] +
+  domain_help() +
+  repair_help() +
+  tracker_help() +
+  triage_help() +
+  author_help() +
+  session_help() +
+  project_help() +
+  craft_help()
 }
 
 ///|

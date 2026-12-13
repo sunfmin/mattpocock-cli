@@ -362,6 +362,7 @@ fn request(
     (Grill, "reopen") if id == "" => needs("id", "id")
     (Grill, "reopen") => Ok(Grill(Reopen(file~, id~, dry_run~)))
     (Tickets, "ready") => Ok(Tickets(Ready(file~)))
+    (Tickets, "mark") => Ok(Op(op_of("tickets", "mark", args)))
     (Tickets, _) if feature == "" => needs("feature", "slug")
     (Tickets, verb) => {
       let dir = value(args, "dir")
@@ -372,6 +373,7 @@ fn request(
         _ => Ok(Tickets(Remove(file~, feature~, dir~, label~, dry_run~)))
       }
     }
+    (Review, "aggregate") => Ok(Op(op_of("review", "aggregate", args)))
     (Review, _) if value(args, "base") == "" =>
       Err(
         "`review prepare` takes `--base <ref>`, the fixed point: ask the person for it",
