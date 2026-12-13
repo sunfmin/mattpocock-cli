@@ -1,0 +1,29 @@
+{
+  "tip": "ecb7b45880c1b4889a6c400ed469f97b3442329b",
+  "from": "7d9c94dc89d49c4a4a2de29bebd4515571d28c9b",
+  "pool": 22,
+  "drawn": {
+    "moonbit": [
+      {
+        "name": "core/craft_check.mbt:199:6: replace v.contains(\": \") || v.has_suffix(\":\") with false in plain_refusal [m-2d95034fab9b705d]",
+        "outcome": "killed"
+      },
+      {
+        "name": "core/craft_check.mbt:250:15: replace false with true in skill_front [m-3fb17cef5bc9598c]",
+        "outcome": "survived"
+      },
+      {
+        "name": "core/craft_check.mbt:201:13: replace v.has_prefix(\"@\") || v.has_prefix(\"`\") with true in plain_refusal [m-66420c5adf9846b6]",
+        "outcome": "killed"
+      },
+      {
+        "name": "core/craft_check.mbt:237:16: replace && with || in skill_front [m-89fc65f1a8d1d861]",
+        "outcome": "unviable"
+      },
+      {
+        "name": "core/craft_check.mbt:226:19: replace false with true in skill_front [m-94829b2311b8358c]",
+        "outcome": "survived"
+      }
+    ]
+  }
+}
