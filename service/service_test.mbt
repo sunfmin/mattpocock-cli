@@ -57,7 +57,8 @@ fn at(json : Json, key : String) -> Json {
 ///|
 fn codes(json : Json) -> Array[String] {
   match at(json, "faults") {
-    Array(faults) => faults.map(f => at(f, "code").as_string().unwrap_or("?"))
+    Array(faults) =>
+      faults.map(f => if at(f, "code") is String(code) { code } else { "?" })
     _ => []
   }
 }

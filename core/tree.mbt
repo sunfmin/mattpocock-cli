@@ -109,7 +109,7 @@ pub(all) struct Asked {
 
 ///|
 /// An open item waiting on others still open.
-#derive(Eq, Debug)
+#derive(Eq, Debug, ToJson)
 pub(all) struct Waiting {
   id : String
   title : String
@@ -236,18 +236,14 @@ pub fn Tree::answer(
   let decision = self.decisions[at]
   match answer {
     Some(_) => {
-      let open = []
-      for dep in decision.depends_on {
-        for d in self.decisions {
-          if d.id == dep && d.answer is None && !open.contains(dep) {
-            open.push(dep)
-          }
-        }
+      let standing = match self.graph() {
+        Ok(graph) => graph.standings()[at].1
+        Err(_) => Ready
       }
-      if !open.is_empty() {
+      if standing is Waiting(on~) {
         return Err({
           code: NotReady,
-          message: "`\{id}` waits on \{open.map(o => "`" + o + "`").join(", ")}, still open",
+          message: "`\{id}` waits on \{on.iter().map(o => "`" + o + "`").collect().join(", ")}, still open",
           fix: "settle those first: ask only what `grill next` puts on the frontier",
         })
       }

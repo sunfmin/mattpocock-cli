@@ -96,81 +96,106 @@ pub fn Refusal::all() -> Array[Refusal] {
 }
 
 ///|
-pub impl @help.Table for Refusal with fn code(self) {
+/// Each refusal's code, as the tool prints it, and its help: the one table of
+/// both.
+fn Refusal::entry(self : Refusal) -> (String, String) {
   match self {
-    Usage => "usage"
-    BadInput => "bad_input"
-    UnknownKind => "unknown_kind"
-    UnknownVersion => "unknown_version"
-    UnknownField => "unknown_field"
-    NoId => "no_id"
-    DuplicateId => "duplicate_id"
-    MissingDependency => "missing_dependency"
-    SelfDependency => "self_dependency"
-    Cycle => "cycle"
-    NoSuchId => "no_such_id"
-    NotReady => "not_ready"
-    SettledDependants => "settled_dependants"
-    Unwritten => "unwritten"
-    BadFeature => "bad_feature"
-    NeedsFile => "needs_file"
-    Unreadable => "unreadable"
-    WouldOverwrite => "would_overwrite"
-    EditedSince => "edited_since"
-    NoGit => "no_git"
-    NotARepo => "not_a_repo"
-    BadRef => "bad_ref"
-    EmptyChange => "empty_change"
-    CoverageGap => "coverage_gap"
+    Usage =>
+      (
+        "usage", "The arguments do not parse: the message names what is wrong, and the command's `--help` says what it takes.",
+      )
+    BadInput =>
+      (
+        "bad_input", "The input is not JSON, or a field is not of its type: the message names the field. Exit 3.",
+      )
+    UnknownKind =>
+      (
+        "unknown_kind", "The input's `kind` is not the one the command reads, such as `mattpocock-cli.tree` for `grill`: the fix names it. Exit 3.",
+      )
+    UnknownVersion =>
+      (
+        "unknown_version", "The input's `version` is not one this build reads: write it as the command's `--help` shows. Exit 3.",
+      )
+    UnknownField =>
+      (
+        "unknown_field", "The input holds a field its kind does not have; nothing unknown is ignored. Exit 3.",
+      )
+    NoId => ("no_id", "An item has an empty `id`. Exit 4.")
+    DuplicateId =>
+      (
+        "duplicate_id", "Two items share an `id`: each item's id is its own. Exit 4.",
+      )
+    MissingDependency =>
+      (
+        "missing_dependency", "An item waits on an id no item has: add that item or drop the dependency. Exit 4.",
+      )
+    SelfDependency => ("self_dependency", "An item waits on itself. Exit 4.")
+    Cycle =>
+      (
+        "cycle", "Items wait on each other in a ring, so none of them can ever start: the message names the ring; drop one of its dependencies. Exit 4.",
+      )
+    NoSuchId => ("no_such_id", "The `--id` names no item of the input. Exit 5.")
+    NotReady =>
+      (
+        "not_ready", "The decision waits on decisions still open, so it is not on the frontier: settle those first, or fix its `depends_on`. Exit 5.",
+      )
+    SettledDependants =>
+      (
+        "settled_dependants", "Settled decisions depend on the one to reopen: reopen them first, so no settled decision rests on an open one. Exit 5.",
+      )
+    Unwritten =>
+      (
+        "unwritten", "A ticket lacks `what` or `acceptance`, which its file needs: the agent writes them. Exit 5.",
+      )
+    BadFeature =>
+      (
+        "bad_feature", "`--feature` is not a slug: lowercase letters, digits and single `-` between them. Exit 2.",
+      )
+    NeedsFile =>
+      (
+        "needs_file", "A write reads its input from a file, not `-`, so its `undo` can read it again. Exit 2.",
+      )
+    Unreadable =>
+      (
+        "unreadable", "A file cannot be read: the message names it and why. Exit 6.",
+      )
+    WouldOverwrite =>
+      (
+        "would_overwrite", "A file the write would make is already there with other text; nothing was written. Move it, or plan under another feature. Exit 6.",
+      )
+    EditedSince =>
+      (
+        "edited_since", "A file to remove no longer holds the text written there: it was edited, so it is not removed; nothing was removed. Exit 6.",
+      )
+    NoGit =>
+      (
+        "no_git", "`git` is not on `PATH`; the command reads the repository through it. Exit 7.",
+      )
+    NotARepo =>
+      ("not_a_repo", "The directory is not inside a git repository. Exit 7.")
+    BadRef =>
+      (
+        "bad_ref", "The fixed point does not resolve to a commit (`git rev-parse` refused it): ask for one that does. Exit 7.",
+      )
+    EmptyChange =>
+      (
+        "empty_change", "Nothing changed since the fixed point: no diff against its merge base and no untracked file, so there is nothing to review. Exit 7.",
+      )
+    CoverageGap =>
+      (
+        "coverage_gap", "The inventory does not cover the pinned upstream whole: a skill missing, twice, stale, dangling, or a command untested. Each fault names it. Exit 9.",
+      )
   }
 }
 
 ///|
+pub impl @help.Table for Refusal with fn code(self) {
+  self.entry().0
+}
+
+///|
 pub impl @help.Table for Refusal with fn help(self) {
-  match self {
-    Usage =>
-      "The arguments do not parse: the message names what is wrong, and the command's `--help` says what it takes."
-    BadInput =>
-      "The input is not JSON, or a field is not of its type: the message names the field. Exit 3."
-    UnknownKind =>
-      "The input's `kind` is not the one the command reads, such as `mattpocock-cli.tree` for `grill`: the fix names it. Exit 3."
-    UnknownVersion =>
-      "The input's `version` is not one this build reads: write it as the command's `--help` shows. Exit 3."
-    UnknownField =>
-      "The input holds a field its kind does not have; nothing unknown is ignored. Exit 3."
-    NoId => "An item has an empty `id`. Exit 4."
-    DuplicateId => "Two items share an `id`: each item's id is its own. Exit 4."
-    MissingDependency =>
-      "An item waits on an id no item has: add that item or drop the dependency. Exit 4."
-    SelfDependency => "An item waits on itself. Exit 4."
-    Cycle =>
-      "Items wait on each other in a ring, so none of them can ever start: the message names the ring; drop one of its dependencies. Exit 4."
-    NoSuchId => "The `--id` names no item of the input. Exit 5."
-    NotReady =>
-      "The decision waits on decisions still open, so it is not on the frontier: settle those first, or fix its `depends_on`. Exit 5."
-    SettledDependants =>
-      "Settled decisions depend on the one to reopen: reopen them first, so no settled decision rests on an open one. Exit 5."
-    Unwritten =>
-      "A ticket lacks `what` or `acceptance`, which its file needs: the agent writes them. Exit 5."
-    BadFeature =>
-      "`--feature` is not a slug: lowercase letters, digits and single `-` between them. Exit 2."
-    NeedsFile =>
-      "A write reads its input from a file, not `-`, so its `undo` can read it again. Exit 2."
-    Unreadable => "A file cannot be read: the message names it and why. Exit 6."
-    WouldOverwrite =>
-      "A file the write would make is already there with other text; nothing was written. Move it, or plan under another feature. Exit 6."
-    EditedSince =>
-      "A file to remove no longer holds the text written there: it was edited, so it is not removed; nothing was removed. Exit 6."
-    NoGit =>
-      "`git` is not on `PATH`; the command reads the repository through it. Exit 7."
-    NotARepo => "The directory is not inside a git repository. Exit 7."
-    BadRef =>
-      "The fixed point does not resolve to a commit (`git rev-parse` refused it): ask for one that does. Exit 7."
-    EmptyChange =>
-      "Nothing changed since the fixed point: no diff against its merge base and no untracked file, so there is nothing to review. Exit 7."
-    CoverageGap =>
-      "The inventory does not cover the pinned upstream whole: a skill missing, twice, stale, dangling, or a command untested. Each fault names it. Exit 9."
-  }
+  self.entry().1
 }
 
 ///|

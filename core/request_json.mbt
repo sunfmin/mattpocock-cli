@@ -26,34 +26,11 @@ pub impl ToJson for Request with fn to_json(self) {
     Tickets(Ready(file~)) =>
       { "command": "tickets", "verb": "ready", "file": ToJson::to_json(file) }
     Tickets(Plan(file~, feature~, dir~, label~)) =>
-      {
-        "command": "tickets",
-        "verb": "plan",
-        "file": ToJson::to_json(file),
-        "feature": ToJson::to_json(feature),
-        "dir": ToJson::to_json(dir),
-        "label": ToJson::to_json(label),
-      }
+      planned("plan", file, feature, dir, label, None)
     Tickets(Write(file~, feature~, dir~, label~, dry_run~)) =>
-      {
-        "command": "tickets",
-        "verb": "write",
-        "file": ToJson::to_json(file),
-        "feature": ToJson::to_json(feature),
-        "dir": ToJson::to_json(dir),
-        "label": ToJson::to_json(label),
-        "dry_run": ToJson::to_json(dry_run),
-      }
+      planned("write", file, feature, dir, label, Some(dry_run))
     Tickets(Remove(file~, feature~, dir~, label~, dry_run~)) =>
-      {
-        "command": "tickets",
-        "verb": "remove",
-        "file": ToJson::to_json(file),
-        "feature": ToJson::to_json(feature),
-        "dir": ToJson::to_json(dir),
-        "label": ToJson::to_json(label),
-        "dry_run": ToJson::to_json(dry_run),
-      }
+      planned("remove", file, feature, dir, label, Some(dry_run))
     Review(base~, dir~) =>
       {
         "command": "review",
@@ -111,38 +88,51 @@ pub impl @json.FromJson for Request with fn from_json(json, path) {
     ("grill", "reopen") =>
       Grill(Reopen(file=text("file"), id=text("id"), dry_run=flag("dry_run")))
     ("tickets", "ready") => Tickets(Ready(file=text("file")))
-    ("tickets", "plan") =>
-      Tickets(
-        Plan(
-          file=text("file"),
-          feature=text("feature"),
-          dir=text("dir"),
-          label=text("label"),
-        ),
+    ("tickets", "plan" | "write" | "remove") => {
+      let (file, feature, dir, label) = (
+        text("file"),
+        text("feature"),
+        text("dir"),
+        text("label"),
       )
-    ("tickets", "write") =>
-      Tickets(
-        Write(
-          file=text("file"),
-          feature=text("feature"),
-          dir=text("dir"),
-          label=text("label"),
-          dry_run=flag("dry_run"),
-        ),
-      )
-    ("tickets", "remove") =>
-      Tickets(
-        Remove(
-          file=text("file"),
-          feature=text("feature"),
-          dir=text("dir"),
-          label=text("label"),
-          dry_run=flag("dry_run"),
-        ),
-      )
+      match verb {
+        "plan" => Tickets(Plan(file~, feature~, dir~, label~))
+        "write" =>
+          Tickets(Write(file~, feature~, dir~, label~, dry_run=flag("dry_run")))
+        _ =>
+          Tickets(
+            Remove(file~, feature~, dir~, label~, dry_run=flag("dry_run")),
+          )
+      }
+    }
     ("review", "prepare") => Review(base=text("base"), dir=text("dir"))
     ("coverage", _) => Coverage
     ("upstream", "diff") => Upstream(checkout=text("checkout"), rev=text("rev"))
     _ => raise path.error("no command `\{command}` with verb `\{verb}`")
   }
+}
+
+///|
+/// A `tickets` verb that plans files: the fields `plan`, `write` and
+/// `remove` share, and `dry_run` for a write.
+fn planned(
+  verb : String,
+  file : String,
+  feature : String,
+  dir : String,
+  label : String,
+  dry_run : Bool?,
+) -> Json {
+  let object : Map[String, Json] = {
+    "command": "tickets",
+    "verb": Json::string(verb),
+    "file": Json::string(file),
+    "feature": Json::string(feature),
+    "dir": Json::string(dir),
+    "label": Json::string(label),
+  }
+  if dry_run is Some(dry_run) {
+    object["dry_run"] = Json::boolean(dry_run)
+  }
+  Json::object(object)
 }

@@ -128,13 +128,9 @@ async fn grill(verb : @core.GrillVerb) -> @core.Answer {
   let file = match verb {
     Next(file~) | Settle(file~, ..) | Reopen(file~, ..) => file
   }
-  let tree = match read_json(file) {
-    Err(fault) => return @core.Answer::faults([fault])
-    Ok(json) =>
-      match @core.Tree::read(json) {
-        Err(faults) => return @core.Answer::faults(faults)
-        Ok(tree) => tree
-      }
+  let tree = match decoded(file, @core.Tree::read) {
+    Err(refused) => return refused
+    Ok(tree) => tree
   }
   let (id, answer, dry_run) = match verb {
     Next(_) => return Frontier(tree.frontier())
@@ -199,13 +195,9 @@ async fn tickets(verb : @core.TicketsVerb) -> @core.Answer {
     Ready(file~) | Plan(file~, ..) | Write(file~, ..) | Remove(file~, ..) =>
       file
   }
-  let list = match read_json(file) {
-    Err(fault) => return @core.Answer::faults([fault])
-    Ok(json) =>
-      match @core.Tickets::read(json) {
-        Err(faults) => return @core.Answer::faults(faults)
-        Ok(list) => list
-      }
+  let list = match decoded(file, @core.Tickets::read) {
+    Err(refused) => return refused
+    Ok(list) => list
   }
   let (feature, dir, label, write, dry_run) = match verb {
     Ready(_) => return Board(list.board())
@@ -359,15 +351,14 @@ async fn review(base : String, dir : String) -> @core.Answer {
     Ok(ran) => ran.out.trim(chars="\n ").to_owned()
   }
   let commit = match
-    git(top, ["rev-parse", "--verify", "--quiet", base + "^{commit}"]) {
-    Ok(ran) if ran.code == 0 => ran.out.trim(chars="\n ").to_owned()
-    Err(why) => return no_git(why)
-    Ok(_) =>
-      return @core.Answer::refuse(
-        BadRef,
-        "`\{base}` does not resolve to a commit",
-        "ask the person for the fixed point: a commit, branch, tag or `HEAD~N` that `git rev-parse` resolves",
-      )
+    resolve(
+      top,
+      base,
+      "`\{base}` does not resolve to a commit",
+      "ask the person for the fixed point: a commit, branch, tag or `HEAD~N` that `git rev-parse` resolves",
+    ) {
+    Err(refused) => return refused
+    Ok(commit) => commit
   }
   let out = async fn(args : Array[String]) -> String {
     match git(top, args) {
@@ -419,15 +410,14 @@ fn lines(text : String) -> Array[String] {
 ///|
 async fn upstream(checkout : String, rev : String) -> @core.Answer {
   let resolved = match
-    git(checkout, ["rev-parse", "--verify", "--quiet", rev + "^{commit}"]) {
-    Err(why) => return no_git(why)
-    Ok(ran) if ran.code == 0 => ran.out.trim(chars="\n ").to_owned()
-    Ok(_) =>
-      return @core.Answer::refuse(
-        BadRef,
-        "`\{rev}` does not resolve to a commit in `\{checkout}`",
-        "give a checkout of mattpocock/skills (`--checkout`) and a revision it has (`--rev`); fetch first if it is new",
-      )
+    resolve(
+      checkout,
+      rev,
+      "`\{rev}` does not resolve to a commit in `\{checkout}`",
+      "give a checkout of mattpocock/skills (`--checkout`) and a revision it has (`--rev`); fetch first if it is new",
+    ) {
+    Err(refused) => return refused
+    Ok(commit) => commit
   }
   match
     git(
@@ -442,5 +432,38 @@ async fn upstream(checkout : String, rev : String) -> @core.Answer {
         "give a revision of mattpocock/skills",
       )
     Ok(ran) => Diff(@core.diff(ran.out, resolved))
+  }
+}
+
+///|
+/// The input `file` holds, read by `read`, or the refusal of what is wrong
+/// with it: unreadable, not JSON, or not of its kind.
+async fn[T] decoded(
+  file : String,
+  read : (Json) -> Result[T, FixedArray[@core.Fault]],
+) -> Result[T, @core.Answer] {
+  match read_json(file) {
+    Err(fault) => Err(@core.Answer::faults([fault]))
+    Ok(json) =>
+      match read(json) {
+        Err(faults) => Err(@core.Answer::faults(faults))
+        Ok(value) => Ok(value)
+      }
+  }
+}
+
+///|
+/// The commit `rev` names in the repository at `dir`, or the refusal:
+/// `no_git`, or `bad_ref` with `message` and `fix`.
+async fn resolve(
+  dir : String,
+  rev : String,
+  message : String,
+  fix : String,
+) -> Result[String, @core.Answer] {
+  match git(dir, ["rev-parse", "--verify", "--quiet", rev + "^{commit}"]) {
+    Err(why) => Err(no_git(why))
+    Ok(ran) if ran.code == 0 => Ok(ran.out.trim(chars="\n ").to_owned())
+    Ok(_) => Err(@core.Answer::refuse(BadRef, message, fix))
   }
 }

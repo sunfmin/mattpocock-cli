@@ -12,7 +12,7 @@ pub(all) struct Change {
 
 ///|
 /// One commit since the fixed point.
-#derive(Eq, Debug)
+#derive(Eq, Debug, ToJson)
 pub(all) struct Commit {
   sha : String
   subject : String
@@ -20,7 +20,7 @@ pub(all) struct Commit {
 
 ///|
 /// One code smell of the baseline every standards review carries.
-#derive(Eq, Debug)
+#derive(Eq, Debug, ToJson)
 pub(all) struct Smell {
   name : String
   what : String

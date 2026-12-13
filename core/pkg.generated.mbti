@@ -72,7 +72,7 @@ pub(all) struct Asked {
   title : String
 }
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Board {
   ready : FixedArray[Named]
   claimed : FixedArray[Named]
@@ -81,7 +81,6 @@ pub(all) struct Board {
   open : Int32
   all_done : Bool
 }
-pub impl @json.ToJson for Board
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Change {
@@ -91,7 +90,7 @@ pub(all) struct Change {
   deleted : Int32?
 }
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Commit {
   sha : String
   subject : String
@@ -108,7 +107,7 @@ pub(all) struct Decision {
 }
 pub impl @json.ToJson for Decision
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Diff {
   pinned : String
   revision : String
@@ -119,7 +118,6 @@ pub(all) struct Diff {
   same : Bool
   next : String
 }
-pub impl @json.ToJson for Diff
 
 #derive(Eq, @debug.Debug)
 pub struct ExitCode {
@@ -165,7 +163,7 @@ pub(all) enum GrillVerb {
   Reopen(file~ : String, id~ : String, dry_run~ : Bool)
 }
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Named {
   id : String
   title : String
@@ -289,7 +287,7 @@ pub(all) struct Settled {
 }
 pub impl @json.ToJson for Settled
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Smell {
   name : String
   what : String
@@ -339,7 +337,7 @@ pub fn Tree::frontier(Self) -> Frontier
 pub fn Tree::read(@json.Json) -> Result[Self, FixedArray[Fault]]
 pub impl @json.ToJson for Tree
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Waiting {
   id : String
   title : String

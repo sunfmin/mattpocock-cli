@@ -7,7 +7,7 @@ pub let upstream_paths : FixedArray[String] = [
 
 ///|
 /// What `upstream diff` answers: how another revision differs from the pin.
-#derive(Eq, Debug)
+#derive(Eq, Debug, ToJson)
 pub(all) struct Diff {
   pinned : String
   revision : String

@@ -9,34 +9,6 @@ fn int(n : Int32) -> Json {
 }
 
 ///|
-fn waiting_json(waiting : FixedArray[Waiting]) -> Json {
-  Json::array(
-    waiting
-    .iter()
-    .map(w => {
-      Json::object({
-        "id": Json::string(w.id),
-        "title": Json::string(w.title),
-        "waits_on": texts(w.waits_on),
-      })
-    })
-    .collect(),
-  )
-}
-
-///|
-fn named_json(items : FixedArray[Named]) -> Json {
-  Json::array(
-    items
-    .iter()
-    .map(n => {
-      Json::object({ "id": Json::string(n.id), "title": Json::string(n.title) })
-    })
-    .collect(),
-  )
-}
-
-///|
 fn undo_json(object : Map[String, Json], undo : FixedArray[String]?) -> Unit {
   match undo {
     Some(lines) => object["undo"] = texts(lines)
@@ -61,7 +33,7 @@ pub impl ToJson for Frontier with fn to_json(self) {
       .collect(),
     ),
     "unworded": texts(self.unworded),
-    "waiting": waiting_json(self.waiting),
+    "waiting": ToJson::to_json(self.waiting),
     "settled": int(self.settled),
     "open": int(self.open),
     "round": optional_json(self.round),
@@ -81,18 +53,6 @@ pub impl ToJson for Settled with fn to_json(self) {
   }
   undo_json(object, self.undo)
   Json::object(object)
-}
-
-///|
-pub impl ToJson for Board with fn to_json(self) {
-  {
-    "ready": named_json(self.ready),
-    "claimed": named_json(self.claimed),
-    "waiting": waiting_json(self.waiting),
-    "done": int(self.done),
-    "open": int(self.open),
-    "all_done": Json::boolean(self.all_done),
-  }
 }
 
 ///|
@@ -153,49 +113,14 @@ pub impl ToJson for Review with fn to_json(self) {
       .collect(),
     ),
     "untracked": texts(self.untracked),
-    "commits": Json::array(
-      self.commits
-      .iter()
-      .map(c => {
-        Json::object({
-          "sha": Json::string(c.sha),
-          "subject": Json::string(c.subject),
-        })
-      })
-      .collect(),
-    ),
+    "commits": ToJson::to_json(self.commits),
     "issue_refs": texts(self.issue_refs),
     "spec_candidates": texts(self.spec_candidates),
     "standards": texts(self.standards),
-    "smells": Json::array(
-      self.smells
-      .iter()
-      .map(s => {
-        Json::object({
-          "name": Json::string(s.name),
-          "what": Json::string(s.what),
-          "fix": Json::string(s.fix),
-        })
-      })
-      .collect(),
-    ),
+    "smells": ToJson::to_json(self.smells),
     "standards_prompt": Json::string(self.standards_prompt),
     "spec_prompt": Json::string(self.spec_prompt),
     "next": texts(self.next),
-  }
-}
-
-///|
-pub impl ToJson for Diff with fn to_json(self) {
-  {
-    "pinned": Json::string(self.pinned),
-    "revision": Json::string(self.revision),
-    "added": texts(self.added),
-    "edited": texts(self.edited),
-    "removed": texts(self.removed),
-    "skills": texts(self.skills),
-    "same": Json::boolean(self.same),
-    "next": Json::string(self.next),
   }
 }
 

@@ -107,7 +107,7 @@ fn Tickets::graph(self : Tickets) -> Result[@graph.Graph, Array[Fault]] {
 
 ///|
 /// A ticket named by its id and title.
-#derive(Eq, Debug)
+#derive(Eq, Debug, ToJson)
 pub(all) struct Named {
   id : String
   title : String
@@ -115,7 +115,7 @@ pub(all) struct Named {
 
 ///|
 /// What `tickets ready` answers.
-#derive(Eq, Debug)
+#derive(Eq, Debug, ToJson)
 pub(all) struct Board {
   /// Open, unclaimed, every blocker done: free to start, in list order.
   ready : FixedArray[Named]
