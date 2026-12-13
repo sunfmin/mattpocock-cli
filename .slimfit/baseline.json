@@ -36,6 +36,14 @@
       "end": 939,
       "hash": "32208b927628fc8f",
       "reason": "run through the built program by cmd/main/repair_wbtest.mbt (20 tests, e.g. \"diagnose loop answers the template with its region and captured lines replaced, and parses the output back\", \"diagnose repeat answers each verdict, the rate, determinism and speed, saves the first red as the symptom and compares later runs\"), which assert its answers and refusals"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/project_docs.mbt",
+      "start": 72,
+      "end": 1009,
+      "hash": "920c9c9ce3342905",
+      "reason": "run through the built program by the docs tests of cmd/main/project_wbtest.mbt (\"docs links answers every link resolved, lessons' anchors among them\", \"docs links refuses a link to no page and an anchor to no heading: found, exit 8\", \"docs urls answers the regenerated list, writes it with --write, and passes a renamed heading with its alias\", the docs coverage, crosslinks and examples tests), which assert the links, anchors, slugs and blocks these lines decide"
     }
   ],
   "kept_mutants": [
