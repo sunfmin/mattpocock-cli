@@ -420,3 +420,290 @@ async fn craft_listing(dir : String) -> Array[String] {
   names.sort_by_key(n => @core.exercises_number(n).map(p => p.1).unwrap_or(0))
   names
 }
+
+///|
+async test "teach status answers the workspace paths, the next numbers and the assets" {
+  let dir = scratch()
+  put(dir, "MISSION.md", "# Mission\n\n## Why\n\nTo climb.\n")
+  put(dir, "lessons/0001-knots.html", "<html></html>")
+  put(dir, "lessons/0002-belay.html", "<html></html>")
+  put(dir, "learning-records/0001-figure-eight.md", "# Figure eight\n")
+  put(dir, "assets/style.css", "body {}")
+  put(dir, "assets/quiz.js", "")
+  let (code, out, err) = run(["teach", "status", "--dir", dir])
+  assert_eq((code, err), (0, ""), msg=out)
+  assert_eq(field(out, "present"), {
+    "MISSION.md": true,
+    "reference/": false,
+    "RESOURCES.md": false,
+    "learning-records/": true,
+    "lessons/": true,
+    "assets/": true,
+    "NOTES.md": false,
+  })
+  assert_eq(field(out, "mission_written"), true)
+  assert_eq(field(out, "next_lesson"), "0003")
+  assert_eq(field(out, "next_record"), "0002")
+  assert_eq(field(out, "assets"), ["quiz.js", "style.css"])
+  let (_, out, _) = run(["teach", "status", "--dir", scratch()])
+  assert_eq(field(out, "next_lesson"), "0001")
+  assert_eq(field(out, "mission_written"), false)
+}
+
+///|
+async test "teach status refuses a workspace that is no directory: unreadable" {
+  let (code, out, _) = run(["teach", "status", "--dir", scratch() + "/none"])
+  assert_eq(code, 6)
+  assert_eq(codes(out), ["unreadable"])
+}
+
+///|
+let craft_quiz : String =
+  #|<div data-question><p>Which builds storage strength?</p>
+  #|  <button data-option>Rereading the notes</button>
+  #|  <button data-option data-correct>Recalling from <em>memory</em></button>
+  #|</div>
+  #|<div data-question><p>Which eats working memory?</p>
+  #|  <button class="opt" data-option data-correct>Needless difficulty</button>
+  #|  <button class="opt" data-option>Spaced practice</button>
+  #|</div>
+
+///|
+async test "quiz check answers each question's counts and correct position" {
+  let (code, out, err) = run(["quiz", "check", file_of(craft_quiz)])
+  assert_eq((code, err), (0, ""), msg=out)
+  let questions = items(field(out, "questions"))
+  assert_eq(questions.map(q => at(q, "correct_position")), [2, 1])
+  assert_eq(items(at(questions[0], "options")).map(o => at(o, "text")), [
+    "Rereading the notes", "Recalling from memory",
+  ])
+  assert_eq(at(questions[0], "same_words"), true)
+  assert_eq(at(questions[1], "char_spread"), 4)
+}
+
+///|
+async test "quiz check refuses the same correct position everywhere and unequal word counts" {
+  let same = craft_quiz.replace(
+    old="<button class=\"opt\" data-option data-correct>Needless difficulty</button>\n  <button class=\"opt\" data-option>Spaced practice</button>",
+    new="<button data-option>Spaced practice, done daily</button>\n  <button data-option data-correct>Needless difficulty</button>",
+  )
+  let (code, out, _) = run(["quiz", "check", file_of(same)])
+  assert_eq(code, 8, msg=out)
+  assert_eq(codes(out), ["found", "found"])
+  assert_true(out.contains("position 2"), msg=out)
+  let (code, out, _) = run(["quiz", "check", file_of("<p>no quiz</p>")])
+  assert_eq(code, 3)
+  assert_eq(codes(out), ["bad_input"])
+}
+
+///|
+async test "doc append answers the block appended, the title first, a separator between fragments" {
+  let dir = scratch()
+  let file = dir + "/fragments.md"
+  let args = ["doc", "append", "--file", file, "--separator=---"]
+  let (code, out, err) = run(
+    args + ["--title", "Slop cannons", "--text", "A first fragment."],
+  )
+  assert_eq((code, err), (0, ""), msg=out)
+  assert_false(@fs.exists(file))
+  let (code, _, _) = run(
+    args + ["--title", "Slop cannons", "--text", "A first fragment.", "--write"],
+  )
+  assert_eq(code, 0)
+  assert_eq(
+    text_of(dir, "fragments.md"),
+    "# Slop cannons\n\nA first fragment.\n",
+  )
+  // The person edits between turns: their edit is kept.
+  put(dir, "fragments.md", "# Slop cannons\n\nA first fragment, sharper.")
+  let (code, out, _) = run(
+    args + ["--block", file_of("> A quote.\n"), "--write"],
+  )
+  assert_eq(code, 0, msg=out)
+  assert_eq(
+    text_of(dir, "fragments.md"),
+    "# Slop cannons\n\nA first fragment, sharper.\n\n---\n\n> A quote.\n",
+  )
+  // A title alone, then the first block: no rule after the title.
+  let (_, _, _) = run([
+    "doc",
+    "append",
+    "--file",
+    dir + "/b.md",
+    "--title",
+    "T",
+    "--write",
+  ])
+  let (_, _, _) = run(
+    args.map(a => if a == file { dir + "/b.md" } else { a }) +
+    ["--text", "One.", "--write"],
+  )
+  assert_eq(text_of(dir, "b.md"), "# T\n\nOne.\n")
+}
+
+///|
+async test "doc append refuses the read-only pile, and nothing to append" {
+  let dir = scratch()
+  put(dir, "pile.md", "raw\n")
+  let (code, out, _) = run([
+    "doc",
+    "append",
+    "--file",
+    dir + "/pile.md",
+    "--readonly",
+    dir + "/./pile.md",
+    "--text",
+    "x",
+    "--write",
+  ])
+  assert_eq(code, 3, msg=out)
+  assert_eq(codes(out), ["invalid"])
+  assert_eq(text_of(dir, "pile.md"), "raw\n")
+  let (code, out, _) = run(["doc", "append", "--file", dir + "/pile.md"])
+  assert_eq(code, 2)
+  assert_eq(codes(out), ["usage"])
+}
+
+///|
+let craft_beats : String =
+  #|[{"name": "the-crash", "requires": ["deploy"], "grounds": ["rollback"]},
+  #| {"name": "the-fix", "requires": ["rollback"], "grounds": ["canary"]},
+  #| {"name": "the-payoff", "requires": ["canary", "deploy"], "grounds": []}]
+
+///|
+async test "ground check answers what is reachable and what a pick unlocks, and records landed blocks" {
+  let dir = scratch()
+  let candidates = file_of(craft_beats)
+  let (code, out, err) = run([
+    "ground", "check", "--dir", dir, "--candidates", candidates, "--prerequisite",
+    "deploy", "--write",
+  ])
+  assert_eq((code, err), (0, ""), msg=out)
+  assert_eq(field(out, "grounded"), ["deploy"])
+  let report = items(field(out, "candidates"))
+  assert_eq(report.map(c => at(c, "reachable")), [true, false, false])
+  assert_eq(at(report[0], "unlocks"), ["the-fix"])
+  assert_eq(at(report[1], "missing"), ["rollback"])
+  let (code, out, _) = run([
+    "ground", "check", "--dir", dir, "--candidates", candidates, "--land", "the-crash",
+    "--write",
+  ])
+  assert_eq(code, 0, msg=out)
+  assert_eq(field(out, "grounded"), ["deploy", "rollback"])
+  assert_eq(at(items(field(out, "candidates"))[1], "unlocks"), ["the-payoff"])
+  let state = @json.parse(text_of(dir, "grounded.json"))
+  assert_eq(at(state, "prerequisites"), ["deploy"])
+  // Landing it again changes nothing.
+  let (_, again, _) = run([
+    "ground", "check", "--dir", dir, "--candidates", candidates, "--land", "the-crash",
+    "--write",
+  ])
+  assert_eq(field(again, "changes"), [])
+}
+
+///|
+async test "ground check refuses to land a block leaning on an ungrounded concept" {
+  let (code, out, _) = run([
+    "ground",
+    "check",
+    "--dir",
+    scratch(),
+    "--candidates",
+    file_of(craft_beats),
+    "--land",
+    "the-payoff",
+    "--write",
+  ])
+  assert_eq(code, 5, msg=out)
+  assert_eq(codes(out), ["not_ready"])
+  let (code, out, _) = run([
+    "ground",
+    "check",
+    "--dir",
+    scratch(),
+    "--candidates",
+    file_of("{}"),
+  ])
+  assert_eq(code, 3)
+  assert_eq(codes(out), ["bad_input"])
+}
+
+///|
+let craft_factory : String =
+  #|{"slots": {"Ticket tracker": "GitHub Issues", "Ticket source": ["feedback button"], "Git host": "GitHub", "Orchestrator": "GitHub Actions", "Runner": "Actions runner", "Observability platform": "none"},
+  #| "tasks": [{"name": "triage", "answers": ["a ticket filed", "labels it", "nothing", "a human reads the label", "the label is set once"]}],
+  #| "sources": {"feedback button": "a hash of the text"}}
+
+///|
+async test "factory check answers a finished design" {
+  let (code, out, err) = run(["factory", "check", file_of(craft_factory)])
+  assert_eq((code, err), (0, ""), msg=out)
+  assert_eq(field(out, "finished"), true)
+  assert_eq(field(out, "slots"), [
+    "Ticket tracker", "Ticket source", "Git host", "Orchestrator", "Runner", "Observability platform",
+  ])
+}
+
+///|
+async test "factory check refuses a design with gaps: found, every gap listed" {
+  let design = craft_factory
+    .replace(old="\"Runner\": \"Actions runner\"", new="\"Runner\": \"none\"")
+    .replace(old="\"labels it\", ", new="")
+    .replace(old="\"a hash of the text\"", new="\"\"")
+    .replace(old="\"Git host\": \"GitHub\"", new="\"Forge\": \"GitHub\"")
+  let (code, out, _) = run(["factory", "check", file_of(design)])
+  assert_eq(code, 8, msg=out)
+  assert_eq(codes(out), ["found"])
+  assert_eq(field(out, "gaps"), [
+    "`Forge` is no slot: the slots are `Ticket tracker`, `Ticket source`, `Git host`, `Orchestrator`, `Runner`, `Observability platform`",
+    "slot `Git host` names no product", "slot `Runner` is `none`: only the observability platform may be none",
+    "task `triage` does not answer \"What stops two runs doing the same work?\"",
+    "ticket source `feedback button` does not answer \"what stops it filing the same ticket twice?\"",
+  ])
+}
+
+///|
+async test "skill check answers a skill's invocation and its context load" {
+  let dir = scratch()
+  put(dir, "teach/SKILL.md", @core.pinned("productivity/teach/SKILL.md"))
+  let (code, out, err) = run([
+    "skill",
+    "check",
+    dir + "/teach",
+    "--invocation",
+    "user",
+  ])
+  assert_eq((code, err), (0, ""), msg=out)
+  assert_eq(field(out, "disable_model_invocation"), true)
+  assert_eq(field(out, "description_lines"), 1)
+  assert_eq(field(out, "context_load"), 0)
+  put(
+    dir, "m/SKILL.md", "---\nname: m\ndescription: >\n  Use when the user says m.\n  Or n.\n---\n\nBody.\n",
+  )
+  let (code, out, _) = run(["skill", "check", dir + "/m/SKILL.md"])
+  assert_eq(code, 0, msg=out)
+  assert_eq(field(out, "invocation"), "model")
+  assert_eq(field(out, "description"), "Use when the user says m. Or n.")
+  assert_eq(field(out, "context_load"), 31)
+}
+
+///|
+async test "skill check refuses a frontmatter that breaks its declared invocation" {
+  let dir = scratch()
+  put(
+    dir, "m/SKILL.md", "---\nname: m\ndescription: >\n  Use when the user says m.\n  Or n.\n---\n\nBody.\n",
+  )
+  let (code, out, _) = run([
+    "skill",
+    "check",
+    dir + "/m",
+    "--invocation",
+    "user",
+  ])
+  assert_eq(code, 8, msg=out)
+  assert_eq(codes(out), ["found", "found"])
+  put(dir, "n/SKILL.md", "# No frontmatter\n")
+  let (code, out, _) = run(["skill", "check", dir + "/n"])
+  assert_eq(code, 3)
+  assert_eq(codes(out), ["bad_input"])
+}

@@ -9,6 +9,12 @@ async fn craft_op(op : @core.Op) -> Json {
     ("exercises", "scaffold") => exercises_scaffold(op)
     ("exercises", "lint") => exercises_lint(op)
     ("exercises", _) => exercises_renumber(op)
+    ("teach", _) => teach_status(op)
+    ("quiz", _) => quiz_check(op)
+    ("doc", _) => doc_append(op)
+    ("ground", _) => ground_check(op)
+    ("factory", _) => factory_check(op)
+    ("skill", _) => skill_check(op)
     _ => not_yet(op)
   }
 }
@@ -459,4 +465,253 @@ async fn exercises_renumber(op : @core.Op) -> Json {
       )
     }
   }
+}
+
+///|
+/// `teach status`: what the teaching workspace holds, and the next
+/// numbers.
+async fn teach_status(op : @core.Op) -> Json {
+  let dir = op.value("dir")
+  craft_need_dir(dir)
+  let present : Map[String, Json] = Map([])
+  let missing = []
+  for path in @core.teach_paths() {
+    let there = if path.has_suffix("/") {
+      is_dir(join(dir, path))
+    } else {
+      read_maybe(join(dir, path)) is Some(_)
+    }
+    present[path] = Json::boolean(there)
+    if !there {
+      missing.push(path)
+    }
+  }
+  let mission = read_maybe(join(dir, "MISSION.md")).unwrap_or("")
+  let assets = names(join(dir, "assets"))
+  {
+    "workspace": Json::string(absolute_path(dir)),
+    "present": Json::object(present),
+    "missing": @core.json_texts(missing),
+    "mission_written": Json::boolean(mission.trim(chars=" \n\t") != ""),
+    "next_lesson": Json::string(
+      @core.teach_next(
+        names(join(dir, "lessons")).filter(n => n.has_suffix(".html")),
+      ),
+    ),
+    "next_record": Json::string(
+      @core.teach_next(
+        names(join(dir, "learning-records")).filter(n => n.has_suffix(".md")),
+      ),
+    ),
+    "assets": @core.json_texts(assets),
+    "next": Json::string(
+      if mission.trim(chars=" \n\t") == "" {
+        "MISSION.md is missing or empty: question the person on why they want to learn this before any lesson."
+      } else {
+        "Build the next lesson from `assets` first; save it with `\{@core.binary} record new --kind lesson`."
+      },
+    ),
+  }
+}
+
+///|
+/// `quiz check`: a lesson's quiz, held to equal word counts and a varied
+/// correct position.
+async fn quiz_check(op : @core.Op) -> Json {
+  let file = match op.value("file") {
+    "" => "-"
+    f => f
+  }
+  let questions = @core.quiz_questions(read_need(file))
+  let faults = @core.quiz_faults(questions)
+  let invalid = faults.filter(f => f.code != Found)
+  if !invalid.is_empty() {
+    raise @core.Refuse(FixedArray::from_array(invalid))
+  }
+  @core.report({ "questions": @core.quiz_json(questions) }, faults)
+}
+
+///|
+/// `doc append`: a block appended to a document, re-read from disk now.
+async fn doc_append(op : @core.Op) -> Json {
+  let path = op.need("file", "document")
+  let piles = op.values("readonly")
+  let real = async fn(p : String) -> String {
+    @fs.realpath(p) catch {
+      _ => absolute_path(p)
+    }
+  }
+  let target = real(path)
+  for r in piles {
+    if real(r) == target {
+      @core.refuse(
+        Invalid,
+        "`\{path}` is the raw material `--readonly` names: it is never written",
+        "give the article's own file to `--file`",
+      )
+    }
+  }
+  let block = match op.value("text") {
+    "" =>
+      match op.value("block") {
+        "" => ""
+        b => read_need(b)
+      }
+    t => t
+  }
+  let before = read_maybe(path)
+  let after = @core.doc_appended(
+    before,
+    block,
+    op.value("title"),
+    op.value("separator"),
+  )
+  let changes = match @core.change_to(path, before, after) {
+    Some(c) => [c]
+    None => []
+  }
+  let extra : Map[String, Json] = {
+    "bytes": Json::number(after.length().to_double()),
+  }
+  if before is Some(_) && op.value("title") != "" {
+    extra["title"] = Json::string(
+      "the file is there: `--title` is only for a new file, and was not written",
+    )
+  }
+  wrote(changes, op.flag("write"), extra~)
+}
+
+///|
+/// `ground check`: the grounded concepts, each candidate's reach, and the
+/// prerequisites or landed block recorded.
+async fn ground_check(op : @core.Op) -> Json {
+  let dir = op.value("dir")
+  let path = join(
+    dir,
+    match op.value("state") {
+      "" => "grounded.json"
+      s => s
+    },
+  )
+  let before = read_maybe(path)
+  let state = match before {
+    None => @core.GroundState::{ prerequisites: [], landed: [], }
+    Some(text) => {
+      let json : Json = @json.parse(text) catch {
+        e =>
+          @core.refuse(
+            BadInput,
+            "`\{path}` is not JSON: \{e}",
+            "fix it, or move it aside to start again",
+          )
+      }
+      @core.ground_state(json)
+    }
+  }
+  let candidates = match op.value("candidates") {
+    "" => []
+    f => @core.ground_blocks(craft_json(f))
+  }
+  for p in op.values("prerequisite") {
+    if !state.prerequisites.contains(p) {
+      state.prerequisites.push(p)
+    }
+  }
+  let land = op.value("land")
+  if land != "" && !state.landed.iter().any(b => b.name == land) {
+    guard candidates.search_by(c => c.name == land) is Some(i) else {
+      @core.refuse(
+        NoSuchId,
+        "no candidate `\{land}` in `--candidates`",
+        "give `--candidates` the file listing the block, its `requires` and `grounds`",
+      )
+    }
+    let block = candidates[i]
+    let missing = @core.ground_missing(block, state.grounded())
+    if !missing.is_empty() {
+      @core.refuse(
+        NotReady,
+        "`\{land}` leans on \{missing.map(m => "`" + m + "`").join(", ")}, which nothing has grounded",
+        "land a block that grounds it first, or make it a prerequisite (`--prerequisite`)",
+      )
+    }
+    state.landed.push(block)
+  }
+  let object : Map[String, Json] = {
+    "state": Json::string(absolute_path(path)),
+    "prerequisites": @core.json_texts(state.prerequisites),
+    "grounded": @core.json_texts(state.grounded()),
+    "landed": @core.json_texts(state.landed.map(b => b.name)),
+    "candidates": @core.ground_report(state.grounded(), candidates),
+  }
+  if op.values("prerequisite").is_empty() && land == "" {
+    return Json::object(object)
+  }
+  let after = ToJson::to_json(state).stringify(indent=2) + "\n"
+  let changes = match @core.change_to(path, before, after) {
+    Some(c) => [c]
+    None => []
+  }
+  wrote(changes, op.flag("write"), extra=object)
+}
+
+///|
+/// `factory check`: the gaps of a factory design.
+async fn factory_check(op : @core.Op) -> Json {
+  let file = match op.value("file") {
+    "" => "-"
+    f => f
+  }
+  let gaps = @core.factory_gaps(craft_json(file))
+  @core.report(
+    {
+      "slots": @core.json_texts(@core.factory_slots()),
+      "gaps": @core.json_texts(gaps),
+      "finished": Json::boolean(gaps.is_empty()),
+    },
+    if gaps.is_empty() {
+      []
+    } else {
+      [
+        {
+          code: Found,
+          message: "the design has \{gaps.length()} gap(s): `gaps` lists them",
+          fix: "fill each with the person: a product for each slot, an answer for each question",
+        },
+      ]
+    },
+  )
+}
+
+///|
+/// `skill check`: a skill's frontmatter against its declared invocation.
+async fn skill_check(op : @core.Op) -> Json {
+  let given = op.need("file", "SKILL.md")
+  let path = if is_dir(given) { join(given, "SKILL.md") } else { given }
+  let text = read_need(path)
+  guard @core.skill_front(text) is Some(front) else {
+    @core.refuse(
+      BadInput,
+      "`\{path}` opens with no frontmatter (`---` … `---`)",
+      "give a SKILL.md: its frontmatter holds `name` and `description`",
+    )
+  }
+  let inferred = if front.user_only { "user" } else { "model" }
+  let invocation = op.choice("invocation", ["user", "model"], default=inferred)
+  let chars = front.description.length()
+  @core.report(
+    {
+      "path": Json::string(path),
+      "name": Json::string(front.name),
+      "invocation": Json::string(invocation),
+      "disable_model_invocation": Json::boolean(front.user_only),
+      "description": Json::string(front.description),
+      "description_lines": Json::number(front.lines.to_double()),
+      "description_chars": Json::number(chars.to_double()),
+      "context_load": Json::number(
+        (if front.user_only { 0 } else { chars }).to_double(),
+      ),
+    },
+    @core.skill_faults(front, invocation),
+  )
 }

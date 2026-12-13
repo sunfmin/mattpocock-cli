@@ -31,6 +31,8 @@ pub fn design_banned() -> Array[Banned]
 
 pub fn diff(String, String) -> Diff
 
+pub fn doc_appended(String?, String, String, String) -> String raise Refuse
+
 pub fn exercises_lint_summary(String) -> Array[(String, Array[String])]
 
 pub fn exercises_number(String) -> (Int32, Int32)?
@@ -38,6 +40,12 @@ pub fn exercises_number(String) -> (Int32, Int32)?
 pub fn exercises_renumber(Array[(String, Array[String])], String, String, Bool) -> Array[(String, String)] raise Refuse
 
 pub fn exercises_scaffold(@json.Json, Array[(String, Array[String])]) -> Array[(String, String)] raise Refuse
+
+pub fn factory_gaps(@json.Json) -> Array[String] raise Refuse
+
+pub fn factory_questions() -> (Array[String], String)
+
+pub fn factory_slots() -> Array[String]
 
 pub fn find_word(String, String) -> Array[(Int32, String)]
 
@@ -50,6 +58,14 @@ pub fn glossary_new(String, String) -> String
 pub fn glossary_terms(String) -> Array[Term]
 
 pub fn glossary_upsert(String, String, String, Array[String]) -> String raise Refuse
+
+pub fn ground_blocks(@json.Json) -> Array[GroundBlock] raise Refuse
+
+pub fn ground_missing(GroundBlock, Array[String]) -> Array[String]
+
+pub fn ground_report(Array[String], Array[GroundBlock]) -> @json.Json
+
+pub fn ground_state(@json.Json) -> GroundState raise Refuse
 
 pub fn guardrails_command(String) -> String
 
@@ -89,6 +105,12 @@ pub fn pinned(String) -> String
 
 pub fn pr_surface(String) -> Bool
 
+pub fn quiz_faults(Array[Array[QuizOption]]) -> Array[Fault]
+
+pub fn quiz_json(Array[Array[QuizOption]]) -> @json.Json
+
+pub fn quiz_questions(String) -> Array[Array[QuizOption]]
+
 pub fn record_file(String, Array[String], String, String, String) -> (String, String) raise Refuse
 
 pub fn record_number(String) -> Int32?
@@ -117,6 +139,10 @@ pub fn shoehorn_migrate(String) -> (String, Array[ShoehornEdit], Array[ShoehornE
 
 pub fn skill_banned(String) -> Array[Banned]?
 
+pub fn skill_faults(SkillFront, String) -> Array[Fault]
+
+pub fn skill_front(String) -> SkillFront?
+
 pub fn slug(String) -> String
 
 pub fn smells() -> FixedArray[Smell]
@@ -126,6 +152,10 @@ pub fn spec_candidates(FixedArray[String], String) -> Array[String]
 pub fn standards_sources(FixedArray[String]) -> Array[String]
 
 pub fn supersede(String, String) -> String
+
+pub fn teach_next(Array[String]) -> String
+
+pub fn teach_paths() -> Array[String]
 
 pub fn text_lines(String) -> Array[String]
 
@@ -288,6 +318,22 @@ pub(all) enum GrillVerb {
   Reopen(file~ : String, id~ : String, dry_run~ : Bool)
 }
 
+#derive(Eq, @debug.Debug)
+pub(all) struct GroundBlock {
+  name : String
+  requires : Array[String]
+  grounds : Array[String]
+}
+pub impl @json.ToJson for GroundBlock
+
+#derive(Eq, @debug.Debug)
+pub(all) struct GroundState {
+  prerequisites : Array[String]
+  landed : Array[GroundBlock]
+}
+pub fn GroundState::grounded(Self) -> Array[String]
+pub impl @json.ToJson for GroundState
+
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Named {
   id : String
@@ -332,6 +378,14 @@ pub(all) struct Planned {
   id : String
   title : String
   text : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct QuizOption {
+  text : String
+  words : Int32
+  chars : Int32
+  correct : Bool
 }
 
 #derive(Eq, @debug.Debug)
@@ -451,6 +505,14 @@ pub(all) struct ShoehornEdit {
   before : String
   after : String
   why : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SkillFront {
+  name : String
+  user_only : Bool
+  description : String
+  lines : Int32
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)

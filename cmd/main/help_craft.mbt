@@ -5,6 +5,12 @@ fn craft_help() -> Array[(String, @help.CommandHelp)] {
     ("guardrails", guardrails_help()),
     ("shoehorn", shoehorn_help()),
     ("exercises", exercises_help()),
+    ("teach", teach_help()),
+    ("quiz", quiz_help()),
+    ("doc", doc_help()),
+    ("ground", ground_help()),
+    ("factory", factory_help()),
+    ("skill", skill_help()),
   ]
 }
 
@@ -131,6 +137,214 @@ fn exercises_help() -> @help.CommandHelp {
         help="Moves the exercise at `--to` and the later siblings up one first.",
       ),
       write_arg,
+    ],
+  )
+}
+
+///|
+fn teach_help() -> @help.CommandHelp {
+  @help.CommandHelp::new(
+    "teach",
+    group=by_the_agent,
+    text=(
+      #|Reads a teaching workspace, as the skill `teach` lays it out: paths resolve from the directory `/teach` runs in, `--dir`.
+      #|
+      #|`teach status` reads, and writes nothing. It answers which of the skill's workspace paths exist (`MISSION.md`, `RESOURCES.md`, `NOTES.md`, `reference/`, `learning-records/`, `lessons/`, `assets/`, as its "Teaching Workspace" lists them), whether `MISSION.md` holds anything, the next lesson number (`lessons/NNNN-*.html`) and learning-record number (`learning-records/NNNN-*.md`), and the names in `assets/`: the components to build the next lesson from. Writing a lesson or record is `record new`.
+      #|
+      #|`{"workspace": "/abs/dir", "present": {"MISSION.md": true, "reference/": false, "RESOURCES.md": true, "learning-records/": true, "lessons/": true, "assets/": true, "NOTES.md": false}, "missing": ["reference/", "NOTES.md"], "mission_written": true, "next_lesson": "0003", "next_record": "0002", "assets": ["quiz.js", "style.css"], "next": "…"}`
+      #|
+      #|## Refusals
+      #|
+      #|`unreadable` for a `--dir` that is no directory.
+    ),
+    args=[
+      verbs([("status", "What the workspace holds, and the next numbers.")]),
+      dir_arg,
+    ],
+  )
+}
+
+///|
+fn quiz_help() -> @help.CommandHelp {
+  @help.CommandHelp::new(
+    "quiz",
+    group=by_the_agent,
+    text=(
+      #|Checks a lesson's quiz, as the skill `teach` asks: every answer of a question the same number of words (and characters, where possible), and the correct answer's position varied across questions.
+      #|
+      #|`quiz check [file|-]` reads the lesson's HTML (stdin by default) and writes nothing. It reads the quiz from its markup: an element marked `data-question` opens a question, each element marked `data-option` after it is an option (its text, tags dropped), and `data-correct` on one option marks the answer:
+      #|
+      #|```html
+      #|<div data-question><p>Which builds storage strength?</p>
+      #|  <button data-option>Rereading the notes</button>
+      #|  <button data-option data-correct>Recalling from memory</button>
+      #|</div>
+      #|```
+      #|
+      #|`{"questions": [{"question": 1, "options": [{"text": "Rereading the notes", "words": 3, "chars": 19, "correct": false}], "same_words": true, "char_spread": 2, "correct_position": 2}]}`
+      #|
+      #|## Refusals
+      #|
+      #|- `found`, exit 8, with the questions answered: a question whose options differ in word count, or every question with its correct option in the same position.
+      #|- `invalid`: a question with fewer than two options, or not exactly one marked `data-correct`.
+      #|- `bad_input`: no `data-question` in the lesson. `unreadable`: no such file.
+    ),
+    args=[
+      verbs([("check", "Holds a lesson's quiz to the skill's rules.")]),
+      @help.Arg::positional(
+        "file",
+        help="The lesson's HTML file, or `-` for stdin.",
+        required=false,
+      ),
+    ],
+  )
+}
+
+///|
+fn doc_help() -> @help.CommandHelp {
+  @help.CommandHelp::new(
+    "doc",
+    group=by_the_agent,
+    text=(
+      #|Appends to a document without losing a byte of it, as the skills `writing-fragments`, `writing-beats` and `writing-shape` write: re-read from disk before every write, append only, never overwrite.
+      #|
+      #|`doc append --file <path> (--text <text> | --block <file>|-) [--title <title>] [--separator=---] [--readonly <pile>]… [--write]` reads the file as it is on disk now, keeps it whole as the start of the new text, and appends the block after a blank line. `--separator=---` (the `=` form: a bare `---` reads as an option) puts the rule on its own line between blocks (writing-fragments' `\n---\n`), never straight after the title. `--title` is for a file not yet there: it is made with `# <title>` and nothing else before the block (or alone, with no block); on a file already there it is ignored, and `title` says so. `--readonly` names the raw-material pile writing-shape reads (any number): a `--file` that is one is refused. Editing or cutting a fragment in place is yours, by hand.
+      #|
+      #|It writes only with `--write` and answers the write: `{"write", "changed", "changes": [{"path", "action": "create|edit", "text"}], "undo": ["…"], "bytes": 812}`. If the file changes between the read and the write (the person editing it), nothing is written: `edited_since`; run it again, and it appends to their version.
+      #|
+      #|## Refusals
+      #|
+      #|- `usage` without `--file`, or with nothing to append (and no `--title` for a new file).
+      #|- `invalid` when `--file` is a `--readonly` pile.
+      #|- `edited_since` when the file changed while it ran; `would_overwrite` when a new file appeared.
+      #|- `unreadable` for a `--block` file that cannot be read.
+    ),
+    args=[
+      verbs([("append", "Appends one block to a document.")]),
+      @help.Arg::option("file", help="The document appended to."),
+      @help.Arg::option("text", help="The block itself."),
+      @help.Arg::option(
+        "block",
+        help="A file holding the block, or `-` for stdin.",
+      ),
+      @help.Arg::option(
+        "title",
+        help="The working title of a file made now: its single H1.",
+      ),
+      @help.Arg::option(
+        "separator",
+        help="A line between blocks, such as `---`: give it as `--separator=---`.",
+      ),
+      many("readonly", help="A raw-material file that must never be written."),
+      write_arg,
+    ],
+  )
+}
+
+///|
+fn ground_help() -> @help.CommandHelp {
+  @help.CommandHelp::new(
+    "ground",
+    group=by_the_agent,
+    text=(
+      #|Keeps the grounding bookkeeping of the skills `writing-beats` and `writing-shape`: which concepts the reader has, and which candidate blocks can lean on them. Which concepts a block requires and grounds is your judgement: you write them in the candidates.
+      #|
+      #|`ground check [--state grounded.json] [--candidates <file>|-] [--prerequisite <concept>]… [--land <block>] [--write]` reads the state (under `--dir`; none yet is empty) and answers the grounded concepts (the prerequisites, then what each landed block introduced) and, for each candidate, whether it is reachable (all it requires is grounded), what it is missing, what it grounds, and which other candidates picking it unlocks. `--prerequisite` adds a concept the audience walks in with; `--land` records the candidate of that name as landed, adding its grounds. Those two write the state, only with `--write`; a block landed already is not added twice.
+      #|
+      #|The candidates: `[{"name": "the-crash", "requires": ["deploy"], "grounds": ["rollback"]}]`. The state: `{"kind": "mattpocock-cli.grounded", "version": 1, "prerequisites": ["deploy"], "landed": [{"name", "requires", "grounds"}]}`.
+      #|
+      #|`{"state": "/abs/grounded.json", "prerequisites": ["deploy"], "grounded": ["deploy", "rollback"], "landed": ["the-crash"], "candidates": [{"name": "the-fix", "reachable": true, "missing": [], "grounds": ["canary"], "unlocks": ["the-payoff"]}]}`, with `write`, `changes` and `undo` when it records.
+      #|
+      #|## Refusals
+      #|
+      #|- `not_ready` for `--land` of a block that leans on a concept nothing grounded: ground it first, or make it a prerequisite.
+      #|- `no_such_id` for `--land` of a name the candidates do not hold.
+      #|- `bad_input` for a state or candidates file of another shape.
+    ),
+    args=[
+      verbs([
+        (
+          "check", "Answers what is grounded and which candidates are reachable.",
+        ),
+      ]),
+      dir_arg,
+      @help.Arg::option(
+        "state",
+        help="The state file, under `--dir`.",
+        default="grounded.json",
+      ),
+      @help.Arg::option(
+        "candidates",
+        help="The candidate blocks as JSON: a file, or `-` for stdin.",
+      ),
+      many("prerequisite", help="A concept the audience walks in with."),
+      @help.Arg::option(
+        "land",
+        help="The candidate that landed: its grounds are added.",
+      ),
+      write_arg,
+    ],
+  )
+}
+
+///|
+fn factory_help() -> @help.CommandHelp {
+  @help.CommandHelp::new(
+    "factory",
+    group=by_the_agent,
+    text=(
+      #|Checks a software-factory design is finished, as the skill `software-factory` defines it: every slot names a product (or, for the observability platform alone, a deliberate none), and every task and ticket source answers every question. The answers themselves are the design: yours and the person's.
+      #|
+      #|`factory check [file|-]` reads the design as JSON (stdin by default) and writes nothing. The slots are the services of the skill's "Fill every slot" table; `tasks[].answers` answer, in order, the five questions of "Question every task"; `sources` answer, for each ticket source the slot names, what stops it filing the same ticket twice:
+      #|
+      #|```json
+      #|{"slots": {"Ticket tracker": "GitHub Issues", "Ticket source": ["feedback button"], "Git host": "GitHub", "Orchestrator": "GitHub Actions", "Runner": "Actions runner", "Observability platform": "none"},
+      #| "tasks": [{"name": "triage", "answers": ["a ticket filed", "labels it", "nothing", "a human reads the label", "the label is set once"]}],
+      #| "sources": {"feedback button": "a hash of the text"}}
+      #|```
+      #|
+      #|`{"slots": ["Ticket tracker", "Ticket source", "Git host", "Orchestrator", "Runner", "Observability platform"], "gaps": [], "finished": true}`
+      #|
+      #|## Refusals
+      #|
+      #|- `found`, exit 8, with the gaps answered: a slot naming no product, `none` in a slot other than the observability platform, a name that is no slot, no task, a task missing an answer, a ticket source missing its duplicate answer.
+      #|- `bad_input` for a design that is not a JSON object. `unreadable`: no such file.
+    ),
+    args=[
+      verbs([("check", "Lists the gaps of a factory design.")]),
+      @help.Arg::positional(
+        "file",
+        help="The design as JSON, or `-` for stdin.",
+        required=false,
+      ),
+    ],
+  )
+}
+
+///|
+fn skill_help() -> @help.CommandHelp {
+  @help.CommandHelp::new(
+    "skill",
+    group=by_the_agent,
+    text=(
+      #|Checks a skill's frontmatter against its invocation, as `writing-for-agents/SKILL-MECHANICS.md` "Invocation" sets it.
+      #|
+      #|`skill check <SKILL.md|dir> [--invocation user|model]` reads the frontmatter and writes nothing. A user-invoked skill sets `disable-model-invocation: true` and keeps a one-line, human-facing description; a model-invoked one omits the flag and keeps a non-empty description. `--invocation` is the invocation you decided on; left out, it is read from the flag. It answers the description's length in characters as its context load: what a model-invoked skill keeps loaded at all times (0 for a user-invoked one).
+      #|
+      #|`{"path": "skills/teach/SKILL.md", "name": "teach", "invocation": "user", "disable_model_invocation": true, "description": "Teach the user a new skill or concept, within this workspace.", "description_lines": 1, "description_chars": 61, "context_load": 0}`
+      #|
+      #|## Refusals
+      #|
+      #|- `found`, exit 8, with the answer: a user-invoked skill without the flag or with a description that is not one line; a model-invoked skill with the flag or without a description.
+      #|- `bad_input` for a file with no frontmatter. `unreadable`: no such file.
+    ),
+    args=[
+      verbs([("check", "Holds a skill's frontmatter to its invocation.")]),
+      @help.Arg::positional("file", help="The SKILL.md, or its directory."),
+      @help.Arg::option(
+        "invocation",
+        help="`user` or `model`: the invocation decided on.",
+      ),
     ],
   )
 }
