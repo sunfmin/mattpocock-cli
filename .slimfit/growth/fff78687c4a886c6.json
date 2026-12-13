@@ -1,0 +1,10 @@
+{
+  "tree": "75874b5dcb8cf151e0fbaa1fb86894f20d67b665+d1fba762150c532c",
+  "lines": 16839,
+  "serves": "mattpocock-cli#2",
+  "considered": "the shared helpers each section duplicated (temp dirs, directory walkers, word scanners, git runners, change lists, unknown-command refusals) and one Request/Answer variant per command, replaced by one Op request and one Data answer",
+  "reviewer": "codex:01a26e28-ae76-79a3-b4a7-b2a25d746b0b:default",
+  "author": "claude-code:c3493f02-6441-5bf6-ada1-90e38209ecd1:opus",
+  "cut": "In core/setup.mbt, share the Agent skills section bounds between agent_skills_block and upsert_block. In service/setup.mbt, reuse adr_dirs from service/domain.mbt, and have context_find reuse one directory listing. In core/author_proto.mbt and core/project_pm.mbt, share the whole-word scanner with each caller’s boundary predicate, and reuse core/craft_shoehorn.mbt’s identical JavaScript identifier predicate. In service/author.mbt and service/world.mbt, share subprocess execution with optional environment overrides while preserving Git’s `-C` invocation and diagnostics. In service/author.mbt, service/domain.mbt and service/setup.mbt, share the conversion of an optional FileChange into the zero-or-one list passed to wrote. In service/ops.mbt, replace not_yet’s dummy file read with a shared unknown-command refusal and reuse it for the matching fallback in service/author.mbt.",
+  "answer": "All made: agent_skills_bounds serves both; setup explore calls adr_dirs and context find lists it once; find_word takes the boundary predicate and case folding, used by prototype_dom_refs and pm_runs, js_name_char replaces both copies; git and git_out take env, author_git_env deleted; core changes_to replaces 16 match blocks across sections; Op::unknown replaces not_yet and the four copied fallbacks. 242/242 tests pass."
+}
