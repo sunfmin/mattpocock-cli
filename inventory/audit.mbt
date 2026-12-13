@@ -1649,7 +1649,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Answer the five questions for every task and the duplicate question for every ticket source",
         "the answers are the design",
       ),
-      Plan(
+      Run(
         "Finished when every slot names a product (or a deliberate none) and every task and source answers every question",
         "factory check",
       ),
@@ -1672,20 +1672,18 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Write 2-3 candidate starting beats from the raw material, noting what each requires and grounds",
         "drafting beats is writing",
       ),
-      Plan(
+      Run(
         "Check each candidate beat requires only grounded concepts, and list what it grounds",
         "ground check",
       ),
       Judge(
         "The user picks a starting beat; preview what beats the pick unlocks", "the pick is the user's and the preview is drafting",
       ),
-      Plan(
+      Run(
         "Re-read the article from disk and append only that beat, preserving user edits",
         "doc append",
       ),
-      Plan(
-        "Update the running grounded list as each beat lands", "ground check",
-      ),
+      Run("Update the running grounded list as each beat lands", "ground check"),
       Judge(
         "Offer 2-3 next beats reachable from the grounded set; when a beat needs an ungrounded concept, ground or promote it",
         "choosing directions for an article is writing",
@@ -1716,10 +1714,10 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Capture fragments from either side, from the very first thing the user says",
         "recognising a piece of good writing is judgment",
       ),
-      Plan(
+      Run(
         "On first write, put a single H1 working title and nothing else", "doc append",
       ),
-      Plan(
+      Run(
         "Append each fragment separated by ---, re-reading the file from disk first, never overwriting",
         "doc append",
       ),
@@ -1743,7 +1741,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "If the user didn't say where to save the article, ask once and remember the path",
         "the path is the user's choice",
       ),
-      Plan("Never edit the raw material file: it is read-only", "doc append"),
+      Run("Never edit the raw material file: it is read-only", "doc append"),
       Judge(
         "Establish the prerequisites: what the reader knows walking in", "the audience is the user's call",
       ),
@@ -1755,11 +1753,11 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Grow paragraph by paragraph: what does the reader need next? Argue each block's format",
         "format arguments are judgments the source wants said out loud",
       ),
-      Plan(
+      Run(
         "Check the next block leans only on grounded concepts and record what it grounds",
         "ground check",
       ),
-      Plan(
+      Run(
         "Append each agreed block after re-reading the file from disk; never overwrite blindly",
         "doc append",
       ),
@@ -1782,21 +1780,21 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Ask scope: this project (.claude/settings.json) or all projects (~/.claude/settings.json)",
         "the user's answer is theirs alone",
       ),
-      Plan(
+      Run(
         "Copy block-dangerous-git.sh to .claude/hooks/ or ~/.claude/hooks/ and chmod +x",
         "guardrails install",
       ),
-      Plan(
+      Run(
         "Merge the PreToolUse Bash hook into the settings file without overwriting other settings",
         "guardrails install",
       ),
       Judge(
         "Ask whether to add or remove blocked patterns", "the user's answer is theirs alone",
       ),
-      Plan(
+      Run(
         "Edit the copied script's DANGEROUS_PATTERNS accordingly", "guardrails install",
       ),
-      Plan(
+      Run(
         "Verify: pipe a git push payload into the script; expect exit 2 and BLOCKED on stderr",
         "guardrails verify",
       ),
@@ -1812,13 +1810,13 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "the user's answers are theirs",
       ),
       Run("Install @total-typescript/shoehorn", "pm add"),
-      Plan(
+      Run(
         "Find test files with ' as [A-Z]' assertions (*.test.ts, *.spec.ts)", "shoehorn find",
       ),
-      Plan("Replace 'as Type' with fromPartial()", "shoehorn migrate"),
-      Plan("Replace 'as unknown as Type' with fromAny()", "shoehorn migrate"),
-      Plan("Add imports from @total-typescript/shoehorn", "shoehorn migrate"),
-      Plan("Test code only: never touch production files", "shoehorn migrate"),
+      Run("Replace 'as Type' with fromPartial()", "shoehorn migrate"),
+      Run("Replace 'as unknown as Type' with fromAny()", "shoehorn migrate"),
+      Run("Add imports from @total-typescript/shoehorn", "shoehorn migrate"),
+      Run("Test code only: never touch production files", "shoehorn migrate"),
       Run("Run the type check to verify", "checks run"),
     ],
   ),
@@ -1830,22 +1828,22 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Parse the plan: section names, exercise names and variant types", "the plan is free prose",
       ),
-      Plan(
+      Run(
         "Create XX-section/XX.YY-exercise dash-case directories with variant folders, explainer by default",
         "exercises scaffold",
       ),
-      Plan(
+      Run(
         "Create a non-empty stub readme.md (# Title, description) in each variant folder",
         "exercises scaffold",
       ),
-      Plan("Run pnpm ai-hero-cli internal lint", "exercises lint"),
+      Run("Run pnpm ai-hero-cli internal lint", "exercises lint"),
       Judge(
         "Fix lint errors until lint passes", "a fix depends on which rule failed and on the content",
       ),
-      Plan(
+      Run(
         "Renumber or move with git mv, update numeric prefixes, re-run lint", "exercises renumber",
       ),
-      Plan("Commit with git commit", "exercises scaffold"),
+      Run("Commit with git commit", "exercises scaffold"),
     ],
   ),
   // skills/misc/setup-pre-commit/SKILL.md
@@ -1972,7 +1970,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
     "teach",
     "9d707e0a338361a35fd36865243edcdba54973c6",
     [
-      Plan(
+      Run(
         "Resolve workspace paths from the run directory; list which of MISSION.md, RESOURCES.md, records, lessons, assets exist",
         "teach status",
       ),
@@ -2000,7 +1998,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Design one short lesson tied to the mission: knowledge first, then practice with a tight feedback loop",
         "lesson design is teaching judgment",
       ),
-      Plan(
+      Run(
         "Read ./assets/ before authoring and list the components to reuse", "teach status",
       ),
       Judge(
@@ -2018,7 +2016,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
         "Each lesson recommends one primary source and reminds the user to ask follow-up questions",
         "choosing the best source is judgment",
       ),
-      Plan(
+      Run(
         "Quizzes: every answer the same number of words (and characters); the correct position varies",
         "quiz check",
       ),
@@ -2136,7 +2134,7 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "SKILL-MECHANICS: choose model-invoked or user-invoked", "whether the agent or another skill must reach it is judgment",
       ),
-      Plan(
+      Run(
         "SKILL-MECHANICS: frontmatter matches the choice: disable-model-invocation for user-invoked, description present",
         "skill check",
       ),
