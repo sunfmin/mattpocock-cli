@@ -3,10 +3,13 @@
 ///|
 /// The suite's test names, as the sources held them.
 let test_names : Array[String] = [
-  "doctor answers no finding where git runs, exit 0", "doctor answers that git is missing from a PATH without it, exit 0",
-  "--version names the binary and its stamped version", "--help answers the manual's index",
-  "a command there is not is refused: usage, exit 2", "the manual is whole", "no help text holds a placeholder left unfilled",
-  "help answers every upstream skill by its exact name, offline, with no HOME or PATH",
+  "a design tree is worked round by round, settled, reopened and refused", "a tree's input faults are named at once",
+  "tickets are ordered, planned, written, removed and refused", "a review is prepared from a repository's change, or refused",
+  "a review with no spec found says to ask for one, and standards none", "an upstream checkout is compared with the pin, or refused",
+  "doctor and coverage answer in process", "doctor answers no finding where git runs, exit 0",
+  "doctor answers that git is missing from a PATH without it, exit 0", "--version names the binary and its stamped version",
+  "--help answers the manual's index", "a command there is not is refused: usage, exit 2",
+  "the manual is whole", "no help text holds a placeholder left unfilled", "help answers every upstream skill by its exact name, offline, with no HOME or PATH",
   "help answers a supporting file, a script among them", "help refuses a topic there is not, naming the topics: usage, exit 2",
   "grill next answers the frontier and the round, in the skill's format", "grill next answers a tree read from stdin",
   "grill next answers done when every decision is settled, and names the unworded",

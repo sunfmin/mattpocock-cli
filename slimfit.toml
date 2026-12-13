@@ -4,6 +4,14 @@
 name = "moonbit"
 preset = "moonbit"
 root = "."
+# The preset's excludes, and two generated files that are data, not code:
+# the pinned upstream's text (scripts/vendor-upstream.sh, held to its blob
+# ids by a test) and the suite's test names (scripts/test-list.sh).
+excludes = [
+  "**/testdata/**", "**/node_modules/**", "**/vendor/**", "**/.build/**",
+  "**/build/**", "**/target/**", "**/dist/**", "**/_build/**",
+  "upstream/files.mbt", "cmd/main/tests.mbt",
+]
 
 [check]
 # The mutants of everything since the base run at promotion, picked by a
