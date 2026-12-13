@@ -31,6 +31,14 @@ pub fn design_banned() -> Array[Banned]
 
 pub fn diff(String, String) -> Diff
 
+pub fn exercises_lint_summary(String) -> Array[(String, Array[String])]
+
+pub fn exercises_number(String) -> (Int32, Int32)?
+
+pub fn exercises_renumber(Array[(String, Array[String])], String, String, Bool) -> Array[(String, String)] raise Refuse
+
+pub fn exercises_scaffold(@json.Json, Array[(String, Array[String])]) -> Array[(String, String)] raise Refuse
+
 pub fn find_word(String, String) -> Array[(Int32, String)]
 
 pub fn glossary_entry(String, String, Array[String]) -> String

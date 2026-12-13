@@ -1830,22 +1830,22 @@ let audit : FixedArray[(String, String, FixedArray[Step])] = [
       Judge(
         "Parse the plan: section names, exercise names and variant types", "the plan is free prose",
       ),
-      Plan(
+      Run(
         "Create XX-section/XX.YY-exercise dash-case directories with variant folders, explainer by default",
         "exercises scaffold",
       ),
-      Plan(
+      Run(
         "Create a non-empty stub readme.md (# Title, description) in each variant folder",
         "exercises scaffold",
       ),
-      Plan("Run pnpm ai-hero-cli internal lint", "exercises lint"),
+      Run("Run pnpm ai-hero-cli internal lint", "exercises lint"),
       Judge(
         "Fix lint errors until lint passes", "a fix depends on which rule failed and on the content",
       ),
-      Plan(
+      Run(
         "Renumber or move with git mv, update numeric prefixes, re-run lint", "exercises renumber",
       ),
-      Plan("Commit with git commit", "exercises scaffold"),
+      Run("Commit with git commit", "exercises scaffold"),
     ],
   ),
   // skills/misc/setup-pre-commit/SKILL.md

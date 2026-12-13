@@ -228,3 +228,195 @@ async test "shoehorn migrate refuses a production file: test code only" {
   assert_eq(codes(out), ["invalid"])
   assert_eq(text_of(dir, "src/user.ts"), "export const a = b as Request;\n")
 }
+
+///|
+let craft_plan : String =
+  #|{"sections": [{"number": 5, "name": "memory-skill-building", "exercises": [
+  #|  {"number": 1, "name": "introduction-to-memory", "title": "Introduction to Memory"},
+  #|  {"number": 2, "name": "short-term-memory", "variants": ["explainer", "problem", "solution"]}
+  #|]}]}
+
+///|
+async test "exercises scaffold answers the stub readmes of a plan, writes and commits them" {
+  let dir = repo([("README.md", "# Course\n")])
+  let plan = file_of(craft_plan)
+  let (code, out, err) = run([
+    "exercises", "scaffold", "--dir", dir, "--plan", plan,
+  ])
+  assert_eq((code, err), (0, ""), msg=out)
+  assert_eq(field(out, "readmes"), [
+    "exercises/05-memory-skill-building/05.01-introduction-to-memory/explainer/readme.md",
+    "exercises/05-memory-skill-building/05.02-short-term-memory/explainer/readme.md",
+    "exercises/05-memory-skill-building/05.02-short-term-memory/problem/readme.md",
+    "exercises/05-memory-skill-building/05.02-short-term-memory/solution/readme.md",
+  ])
+  assert_false(@fs.exists(dir + "/exercises"))
+  let env = path_with([])
+  env["GIT_AUTHOR_NAME"] = "A"
+  env["GIT_AUTHOR_EMAIL"] = "a@example.com"
+  env["GIT_COMMITTER_NAME"] = "A"
+  env["GIT_COMMITTER_EMAIL"] = "a@example.com"
+  let (code, out, _) = run(
+    [
+      "exercises", "scaffold", "--dir", dir, "--plan", plan, "--commit", "--write",
+    ],
+    env~,
+  )
+  assert_eq(code, 0, msg=out)
+  assert_eq(
+    text_of(
+      dir, "exercises/05-memory-skill-building/05.02-short-term-memory/problem/readme.md",
+    ),
+    "# Short term memory\n\nDescription here\n",
+  )
+  assert_eq(git(dir, ["log", "--format=%s", "-1"]), "Scaffold exercise stubs\n")
+  // Run again: nothing to make, nothing to commit.
+  let (code, again, _) = run(
+    [
+      "exercises", "scaffold", "--dir", dir, "--plan", plan, "--commit", "--write",
+    ],
+    env~,
+  )
+  assert_eq(code, 0)
+  assert_eq(field(again, "changes"), [])
+  assert_eq(field(again, "commands"), [])
+}
+
+///|
+async test "exercises scaffold refuses names not in dash-case, numbers out of sequence and .gitkeep" {
+  let plan = file_of(
+    (
+      #|{"sections": [{"number": 1, "name": "Retrieval", "exercises": [
+      #|  {"number": 1, "name": "bm25"},
+      #|  {"number": 3, "name": "rerank", "variants": [".gitkeep"]}
+      #|]}]}
+    ),
+  )
+  let dir = scratch()
+  let (code, out, _) = run([
+    "exercises", "scaffold", "--dir", dir, "--plan", plan, "--write",
+  ])
+  assert_eq(code, 3, msg=out)
+  assert_eq(codes(out), ["invalid", "invalid", "invalid"])
+  assert_false(@fs.exists(dir + "/exercises"))
+  let (code, out, _) = run([
+    "exercises",
+    "scaffold",
+    "--dir",
+    dir,
+    "--plan",
+    file_of("[]"),
+  ])
+  assert_eq(code, 3)
+  assert_eq(codes(out), ["bad_input"])
+}
+
+///|
+async test "exercises lint answers a pass, and a failure by rule" {
+  let dir = scratch()
+  let (code, out, err) = run(
+    ["exercises", "lint", "--dir", dir],
+    env=path_with([fake("pnpm", "echo all good")]),
+  )
+  assert_eq((code, err), (0, ""), msg=out)
+  assert_eq(field(out, "passed"), true)
+  let (code, out, _) = run(
+    ["exercises", "lint", "--dir", dir],
+    env=path_with([
+      fake(
+        "pnpm", "echo 'exercises/01-a/01.01-b/problem/.gitkeep: .gitkeep files are not allowed'; echo 'exercises/01-a/01.02-c/explainer/readme.md: broken link ./x.md'; echo 'exercises/01-a/01.03-d/problem/.gitkeep: .gitkeep found' >&2; exit 1",
+      ),
+    ]),
+  )
+  assert_eq(code, 8, msg=out)
+  assert_eq(codes(out), ["found"])
+  let failures = items(field(out, "failures"))
+  assert_eq(failures.map(f => str(at(f, "rule"))), [
+    "No `.gitkeep` files", "No broken links in readmes",
+  ])
+  assert_eq(at(failures[0], "count"), 2)
+}
+
+///|
+async test "exercises lint refuses without pnpm: no_program, exit 7" {
+  let (code, out, _) = run(
+    ["exercises", "lint", "--dir", scratch()],
+    env=path_with([]),
+  )
+  assert_eq(code, 7)
+  assert_eq(codes(out), ["no_program"])
+}
+
+///|
+async test "exercises renumber answers the git mv lines, shifts the siblings, then lints" {
+  let dir = repo([
+    ("exercises/01-retrieval/01.01-intro/explainer/readme.md", "# I\n"),
+    ("exercises/01-retrieval/01.02-bm25/explainer/readme.md", "# B\n"),
+    ("exercises/01-retrieval/01.03-embeddings/explainer/readme.md", "# E\n"),
+  ])
+  let (code, out, err) = run([
+    "exercises", "renumber", "--dir", dir, "--from", "01.03", "--to", "01.01", "--shift",
+  ])
+  assert_eq((code, err), (0, ""), msg=out)
+  assert_eq(field(out, "moves"), [
+    "git mv exercises/01-retrieval/01.03-embeddings exercises/01-retrieval/.renumber-embeddings",
+    "git mv exercises/01-retrieval/01.02-bm25 exercises/01-retrieval/01.03-bm25",
+    "git mv exercises/01-retrieval/01.01-intro exercises/01-retrieval/01.02-intro",
+    "git mv exercises/01-retrieval/.renumber-embeddings exercises/01-retrieval/01.01-embeddings",
+  ])
+  assert_true(@fs.exists(dir + "/exercises/01-retrieval/01.03-embeddings"))
+  let (code, out, _) = run(
+    [
+      "exercises", "renumber", "--dir", dir, "--from", "01.03", "--to", "01.01",
+      "--shift", "--write",
+    ],
+    env=path_with([fake("pnpm", "echo ok")]),
+  )
+  assert_eq(code, 0, msg=out)
+  assert_eq(at(field(out, "lint"), "passed"), true)
+  assert_eq(craft_listing(dir + "/exercises/01-retrieval"), [
+    "01.01-embeddings", "01.02-intro", "01.03-bm25",
+  ])
+  // Its undo takes the moves back; no pnpm: the lint says so.
+  for line in items(field(out, "undo")) {
+    let _ = @process.run("/bin/sh", ["-c", str(line)])
+  }
+  assert_eq(craft_listing(dir + "/exercises/01-retrieval"), [
+    "01.01-intro", "01.02-bm25", "01.03-embeddings",
+  ])
+  let (code, out, _) = run(
+    [
+      "exercises", "renumber", "--dir", dir, "--from", "01.03", "--to", "01.04",
+      "--write",
+    ],
+    env=path_with([]),
+  )
+  assert_eq(code, 0, msg=out)
+  assert_eq(at(field(out, "lint"), "passed"), Json::null())
+}
+
+///|
+async test "exercises renumber refuses a taken number without --shift, and no exercise" {
+  let dir = repo([
+    ("exercises/01-retrieval/01.01-intro/explainer/readme.md", "# I\n"),
+    ("exercises/01-retrieval/01.02-bm25/explainer/readme.md", "# B\n"),
+  ])
+  let (code, out, _) = run([
+    "exercises", "renumber", "--dir", dir, "--from", "01.02", "--to", "01.01",
+  ])
+  assert_eq(code, 5, msg=out)
+  assert_eq(codes(out), ["conflict"])
+  let (code, out, _) = run([
+    "exercises", "renumber", "--dir", dir, "--from", "01.09", "--to", "01.01",
+  ])
+  assert_eq(code, 5)
+  assert_eq(codes(out), ["no_such_id"])
+}
+
+///|
+/// The exercises in `dir`, by number.
+async fn craft_listing(dir : String) -> Array[String] {
+  let names = @fs.readdir(dir)
+  names.sort_by_key(n => @core.exercises_number(n).map(p => p.1).unwrap_or(0))
+  names
+}

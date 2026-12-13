@@ -1,7 +1,11 @@
 ///|
 /// The help of this section's op commands: `guardrails`, `shoehorn`, `exercises`, `teach`, `quiz`, `doc`, `ground`, `factory`, `skill`.
 fn craft_help() -> Array[(String, @help.CommandHelp)] {
-  [("guardrails", guardrails_help()), ("shoehorn", shoehorn_help())]
+  [
+    ("guardrails", guardrails_help()),
+    ("shoehorn", shoehorn_help()),
+    ("exercises", exercises_help()),
+  ]
 }
 
 ///|
@@ -75,6 +79,57 @@ fn shoehorn_help() -> @help.CommandHelp {
       ]),
       dir_arg,
       many("file", help="A test file to migrate, under `--dir`."),
+      write_arg,
+    ],
+  )
+}
+
+///|
+fn exercises_help() -> @help.CommandHelp {
+  @help.CommandHelp::new(
+    "exercises",
+    group=by_the_agent,
+    text=(
+      #|Scaffolds, lints and renumbers course exercises, as the skill `scaffold-exercises` does. Reading the person's plan into sections, exercises and variants is yours (its step 1); fixing what the lint finds is too.
+      #|
+      #|- `exercises scaffold [--plan <file>|-] [--commit] [--write]` reads the plan as JSON (stdin by default): `{"sections": [{"number": 5, "name": "memory-skill-building", "exercises": [{"number": 1, "name": "introduction-to-memory", "title": "Introduction to Memory", "description": "…", "variants": ["explainer", "problem", "solution"]}]}]}`. It makes `exercises/XX-<section>/XX.YY-<exercise>/<variant>/readme.md` for each variant (`explainer` when `variants` is left out), holding `# <title>` and the description (the title defaults to the name's words, the description to `Description here`). Names must be dash-case; sections number one more than the last; a section's exercises one more than the last, the first at 1 or after those on disk; a variant is `problem`, `solution`, `explainer` or `explainer.N`, never `.gitkeep` or `speaker-notes.md`. A readme already there with the same text is left; run again, it changes nothing. With `--commit` (and `--write`) it runs `git add` on the readmes and `git commit -m "Scaffold exercise stubs"`, and its undo starts with the `git reset` that takes the commit back.
+      #|- `exercises lint` runs `pnpm ai-hero-cli internal lint` in `--dir` and answers its exit; when it fails, each line it printed is filed under the rule of the skill's "Lint rules summary" it names (`other` when none).
+      #|- `exercises renumber --from <XX.YY> --to <XX.YY> [--shift] [--write]` moves an exercise to a new number with `git mv`, never `mv`, keeping its name: `exercises/01-retrieval/01.03-embeddings` to `01.04-embeddings`, or into another section that exists. When the number is taken, `--shift` first moves it and every later sibling up one (when the exercise moves earlier in its own section, only those between). The gap it leaves is kept. With `--write` it runs the moves, then the lint as `exercises lint` does; without `pnpm` it says so in `lint`.
+      #|
+      #|`scaffold` answers the write: `{"write", "changed", "changes": [{"path", "action": "create", "text": "# Introduction to Memory\n\nDescription here\n"}], "undo": ["…"], "readmes": ["exercises/05-memory-skill-building/05.01-introduction-to-memory/explainer/readme.md"], "commands": ["git add -- …", "git commit -m 'Scaffold exercise stubs'"]}`.
+      #|
+      #|`lint` answers `{"command": "pnpm ai-hero-cli internal lint", "exit": 1, "passed": false, "failures": [{"rule": "No `.gitkeep` files", "count": 1, "lines": ["…/problem/.gitkeep: .gitkeep files are not allowed"]}]}`.
+      #|
+      #|`renumber` answers `{"write": true, "moves": ["git mv exercises/01-retrieval/01.04-rerank exercises/01-retrieval/01.05-rerank", "git mv exercises/01-retrieval/01.03-embeddings exercises/01-retrieval/01.04-embeddings"], "undo": ["git -C /abs mv …"], "lint": {"command", "exit": 0, "passed": true, "failures": []}}`.
+      #|
+      #|## Refusals
+      #|
+      #|- `scaffold`: `bad_input` for a plan that is not JSON of that shape; `invalid` for a name not in dash-case, a number out of sequence, a variant the lint refuses; `conflict` for a number on disk under another name; `would_overwrite` for a readme there with other text; `not_a_repo` or `no_git` with `--commit` outside a repository.
+      #|- `lint`: `no_program` without `pnpm`; `found`, exit 8, when the lint fails, its failures still answered.
+      #|- `renumber`: `usage` without `--from` or `--to` as `XX.YY`; `no_such_id` for an exercise or section not there; `conflict` for a number taken without `--shift`; `invalid` for the number it has; `not_a_repo`, `no_git`; `program_failed` when a `git mv` fails (an untracked exercise); `found` when the lint after it fails.
+    ),
+    args=[
+      verbs([
+        ("scaffold", "Makes the stub readmes of a plan."),
+        ("lint", "Runs the course's lint, its failures by rule."),
+        ("renumber", "Moves an exercise to a new number with `git mv`."),
+      ]),
+      dir_arg,
+      @help.Arg::option(
+        "plan",
+        help="The plan as JSON: a file, or `-` for stdin.",
+        default="-",
+      ),
+      @help.Arg::flag(
+        "commit",
+        help="With `--write`, commits the readmes made.",
+      ),
+      @help.Arg::option("from", help="The exercise to move: `XX.YY`."),
+      @help.Arg::option("to", help="Its new number: `XX.YY`."),
+      @help.Arg::flag(
+        "shift",
+        help="Moves the exercise at `--to` and the later siblings up one first.",
+      ),
       write_arg,
     ],
   )
