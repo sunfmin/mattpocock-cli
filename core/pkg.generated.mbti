@@ -13,11 +13,31 @@ pub fn agent_skills(String, Array[(String, String)]?, String) -> String
 
 pub fn agent_skills_block(String) -> String?
 
+pub fn author_between(String, String, String) -> String
+
+pub fn author_html(String) -> String
+
+pub fn author_object(String, String) -> Map[String, @json.Json] raise Refuse
+
+pub fn author_text(Map[String, @json.Json], String) -> String
+
+pub fn author_texts(Map[String, @json.Json], String) -> Array[String]?
+
 pub fn avoid_words(String) -> Array[String]
 
 pub let binary : String
 
 pub fn bold_terms(String, Array[String]) -> String
+
+pub fn branch_check(String) -> Unit raise Refuse
+
+pub fn branch_comment(String, String, String) -> String?
+
+pub let branch_kinds : FixedArray[String]
+
+pub fn branch_pointer(String, String, String?) -> String
+
+pub fn branch_web(String) -> String?
 
 pub fn change_to(String, String?, String) -> FileChange?
 
@@ -29,7 +49,17 @@ pub fn coverage_faults(@inventory.Coverage) -> FixedArray[Fault]
 
 pub fn design_banned() -> Array[Banned]
 
+pub fn design_constraints() -> Array[String]
+
+pub fn design_glossary() -> String
+
+pub fn design_outputs() -> Array[String]
+
+pub fn design_prompts(String, Int32, Array[Term]) -> Array[(String, String)] raise Refuse
+
 pub fn diff(String, String) -> Diff
+
+pub fn file_opener(String) -> (String, Array[String])
 
 pub fn find_word(String, String) -> Array[(Int32, String)]
 
@@ -46,6 +76,10 @@ pub fn glossary_upsert(String, String, String, Array[String]) -> String raise Re
 pub fn h1(String) -> String
 
 pub fn host_kind(String) -> String
+
+pub fn hotspots(String) -> Hotspots
+
+pub let hotspots_scatter_top : Int32
 
 pub fn is_kebab(String) -> Bool
 
@@ -67,7 +101,19 @@ pub fn[T : @json.ToJson] optional_json(T?) -> @json.Json
 
 pub fn pinned(String) -> String
 
+pub fn pr_assemble(String) -> String raise Refuse
+
+pub fn pr_doors() -> Array[String]
+
 pub fn pr_surface(String) -> Bool
+
+pub fn pr_template() -> String
+
+pub let prototype_dom_names : FixedArray[String]
+
+pub fn prototype_dom_refs(String) -> Array[String]
+
+pub fn prototype_shell(String, String) -> String raise Refuse
 
 pub fn record_file(String, Array[String], String, String, String) -> (String, String) raise Refuse
 
@@ -80,6 +126,28 @@ pub fn rename_context(String) -> String
 pub fn render_labels(Array[(String, String)]) -> String
 
 pub fn report(@json.Json, Array[Fault]) -> @json.Json raise Refuse
+
+pub fn report_anchor(String) -> String
+
+pub fn report_categories() -> Array[String]
+
+pub fn report_html(String, String, String) -> String raise Refuse
+
+pub fn report_legend() -> Array[String]
+
+pub fn report_scaffold() -> String
+
+pub fn report_strengths() -> Array[(String, String)]
+
+pub let report_win_words : Int32
+
+pub fn review_aggregate(String, String?) -> String raise Refuse
+
+pub let review_no_spec : String
+
+pub let review_spec_heading : String
+
+pub let review_standards_heading : String
 
 pub fn sentence_count(String) -> Int32
 
@@ -95,7 +163,15 @@ pub fn slug(String) -> String
 
 pub fn smells() -> FixedArray[Smell]
 
+pub fn spec_assemble(String) -> String raise Refuse
+
 pub fn spec_candidates(FixedArray[String], String) -> Array[String]
+
+pub fn spec_sections() -> Array[String]
+
+pub let spec_stories_section : String
+
+pub fn spec_story_ok(String) -> Bool
 
 pub fn standards_sources(FixedArray[String]) -> Array[String]
 
@@ -260,6 +336,15 @@ pub(all) enum GrillVerb {
   Next(file~ : String)
   Settle(file~ : String, id~ : String, answer~ : String, dry_run~ : Bool)
   Reopen(file~ : String, id~ : String, dry_run~ : Bool)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Hotspots {
+  commits : Int32
+  touches : Int32
+  files : Array[(String, Int32)]
+  directories : Array[(String, Int32)]
+  top_touches : Int32
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)
