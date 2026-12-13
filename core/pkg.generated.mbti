@@ -19,6 +19,8 @@ pub let binary : String
 
 pub fn bold_terms(String, Array[String]) -> String
 
+pub fn brief_faults(String) -> Array[String]
+
 pub fn change_to(String, String?, String) -> FileChange?
 
 pub fn changes_json(Array[FileChange], Bool, Map[String, @json.Json]) -> @json.Json
@@ -59,11 +61,33 @@ pub fn label_map(String) -> Array[(String, String)]
 
 pub fn label_overrides(String) -> Array[(String, String)] raise Refuse
 
+pub fn map_body(String, String, String, String) -> String raise Refuse
+
+pub fn map_clear(String, String) -> String raise Refuse
+
 pub fn map_contexts(String) -> Array[(String, String, String)]
+
+pub fn map_decide(String, String, String) -> String raise Refuse
+
+pub fn map_line(String, String, String) -> String raise Refuse
+
+pub fn map_resolve_ticket(String, String) -> String
+
+pub fn map_rule_out(String, String, String) -> String raise Refuse
+
+pub let map_sections : FixedArray[String]
 
 pub fn[T : @json.FromJson] optional_from(@json.Json?, @json.DecodeContext) -> T? raise @json.JsonDecodeError
 
 pub fn[T : @json.ToJson] optional_json(T?) -> @json.Json
+
+pub fn outofscope_entry(String, String) -> @json.Json
+
+pub fn outofscope_record(String, String, String, String?, String, String, String) -> FileChange? raise Refuse
+
+pub fn paths_findings(String) -> (Array[PathsHit], Array[Fault])
+
+pub fn paths_hits(String) -> Array[PathsHit]
 
 pub fn pinned(String) -> String
 
@@ -109,7 +133,45 @@ pub fn tracker_kind(String) -> String
 
 pub let tree_kind : String
 
+pub fn triage_allowed(String, String) -> Bool
+
+pub let triage_categories : FixedArray[String]
+
+pub fn triage_commands(String, String, String, TriageMove, String) -> Array[String]
+
+pub fn triage_disclaimed(String) -> String
+
+pub let triage_disclaimer : String
+
+pub fn triage_from_gh(@json.Json, String) -> TriageItem
+
+pub fn triage_from_glab(@json.Json, String, Array[@json.Json], Array[String]) -> TriageItem
+
+pub fn triage_from_local(String, String) -> TriageItem
+
+pub fn triage_from_pull(@json.Json) -> TriageItem
+
+pub fn triage_line(String, String) -> String
+
+pub fn triage_local_apply(String, TriageMove, Array[(String, String)], String, String) -> String
+
+pub fn triage_notes(TriageItem) -> @json.Json
+
+pub fn triage_notes_render(Array[String], Array[String], String) -> String raise Refuse
+
+pub fn triage_number(String, String) -> String raise Refuse
+
+pub fn triage_queue(Array[TriageItem], Array[(String, String)], Bool) -> @json.Json
+
+pub fn triage_reporter_since(TriageItem) -> Bool
+
 pub let triage_roles : FixedArray[String]
+
+pub fn triage_set_line(Array[String], String, String) -> Array[String]
+
+pub fn triage_text_at(@json.Json, String) -> String
+
+pub fn triage_transition(Array[String], Array[(String, String)], String, String, Bool) -> TriageMove raise Refuse
 
 pub fn upsert_block(String, String) -> String
 
@@ -283,6 +345,14 @@ pub fn Op::need(Self, String, String) -> String raise Refuse
 pub fn Op::value(Self, String) -> String
 pub fn Op::values(Self, String) -> Array[String]
 pub impl @json.ToJson for Op
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PathsHit {
+  line : Int32
+  kind : String
+  text : String
+}
+pub impl @json.ToJson for PathsHit
 
 #derive(Eq, @debug.Debug)
 pub(all) struct PlanAnswer {
@@ -476,6 +546,35 @@ pub fn Tree::answer(Self, String, String?) -> Result[(Self, String?), Fault]
 pub fn Tree::frontier(Self) -> Frontier
 pub fn Tree::read(@json.Json) -> Result[Self, FixedArray[Fault]]
 pub impl @json.ToJson for Tree
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TriageComment {
+  author : String
+  body : String
+  created : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TriageItem {
+  kind : String
+  number : String
+  title : String
+  author : String
+  created : String
+  labels : Array[String]
+  comments : Array[TriageComment]
+  external : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TriageMove {
+  from : String
+  to : String
+  add : Array[String]
+  remove : Array[String]
+  close : Bool
+  unusual : Array[String]
+}
 
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Waiting {
