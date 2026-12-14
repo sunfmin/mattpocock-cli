@@ -495,10 +495,13 @@ async test "branch capture answers a preview, then commits onto the throwaway br
     "branch", "capture", "--dir", dir, "--branch", "prototype/checkout-flow", "--path",
     "proto", "--issue", "#12",
   ]
+  let objects = git(dir, ["count-objects"])
   let (code, out, err) = run(args, env=author_env([]))
   assert_eq((code, err), (0, ""), msg=out)
   assert_eq(field(out, "commit"), Json::null())
   assert_eq(git(dir, ["branch", "--list", "prototype/*"]), "")
+  // A preview writes no object into the repository's store.
+  assert_eq(git(dir, ["count-objects"]), objects)
   let (code, out, _) = run(args + ["--write"], env=author_env([]))
   assert_eq(code, 0, msg=out)
   let commit = str(field(out, "commit"))
