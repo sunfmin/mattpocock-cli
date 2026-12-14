@@ -83,6 +83,16 @@ fn env_var(name : String) -> String {
 }
 
 ///|
+/// Runs `body` in a new temporary directory of its own, named for `what`,
+/// and removes it when `body` returns or raises: no command leaves one
+/// behind.
+async fn[T] in_tmpdir(what : String, body : async (String) -> T) -> T {
+  let tmp = @fs.tmpdir(prefix="\{@core.binary}-\{what}-")
+  defer (@fs.remove(tmp, recursive=true, allow_missing=true) catch { _ => () })
+  body(tmp)
+}
+
+///|
 /// Runs `program` with `args` in `dir`, its stdin `input` when given;
 /// `None` when it cannot be run at all (not on `PATH`).
 async fn program_maybe(
@@ -92,23 +102,25 @@ async fn program_maybe(
   input? : String,
 ) -> Ran? {
   try {
-    let stdin : @process.ProcessInput = match input {
-      None => Empty
-      Some(text) => {
-        let tmp = @fs.tmpdir(prefix="mattpocock-cli-stdin-")
-        @fs.write_text(tmp + "/in", text, create_mode=CreateOrTruncate)
-        FromFile(tmp + "/in")
-      }
+    let run = async fn(stdin : @process.ProcessInput) {
+      @process.run(
+        program,
+        args,
+        cwd=dir,
+        stdin~,
+        stdout=Collect,
+        stderr=Collect,
+        accepted_exit_code=_ => true,
+      )
     }
-    let ran = @process.run(
-      program,
-      args,
-      cwd=dir,
-      stdin~,
-      stdout=Collect,
-      stderr=Collect,
-      accepted_exit_code=_ => true,
-    )
+    let ran = match input {
+      None => run(Empty)
+      Some(text) =>
+        in_tmpdir("stdin", tmp => {
+          @fs.write_text(tmp + "/in", text, create_mode=CreateOrTruncate)
+          run(FromFile(tmp + "/in"))
+        })
+    }
     Some({
       code: ran.exit_code,
       out: ran.stdout_text(),

@@ -91,6 +91,8 @@ async fn tracker_local() -> String {
 
 ///|
 async test "tracker read answers a GitHub PR with its diff, an issue with its blockers, and a local ticket" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = tracker_repo("github")
   let env = path_with([tracker_gh()])
   let (code, out, err) = run(
@@ -156,6 +158,8 @@ async test "tracker read answers a GitHub PR with its diff, an issue with its bl
 
 ///|
 async test "tracker read refuses no tracker, gh missing, a placeholder and a number neither PR nor issue" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, _) = run(["tracker", "read", "--dir", scratch(), "--id", "1"])
   assert_eq(code, 5)
   assert_eq(codes(out), ["not_configured"])
@@ -183,6 +187,8 @@ async test "tracker read refuses no tracker, gh missing, a placeholder and a num
 
 ///|
 async test "tracker publish answers the gh lines of a batch, blockers first, under its parent, and writes a local file" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = tracker_repo("github")
   let env = path_with([tracker_gh()])
   let (code, out, err) = run(
@@ -267,6 +273,8 @@ async test "tracker publish answers the gh lines of a batch, blockers first, und
 
 ///|
 async test "tracker publish refuses an unconfirmed repo, mattpocock/skills, gh missing and a batch on a local tracker" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = tracker_repo("github")
   let other = standin("gh", answers=[
     answer("repo view*", out="acme/app\n"),
@@ -322,6 +330,8 @@ async test "tracker publish refuses an unconfirmed repo, mattpocock/skills, gh m
 
 ///|
 async test "tracker link answers native edges and sub-issues, the REST calls on an older gh, and writes local Blocked by lines" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = tracker_repo("github")
   let env = path_with([tracker_gh()])
   let (code, out, err) = run(
@@ -384,6 +394,8 @@ async test "tracker link answers native edges and sub-issues, the REST calls on 
 
 ///|
 async test "tracker link refuses a placeholder, the parent as a child, nothing to link and gh missing" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = tracker_repo("github")
   let env = path_with([tracker_gh()])
   let (code, out, _) = run(
@@ -412,6 +424,8 @@ async test "tracker link refuses a placeholder, the parent as a child, nothing t
 
 ///|
 async test "tracker comment answers the triage disclaimer first, without gh, and appends to a local ticket" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, err) = run(
     [
       "tracker",
@@ -453,6 +467,8 @@ async test "tracker comment answers the triage disclaimer first, without gh, and
 
 ///|
 async test "tracker comment refuses an empty body, a disclaimer not first, and a missing local ticket" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = tracker_repo("github")
   let (code, out, _) = run([
     "tracker",
@@ -497,6 +513,8 @@ async test "tracker comment refuses an empty body, a disclaimer not first, and a
 
 ///|
 async test "tracker close answers the comment, the role's label, then the close, none on a closed issue, and resolves a local ticket" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = tracker_repo("github")
   let env = path_with([tracker_gh()])
   let body = file_of("Out of scope.")
@@ -543,6 +561,8 @@ async test "tracker close answers the comment, the role's label, then the close,
 
 ///|
 async test "tracker close refuses gh missing, an unknown role and no body" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = tracker_repo("github")
   let body = file_of("Bye.")
   let (code, out, _) = run(
@@ -566,6 +586,8 @@ async test "tracker close refuses gh missing, an unknown role and no body" {
 
 ///|
 async test "tracker claim answers the assign line and records the claim, research claims beside it" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = tracker_repo("github")
   let env = path_with([tracker_gh()])
   let claim = fn(n : String) {
@@ -606,6 +628,8 @@ async test "tracker claim answers the assign line and records the claim, researc
 
 ///|
 async test "tracker claim refuses an assigned ticket, a second claim in a session, and gh missing" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = tracker_repo("github")
   let env = path_with([tracker_gh()])
   let claim = fn(n : String) {
@@ -628,6 +652,8 @@ async test "tracker claim refuses an assigned ticket, a second claim in a sessio
 
 ///|
 async test "tracker export answers GitHub sub-issues with their blockers and local tickets, as tickets ready reads them" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = tracker_repo("github")
   let env = path_with([tracker_gh()])
   let (code, out, err) = run(
@@ -684,6 +710,8 @@ async test "tracker export answers GitHub sub-issues with their blockers and loc
 
 ///|
 async test "tracker export refuses a map with no children, glab missing, and an effort with no tickets" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, _) = run(
     ["tracker", "export", "--dir", tracker_repo("github"), "--id", "41"],
     env=path_with([tracker_gh()]),

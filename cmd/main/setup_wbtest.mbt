@@ -98,6 +98,8 @@ async fn configured(tracker : String, labels? : String) -> String {
 
 ///|
 async test "setup check answers the tracker, labels and layout a configured repo holds" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = configured("github", labels="needs-triage=bug:triage")
   let (code, out, err) = run([
     "setup", "check", "--dir", dir, "--need", "labels",
@@ -133,6 +135,8 @@ async test "setup check answers the tracker, labels and layout a configured repo
 
 ///|
 async test "setup check refuses a repo with no tracker doc, and labels it needs: not_configured, exit 5" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, _) = run(["setup", "check", "--dir", scratch()])
   assert_eq(code, 5)
   assert_eq(codes(out), ["not_configured"])
@@ -147,6 +151,8 @@ async test "setup check refuses a repo with no tracker doc, and labels it needs:
 
 ///|
 async test "setup explore answers the remote's host and what the repo holds, with git and without" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repo([("CONTEXT.md", "# Ctx\n"), ("docs/adr/0001-a.md", "# A\n")])
   git(dir, ["remote", "add", "origin", "https://gitlab.example.com/a/b.git"])
   |> ignore
@@ -183,6 +189,8 @@ async test "setup explore answers the remote's host and what the repo holds, wit
 
 ///|
 async test "setup explore refuses a context count that is no number: usage, exit 2" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, _) = run([
     "setup",
     "explore",
@@ -197,6 +205,8 @@ async test "setup explore refuses a context count that is no number: usage, exit
 
 ///|
 async test "setup write answers drafts, then writes them; run again, it changes nothing" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(
     dir, "AGENTS.md", "# Agents\n\n## Agent skills\n\nold\n\n## Kept\n\nmine\n",
@@ -242,6 +252,8 @@ async test "setup write answers drafts, then writes them; run again, it changes 
 
 ///|
 async test "setup write refuses an other tracker, and neither steering file without --file" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   let (code, out, _) = run([
     "setup", "write", "--dir", dir, "--tracker", "local",
@@ -259,6 +271,8 @@ async test "setup write refuses an other tracker, and neither steering file with
 
 ///|
 async test "setup remote answers the commands it runs, wires origin and checks gh sees it" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   let url = "https://github.com/someone/project"
   let (code, out, _) = run(["setup", "remote", "--dir", dir, "--url", url])
@@ -279,6 +293,8 @@ async test "setup remote answers the commands it runs, wires origin and checks g
 
 ///|
 async test "setup remote refuses an origin elsewhere, and gh missing" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repo([("a", "a")])
   git(dir, ["remote", "add", "origin", "https://github.com/other/thing"])
   |> ignore
@@ -300,6 +316,8 @@ async test "setup remote refuses an origin elsewhere, and gh missing" {
 
 ///|
 async test "setup migrate answers the git mv and the domain doc rewritten" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repo([
     ("CONTEXT.md", "# Ctx\n"),
     ("docs/agents/domain.md", "Read `CONTEXT.md` or `CONTEXT-MAP.md`.\n"),
@@ -320,6 +338,8 @@ async test "setup migrate answers the git mv and the domain doc rewritten" {
 
 ///|
 async test "setup migrate refuses a target that exists: conflict, exit 5" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repo([("CONTEXT.md", "# Old\n"), ("GLOSSARY.md", "# New\n")])
   let (code, out, _) = run(["setup", "migrate", "--dir", dir, "--write"])
   assert_eq(code, 5)
@@ -329,6 +349,8 @@ async test "setup migrate refuses a target that exists: conflict, exit 5" {
 
 ///|
 async test "setup labels answers the labels gh lacks and the lines that create them" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = configured("github", labels="default")
   let gh = standin("gh", answers=[
     answer("*", out="needs-triage\nbug\nwontfix\n"),
@@ -348,6 +370,8 @@ async test "setup labels answers the labels gh lacks and the lines that create t
 
 ///|
 async test "setup labels refuses a local tracker, and gh missing" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, _) = run([
     "setup",
     "labels",

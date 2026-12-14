@@ -9,6 +9,7 @@ import {
 }
 
 import {
+  "mattpocock-cli/scratch",
   "mattpocock-cli/upstream",
   "moonbitlang/core/async",
   "moonbitlang/core/async/fs",

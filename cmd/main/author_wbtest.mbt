@@ -12,6 +12,8 @@ async fn author_env(dirs : Array[String]) -> Map[String, String] {
 
 ///|
 async test "review aggregate answers both reports verbatim, and no spec available without one" {
+  @scratch.hold()
+  defer @scratch.release()
   let standards = file_of("- possible Feature Envy in `pay()`\n")
   let spec = file_of("(a) Missing: refunds.\n")
   let (code, out, err) = run([
@@ -38,6 +40,8 @@ async test "review aggregate answers both reports verbatim, and no spec availabl
 
 ///|
 async test "review aggregate refuses no Standards report, and an empty one" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, _) = run(["review", "aggregate"])
   assert_eq(code, 2)
   assert_eq(codes(out), ["usage"])
@@ -66,6 +70,8 @@ let author_spec : String =
 
 ///|
 async test "spec assemble answers the template's sections in order, the stories numbered, and writes --out" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, err) = run([
     "spec",
     "assemble",
@@ -135,6 +141,8 @@ async test "spec assemble answers the template's sections in order, the stories 
 
 ///|
 async test "spec assemble refuses a missing section, an unknown one and a story out of shape, every fault at once" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, _) = run(
     ["spec", "assemble"],
     stdin=file_of(
@@ -152,6 +160,8 @@ async test "spec assemble refuses a missing section, an unknown one and a story 
 
 ///|
 async test "pr assemble answers pr's template filled, optional lines dropped or kept" {
+  @scratch.hold()
+  defer @scratch.release()
   let input = file_of(
     "{\"summary\": \"```text\\nsubmitForm\\n  createSession\\n```\", \"before\": \"save test fails\", \"after\": \"save test passes\\n(12 ms)\", \"door\": \"two-way\", \"blast_radius\": \"sessions\", \"ramifications\": \"Open sessions reload once.\"}",
   )
@@ -187,6 +197,8 @@ async test "pr assemble answers pr's template filled, optional lines dropped or 
 
 ///|
 async test "pr assemble refuses a door neither one-way nor two-way, a multi-word blast radius and a missing field" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, _) = run(
     ["pr", "assemble"],
     stdin=file_of(
@@ -203,6 +215,8 @@ async test "pr assemble refuses a door neither one-way nor two-way, a multi-word
 
 ///|
 async test "design prompts answers one prompt per constraint, verbatim, with both vocabularies and the five outputs" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "GLOSSARY.md", shop)
   let brief = file_of("Order intake: src/order/*.ts, in-process.\n")
@@ -240,6 +254,8 @@ async test "design prompts answers one prompt per constraint, verbatim, with bot
 
 ///|
 async test "design prompts refuses an empty brief and five agents" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, _) = run(["design", "prompts", "--brief", file_of(" \n")])
   assert_eq(code, 3)
   assert_eq(codes(out), ["invalid"])
@@ -257,6 +273,8 @@ async test "design prompts refuses an empty brief and five agents" {
 
 ///|
 async test "architecture hotspots answers the most touched files and directories and the scatter share" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repo([("src/order/intake.ts", "1"), ("README.md", "r")])
   for i in 0..<3 {
     put(dir, "src/order/intake.ts", "v\{i}")
@@ -290,6 +308,8 @@ async test "architecture hotspots answers the most touched files and directories
 
 ///|
 async test "architecture hotspots refuses a repository with no commits, git missing, and no repository" {
+  @scratch.hold()
+  defer @scratch.release()
   let empty = scratch()
   git(empty, ["init", "-q", "-b", "main"]) |> ignore
   let (code, out, _) = run(
@@ -325,6 +345,8 @@ let author_candidates : String =
 
 ///|
 async test "architecture report answers the scaffold with each card and the top recommendation, written under TMPDIR" {
+  @scratch.hold()
+  defer @scratch.release()
   let tmp = scratch()
   let env = path_with([])
   env["TMPDIR"] = tmp + "/"
@@ -370,6 +392,8 @@ async test "architecture report answers the scaffold with each card and the top 
 
 ///|
 async test "architecture report refuses a long win, an unknown badge, a script and a top naming no card, every fault at once" {
+  @scratch.hold()
+  defer @scratch.release()
   let env = path_with([])
   env["TMPDIR"] = scratch()
   let input = file_of(
@@ -397,6 +421,8 @@ async test "architecture report refuses a long win, an unknown badge, a script a
 
 ///|
 async test "file open answers the absolute path, run by the platform's opener" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "report.html", "<p>hi</p>")
   let opener = standin("open")
@@ -430,6 +456,8 @@ async test "file open answers the absolute path, run by the platform's opener" {
 
 ///|
 async test "file open refuses the opener missing, a failing opener and a file not there" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "lesson.html", "<p>hi</p>")
   let (code, out, _) = run(
@@ -456,6 +484,8 @@ async test "file open refuses the opener missing, a failing opener and a file no
 
 ///|
 async test "branch capture answers a preview, then commits onto the throwaway branch without switching, and the push and comment lines" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repo([("README.md", "shop\n")])
   git(dir, ["remote", "add", "origin", "git@github.com:acme/shop.git"])
   |> ignore
@@ -508,6 +538,8 @@ async test "branch capture answers a preview, then commits onto the throwaway br
 
 ///|
 async test "branch capture refuses main, a branch with other content, nothing to capture and git missing" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repo([("README.md", "shop\n")])
   put(dir, "research/findings.md", "# Findings\n")
   let base = ["branch", "capture", "--dir", dir, "--path", "research"]
@@ -568,6 +600,8 @@ let author_shell : String =
 
 ///|
 async test "prototype shell answers the one-file shell around the module, previewed, then written" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   let logic = file_of(author_logic)
   let args = [
@@ -607,6 +641,8 @@ async test "prototype shell answers the one-file shell around the module, previe
 
 ///|
 async test "prototype shell refuses a module that reaches the page and a step naming no action, writing nothing" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   let logic = file_of(
     author_logic +

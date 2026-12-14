@@ -179,6 +179,7 @@ let test_names : Array[String] = [
   "an inventory faithful to the pin, its commands tested, has no gap", "a fault put in the inventory is a gap: missing, duplicate, stale, dangling, empty, planned, untested",
   "a step's command is the longest command its line starts with", "every audited judgement names its reason, and every skill has steps",
   "the wizard's .env and secret steps are judgements, never commands", "each planned command counts the steps it would do, across skills",
+  "a test that fails still removes its scratch directory and the root", "a scratch directory made outside a hold is refused",
   "a design tree is worked round by round, settled, reopened and refused", "a tree's input faults are named at once",
   "tickets are ordered, planned, written, removed and refused", "a review is prepared from a repository's change, or refused",
   "a review with no spec found says to ask for one, and standards none", "an upstream checkout is compared with the pin, or refused",

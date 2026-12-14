@@ -24,6 +24,8 @@ async fn repair_commit_file(dir : String, path : String, text : String) -> Unit 
 
 ///|
 async test "diagnose loop answers the template with its region and captured lines replaced, and parses the output back" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   let steps = file_of(
     "# the export bug\nstep \"Open the app and sign in.\"\n\ncapture ERRORED \"Click \\\"Export\\\". Did it throw? (y/n)\"\ncapture ERROR_MSG \"Paste the error ($HOME stays as typed):\"\n",
@@ -80,6 +82,8 @@ async test "diagnose loop answers the template with its region and captured line
 
 ///|
 async test "diagnose loop refuses capture names that are no shell identifier, the helper's own, and lines of neither shape, all at once" {
+  @scratch.hold()
+  defer @scratch.release()
   let steps = file_of(
     "capture 1ST \"q\"\ncapture answer \"q\"\ncapture OK \"q\"\ncapture OK \"again\"\nstep unquoted\nclick here\n",
   )
@@ -107,6 +111,8 @@ async test "diagnose loop refuses capture names that are no shell identifier, th
 
 ///|
 async test "diagnose repeat answers each verdict, the rate, determinism and speed, saves the first red as the symptom and compares later runs" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   // Red every other run: a flaky bug at 50%.
   let flaky = "n=$(cat count 2>/dev/null || echo 0); n=$((n+1)); echo $n > count; echo \"run $n\"; if [ $((n % 2)) = 1 ]; then echo 'TypeError: x is undefined' >&2; exit 1; fi"
@@ -176,6 +182,8 @@ async test "diagnose repeat refuses runs off --expect: found, exit 8, and no com
 
 ///|
 async test "diagnose tag answers a fresh prefix, the same in preview and write, recorded under .git, unique against the tree" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repair_repo([("app.js", "console.log('hi')\n")])
   let env = path_with([])
   let (code, out, err) = run(["diagnose", "tag", "--dir", dir], env~)
@@ -198,6 +206,8 @@ async test "diagnose tag answers a fresh prefix, the same in preview and write, 
 
 ///|
 async test "diagnose tag refuses without git: no_git; outside a repository: not_a_repo" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, _) = run(
     ["diagnose", "tag", "--dir", scratch()],
     env=isolated([]),
@@ -214,6 +224,8 @@ async test "diagnose tag refuses without git: no_git; outside a repository: not_
 
 ///|
 async test "diagnose cleanup answers a clean tree once the tagged lines are gone" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repair_repo([("app.js", "console.log('hi')\n")])
   let env = path_with([])
   let (code, out, _) = run(["diagnose", "cleanup", "--dir", dir], env~)
@@ -224,6 +236,8 @@ async test "diagnose cleanup answers a clean tree once the tagged lines are gone
 
 ///|
 async test "diagnose cleanup refuses leftovers of a recorded tag and the generic prefix, untracked too: found, exit 8, deleting none" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repair_repo([("app.js", "console.log('hi')\n")])
   let env = path_with([])
   let (_, out, _) = run(["diagnose", "tag", "--dir", dir, "--write"], env~)
@@ -253,6 +267,8 @@ async test "diagnose cleanup refuses leftovers of a recorded tag and the generic
 
 ///|
 async test "diagnose mutation answers the diff against a pristine copy and against a ref" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repair_repo([("cart.js", "return total\n")])
   let env = path_with([])
   put(dir, "cart.pristine.js", "return total\n")
@@ -277,6 +293,8 @@ async test "diagnose mutation answers the diff against a pristine copy and again
 
 ///|
 async test "diagnose mutation refuses an empty diff: the mutation never landed, empty_change, exit 7" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repair_repo([("cart.js", "return total\n")])
   let env = path_with([])
   put(dir, "cart.pristine.js", "return total\n")
@@ -315,6 +333,8 @@ async test "diagnose mutation refuses an empty diff: the mutation never landed, 
 
 ///|
 async test "tickets mark answers the status set, the board after, and an undo that takes it back" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "tickets.json", tickets)
   let file = dir + "/tickets.json"
@@ -350,6 +370,8 @@ async test "tickets mark answers the status set, the board after, and an undo th
 
 ///|
 async test "tickets mark refuses an id the list lacks: no_such_id, exit 5; stdin: needs_file; a bad status: usage" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "tickets.json", tickets)
   let file = dir + "/tickets.json"
@@ -372,6 +394,8 @@ async test "tickets mark refuses an id the list lacks: no_such_id, exit 5; stdin
 
 ///|
 async test "integration branch answers the branch made from origin/HEAD, previewed first" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repair_repo([("a.txt", "a\n")])
   let env = path_with([])
   let (code, out, err) = run(
@@ -395,6 +419,8 @@ async test "integration branch answers the branch made from origin/HEAD, preview
 
 ///|
 async test "integration branch refuses an existing branch: conflict; no origin/HEAD: not_configured; no git: no_git" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repair_repo([("a.txt", "a\n")])
   let env = path_with([])
   let (code, out, _) = run(
@@ -423,6 +449,8 @@ async test "integration branch refuses an existing branch: conflict; no origin/H
 
 ///|
 async test "integration worktree answers create on the integration tip, check based or reset onto it, and remove of those it made" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repair_repo([("a.txt", "a\n")])
   let env = path_with([])
   git(dir, ["branch", "spec-12"]) |> ignore
@@ -485,6 +513,8 @@ async test "integration worktree answers create on the integration tip, check ba
 
 ///|
 async test "integration worktree refuses removing one with uncommitted changes: conflict, removing none; a second create: conflict" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repair_repo([("a.txt", "a\n")])
   let env = path_with([])
   git(dir, ["branch", "spec-12"]) |> ignore
@@ -528,6 +558,8 @@ async test "integration worktree refuses removing one with uncommitted changes: 
 
 ///|
 async test "integration merge answers a merge both ways: the tip into an implementer's branch, and its branch into the integration branch" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repair_repo([("a.txt", "a\n")])
   let env = path_with([])
   git(dir, ["branch", "spec-12"]) |> ignore
@@ -574,6 +606,8 @@ async test "integration merge answers a merge both ways: the tip into an impleme
 
 ///|
 async test "integration merge refuses a conflict and aborts it: conflict, exit 5, the tree as it was" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repair_repo([("a.txt", "a\n")])
   let env = path_with([])
   git(dir, ["switch", "-q", "-c", "spec-12-pay"]) |> ignore
@@ -606,6 +640,8 @@ async test "integration merge refuses a conflict and aborts it: conflict, exit 5
 
 ///|
 async test "integration pr answers the push and draft PR lines closing the spec and tickets, and the review comments and ready lines" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repair_repo([("a.txt", "a\n")])
   let env = path_with([])
   git(dir, ["switch", "-q", "-c", "spec-12"]) |> ignore
@@ -654,6 +690,8 @@ async test "integration pr answers the push and draft PR lines closing the spec 
 
 ///|
 async test "integration pr refuses a branch with no commit ahead: empty_change, exit 7; a host it cannot tell: not_configured" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repair_repo([("a.txt", "a\n")])
   let env = path_with([])
   git(dir, ["branch", "spec-12"]) |> ignore

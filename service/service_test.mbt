@@ -10,7 +10,7 @@ async fn handle(request : @core.Request) -> Json {
 
 ///|
 async fn scratch() -> String {
-  @fs.tmpdir(prefix="mattpocock-cli-service-")
+  @scratch.dir()
 }
 
 ///|
@@ -79,6 +79,8 @@ let tickets : String =
 
 ///|
 async test "a design tree is worked round by round, settled, reopened and refused" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   let file = dir + "/tree.json"
   put(dir, "tree.json", tree)
@@ -128,6 +130,8 @@ async test "a design tree is worked round by round, settled, reopened and refuse
 
 ///|
 async test "a tree's input faults are named at once" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(
     dir,
@@ -158,6 +162,8 @@ async test "a tree's input faults are named at once" {
 
 ///|
 async test "tickets are ordered, planned, written, removed and refused" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   let file = dir + "/t.json"
   put(dir, "t.json", tickets)
@@ -250,6 +256,8 @@ async test "tickets are ordered, planned, written, removed and refused" {
 
 ///|
 async test "a review is prepared from a repository's change, or refused" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   git(dir, ["init", "-q", "-b", "main"])
   put(dir, "README.md", "hi\n")
@@ -282,6 +290,8 @@ async test "a review is prepared from a repository's change, or refused" {
 
 ///|
 async test "a review with no spec found says to ask for one, and standards none" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   git(dir, ["init", "-q", "-b", "main"])
   put(dir, "a.txt", "a\n")
@@ -306,6 +316,8 @@ async test "a review with no spec found says to ask for one, and standards none"
 
 ///|
 async test "an upstream checkout is compared with the pin, or refused" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   git(dir, ["init", "-q", "-b", "main"])
   for file in @upstream.files {

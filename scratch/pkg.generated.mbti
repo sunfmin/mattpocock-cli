@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "mattpocock-cli/scratch"
+
+// Values
+pub async fn dir() -> String
+
+pub fn hold() -> Unit
+
+pub async fn release() -> Unit nocancel
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

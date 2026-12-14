@@ -1,0 +1,12 @@
+// The tests' scratch directories, for the test packages alone: each test
+// that makes one holds the shared root, and the last to let go removes it,
+// pass or fail. No command imports it.
+import {
+  "mattpocock-cli/core",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+}
+
+import {
+  "moonbitlang/core/async/fs",
+} for "test"
