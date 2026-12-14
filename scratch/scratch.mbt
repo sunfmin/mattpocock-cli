@@ -54,8 +54,18 @@ pub async fn dir() -> String {
     Some(dir) => dir
     None => {
       let dir = @fs.tmpdir(prefix="\{@core.binary}-test-")
-      root.val = Some(dir)
-      dir
+      // Another test may have made the root while this one waited: keep
+      // theirs, so no root is made twice and orphaned.
+      match root.val {
+        Some(theirs) => {
+          @fs.remove(dir, recursive=true, allow_missing=true)
+          theirs
+        }
+        None => {
+          root.val = Some(dir)
+          dir
+        }
+      }
     }
   }
   made.val += 1
