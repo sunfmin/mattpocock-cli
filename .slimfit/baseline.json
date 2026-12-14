@@ -1,16 +1,24 @@
 {
   "suites": {
     "moonbit": {
-      "prod_lines": 23206,
-      "test_lines": 6746,
-      "tests": 251,
+      "prod_lines": 23249,
+      "test_lines": 7205,
+      "tests": 253,
       "failures": 0,
       "test_seconds": 3.053,
-      "covered_lines": 1718,
+      "covered_lines": 1736,
       "uncovered_lines": 195
     }
   },
-  "loosened": [],
+  "loosened": [
+    {
+      "suite": "moonbit",
+      "metric": "survived_mutants",
+      "from": 0.0,
+      "to": 1.0,
+      "reason": "scratch/scratch.mbt:61 recursive=true->false in dir is equivalent: the losing allocator removes a directory @fs.tmpdir made a moment before, still empty, and @fs.remove without recursive removes an empty directory (remove_aux recurses only on NotEmpty); no input tells the two apart."
+    }
+  ],
   "kept": [],
   "kept_files": [
     {
@@ -49,14 +57,6 @@
     },
     {
       "suite": "moonbit",
-      "file": "service/project.mbt",
-      "start": 4,
-      "end": 1050,
-      "hash": "c3075be80c365b61",
-      "reason": "run through the built program by cmd/main/project_wbtest.mbt (24 tests: docs links/urls/coverage/crosslinks/examples, pm detect/add, deepmodules install/scaffold/prove, precommit setup/verify, e.g. \"pm detect answers the manager the lockfiles pick, npm when none, and flags several\"), which assert each answer, write and refusal"
-    },
-    {
-      "suite": "moonbit",
       "file": "service/repair.mbt",
       "start": 4,
       "end": 939,
@@ -86,6 +86,12 @@
       "mutant": "inventory/topics.mbt: replace name.has_suffix(\".yaml\") || name.has_suffix(\".yml\") with false in supporting_text [m-09b7b3a763912915]",
       "hash": "b16ad01bb65fa7a5",
       "reason": "equivalent: supporting_text is private and only reached with the pinned upstream supporting files, agents/ aside, and none of those ends in .yaml or .yml, so no input tells the mutant from the original"
+    },
+    {
+      "suite": "moonbit",
+      "mutant": "service/world.mbt: replace true with false in in_tmpdir [m-69fd53e0b3955ace]",
+      "hash": "893f69353f136a13",
+      "reason": "Equivalent: the remove is wrapped in catch { _ => () }, so the NotFound that allow_missing=false would raise on a directory the body already removed is swallowed either way; no input tells the two apart."
     }
   ],
   "kept_levels": [
@@ -104,8 +110,8 @@
   ],
   "measured": {
     "moonbit": {
-      "uncovered_lines": 6574,
-      "test_seconds": 20.051
+      "uncovered_lines": 6571,
+      "test_seconds": 18.744
     }
   }
 }

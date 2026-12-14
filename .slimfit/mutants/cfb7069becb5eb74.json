@@ -1,0 +1,34 @@
+{
+  "tree": "542717296dd5344f8ed70a00ce962e43b48a203a+b4f8fda91300b50b",
+  "picker": "codex:01a27449-c04b-7e01-975d-2e24354ac775:default",
+  "author": "claude-code:181c2758-96aa-5ae2-8c96-72e7b2ee3da9:opus",
+  "picks": {
+    "moonbit": [
+      {
+        "name": "scratch/scratch.mbt:34:8: replace holders.val > 0 with false in release [m-a43a4446569f3a09]",
+        "why": "The scratch test checks cleanup after a final release, so it may miss an early release deleting files another holder still needs.",
+        "outcome": "killed",
+        "first_outcome": "killed"
+      },
+      {
+        "name": "scratch/scratch.mbt:61:37: replace true with false in dir [m-f854b27efefe9b2a]",
+        "why": "The concurrent test checks only roots returned to callers, so it may miss a temporary root abandoned by the losing allocator.",
+        "outcome": "survived",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "service/world.mbt:91:36: replace true with false in in_tmpdir [m-124648b0073e04e0]",
+        "why": "Cleanup errors are swallowed, so a command can return the expected result while a populated temporary directory remains.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "service/author.mbt:309:8: replace !write with false in author_capture_tree [m-ad5a72501397b193]",
+        "why": "A preview can return the expected tree while leaving new objects in the repository’s Git object store.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      }
+    ]
+  },
+  "added_lines": 82
+}

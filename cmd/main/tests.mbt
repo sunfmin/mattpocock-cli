@@ -183,6 +183,7 @@ let test_names : Array[String] = [
   "a design tree is worked round by round, settled, reopened and refused", "a tree's input faults are named at once",
   "tickets are ordered, planned, written, removed and refused", "a review is prepared from a repository's change, or refused",
   "a review with no spec found says to ask for one, and standards none", "an upstream checkout is compared with the pin, or refused",
-  "doctor and coverage answer in process", "a blob id is git's: `git hash-object` of the same text",
-  "every pinned file is the text its blob id names", "lexical orders as a dictionary does, not shortest first",
+  "doctor and coverage answer in process", "in_tmpdir removes its directory with what the body left in it",
+  "a blob id is git's: `git hash-object` of the same text", "every pinned file is the text its blob id names",
+  "lexical orders as a dictionary does, not shortest first",
 ]
