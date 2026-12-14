@@ -6,4 +6,4 @@ readme = "README.md"
 
 preferred_target = "native"
 
-description = "An unofficial CLI for agents working with Matt Pocock's skills for design interviews, ticket planning and code review."
+description = "Runs Matt Pocock's skills as steps: design-tree grilling, tickets, reviews"
