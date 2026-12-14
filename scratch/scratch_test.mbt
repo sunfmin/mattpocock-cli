@@ -10,7 +10,16 @@ async fn failing(made : Ref[String]) -> Unit {
 }
 
 ///|
-async test "a test that fails still removes its scratch directory and the root" {
+/// One test, as the tests of a process run at once and share the hold: a
+/// second test here would hold it while this one looks.
+async test "a directory outside a hold is refused, and a test that fails removes its own and the root" {
+  let refused = try {
+    @scratch.dir() |> ignore
+    false
+  } catch {
+    _ => true
+  }
+  assert_true(refused)
   let made : Ref[String] = { val: "", }
   let failed = try {
     failing(made)
@@ -26,15 +35,4 @@ async test "a test that fails still removes its scratch directory and the root" 
     None => fail("no root: \{made.val}")
   }
   assert_false(@fs.exists(root))
-}
-
-///|
-async test "a scratch directory made outside a hold is refused" {
-  let refused = try {
-    @scratch.dir() |> ignore
-    false
-  } catch {
-    _ => true
-  }
-  assert_true(refused)
 }
