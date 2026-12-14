@@ -75,7 +75,7 @@ async fn run(
 ///|
 /// A scratch directory of the test's own, holding nothing.
 async fn scratch() -> String {
-  @fs.tmpdir(prefix="mattpocock-cli-test-")
+  @scratch.dir()
 }
 
 ///|
@@ -201,6 +201,8 @@ let tickets : String =
 
 ///|
 async test "doctor answers no finding where git and every program a command runs are on PATH, exit 0" {
+  @scratch.hold()
+  defer @scratch.release()
   // bash is the system's, in /bin.
   let dirs = []
   for name in ["gh", "glab", "shellcheck", "jq", "claude", "npx", "pnpm", "npm"] {
@@ -213,6 +215,8 @@ async test "doctor answers no finding where git and every program a command runs
 
 ///|
 async test "doctor answers that git is missing from a PATH without it, exit 0" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, _) = run(["doctor"], env=isolated(["/nonexistent"]))
   assert_eq(code, 0)
   guard field(out, "findings") is Array([Object(finding), .. rest]) else {
@@ -266,6 +270,8 @@ test "no help text holds a placeholder left unfilled" {
 
 ///|
 async test "help answers every upstream skill by its exact name, offline, with no HOME or PATH" {
+  @scratch.hold()
+  defer @scratch.release()
   let env = isolated(["/nonexistent"])
   for skill in @inventory.skills() {
     let (code, out, err) = run(["help", skill.name], env~)
@@ -313,6 +319,8 @@ async test "help refuses a topic there is not, naming the topics: usage, exit 2"
 
 ///|
 async test "grill next answers the frontier and the round, in the skill's format" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "tree.json", tree)
   let (code, out, err) = run(["grill", "next", dir + "/tree.json"])
@@ -340,6 +348,8 @@ async test "grill next answers the frontier and the round, in the skill's format
 
 ///|
 async test "grill next answers a tree read from stdin" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "tree.json", tree)
   let (code, out, _) = run(["grill", "next", "-"], stdin=dir + "/tree.json")
@@ -349,6 +359,8 @@ async test "grill next answers a tree read from stdin" {
 
 ///|
 async test "grill next answers done when every decision is settled, and names the unworded" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(
     dir, "done.json", "{\"kind\": \"mattpocock-cli.tree\", \"version\": 1, \"decisions\": [{\"id\": \"a\", \"title\": \"A\", \"answer\": \"yes\"}]}",
@@ -366,6 +378,8 @@ async test "grill next answers done when every decision is settled, and names th
 
 ///|
 async test "grill next refuses missing and duplicate ids and a cycle, every fault at once, exit 4" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(
     dir,
@@ -397,6 +411,8 @@ async test "grill next refuses missing and duplicate ids and a cycle, every faul
 
 ///|
 async test "grill next refuses an unknown kind, version or field, and a file not there" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(
     dir, "odd.json", "{\"kind\": \"mattpocock-cli.tickets\", \"version\": 2, \"decisions\": [{\"id\": \"a\", \"title\": \"A\", \"extra\": 1}]}",
@@ -415,6 +431,8 @@ async test "grill next refuses an unknown kind, version or field, and a file not
 
 ///|
 async test "grill settle answers its write and undo; run twice, the same file" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   let file = dir + "/tree.json"
   put(dir, "tree.json", tree)
@@ -448,6 +466,8 @@ async test "grill settle answers its write and undo; run twice, the same file" {
 
 ///|
 async test "grill settle answers a dry run and writes nothing" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "tree.json", tree)
   let (code, out, _) = run([
@@ -468,6 +488,8 @@ async test "grill settle answers a dry run and writes nothing" {
 
 ///|
 async test "grill settle refuses a decision off the frontier, an unknown id and stdin, writing nothing" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "tree.json", tree)
   let (code, out, _) = run([
@@ -512,6 +534,8 @@ async test "grill settle refuses a decision off the frontier, an unknown id and 
 
 ///|
 async test "grill reopen answers an open decision again" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "tree.json", tree)
   run(["grill", "settle", dir + "/tree.json", "--id", "auth", "--answer", "yes"])
@@ -530,6 +554,8 @@ async test "grill reopen answers an open decision again" {
 
 ///|
 async test "grill reopen refuses while a settled decision rests on it, exit 5" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "tree.json", tree)
   let file = dir + "/tree.json"
@@ -545,6 +571,8 @@ async test "grill reopen refuses while a settled decision rests on it, exit 5" {
 
 ///|
 async test "tickets ready answers what can start, apart from what is claimed or waiting" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "t.json", tickets)
   let (code, out, err) = run(["tickets", "ready", dir + "/t.json"])
@@ -563,6 +591,8 @@ async test "tickets ready answers what can start, apart from what is claimed or 
 
 ///|
 async test "tickets ready refuses a ticket status it does not know, exit 3" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(
     dir, "t.json", "{\"kind\": \"mattpocock-cli.tickets\", \"version\": 1, \"tickets\": [{\"id\": \"a\", \"title\": \"A\", \"status\": \"settled\"}]}",
@@ -574,6 +604,8 @@ async test "tickets ready refuses a ticket status it does not know, exit 3" {
 
 ///|
 async test "tickets plan answers the local files in dependency order, writing nothing" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "t.json", tickets)
   let (code, out, _) = run([
@@ -600,6 +632,8 @@ async test "tickets plan answers the local files in dependency order, writing no
 
 ///|
 async test "tickets plan refuses a ticket with no acceptance and a feature that is no slug" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(
     dir, "t.json", "{\"kind\": \"mattpocock-cli.tickets\", \"version\": 1, \"tickets\": [{\"id\": \"a\", \"title\": \"A\", \"what\": \"w\"}]}",
@@ -617,6 +651,8 @@ async test "tickets plan refuses a ticket with no acceptance and a feature that 
 
 ///|
 async test "tickets write answers the files it wrote; run again, it writes nothing" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "t.json", tickets)
   let args = [
@@ -651,6 +687,8 @@ async test "tickets write answers the files it wrote; run again, it writes nothi
 
 ///|
 async test "tickets write refuses to overwrite a file with other text, writing nothing" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "t.json", tickets)
   put(dir, ".scratch/carts/issues/02-pay-for-a-cart.md", "mine\n")
@@ -674,6 +712,8 @@ async test "tickets write refuses to overwrite a file with other text, writing n
 
 ///|
 async test "tickets remove answers a dry run, removing nothing" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "t.json", tickets)
   run(["tickets", "write", dir + "/t.json", "--feature", "carts", "--dir", dir])
@@ -695,6 +735,8 @@ async test "tickets remove answers a dry run, removing nothing" {
 
 ///|
 async test "tickets remove refuses a file edited since, removing nothing" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "t.json", tickets)
   run(["tickets", "write", dir + "/t.json", "--feature", "carts", "--dir", dir])
@@ -716,6 +758,8 @@ async test "tickets remove refuses a file edited since, removing nothing" {
 
 ///|
 async test "review prepare answers a change of untracked files alone, with only git on PATH" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repo([("README.md", "hi\n"), ("CONTRIBUTING.md", "Use tabs.\n")])
   git(dir, ["checkout", "-q", "-b", "feature/cart-totals"]) |> ignore
   put(dir, "docs/cart-totals.md", "Spec: totals.\n")
@@ -742,6 +786,8 @@ async test "review prepare answers a change of untracked files alone, with only 
 
 ///|
 async test "review prepare answers commits since the fixed point and their issue references" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repo([("a.txt", "one\n")])
   put(dir, "a.txt", "two\n")
   put(dir, "b.bin", "\u{0}\u{1}")
@@ -770,6 +816,8 @@ async test "review prepare answers commits since the fixed point and their issue
 
 ///|
 async test "review prepare refuses a bad ref, an empty change, no repository and no git" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repo([("a.txt", "one\n")])
   let (code, out, _) = run([
     "review", "prepare", "--base", "nosuch", "--dir", dir,
@@ -806,6 +854,8 @@ async fn pinned_checkout() -> String {
 
 ///|
 async test "upstream diff answers the same for a checkout of the pin" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = pinned_checkout()
   let (code, out, err) = run(
     ["upstream", "diff", "--checkout", dir],
@@ -818,6 +868,8 @@ async test "upstream diff answers the same for a checkout of the pin" {
 
 ///|
 async test "upstream diff answers additions, edits of references and scripts, and removals" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = pinned_checkout()
   put(dir, "skills/engineering/tdd/mocking.md", "Mock less.\n")
   put(
@@ -852,6 +904,8 @@ async test "upstream diff answers additions, edits of references and scripts, an
 
 ///|
 async test "upstream diff refuses a revision the checkout lacks, and no git" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repo([("x", "y\n")])
   let (code, out, _) = run([
     "upstream", "diff", "--checkout", dir, "--rev", "nosuch",
@@ -868,6 +922,8 @@ async test "upstream diff refuses a revision the checkout lacks, and no git" {
 
 ///|
 async test "coverage answers every pinned skill audited, each command it runs tested, exit 0" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, err) = run(["coverage"], env=isolated(["/nonexistent"]))
   assert_eq((code, err), (0, ""))
   assert_false(out.contains("\"faults\""), msg=out)
@@ -903,6 +959,8 @@ async test "coverage refuses the inventory a test it names does not hold: covera
 
 ///|
 async test "the test names the binary carries are the suite's as its sources hold them" {
+  @scratch.hold()
+  defer @scratch.release()
   // `coverage` names the tests cmd/main/tests.mbt lists: never a stale list.
   // The fix: scripts/test-list.sh.
   // The script lists the sources git knows. A copy of the module that is no

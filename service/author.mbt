@@ -304,27 +304,17 @@ async fn author_capture_tree(
   objects : String,
   write : Bool,
 ) -> String {
-  let scratch = @fs.tmpdir(prefix="mattpocock-cli-capture-")
-  let env : Map[String, String] = { "GIT_INDEX_FILE": scratch + "/index" }
-  if !write {
-    env["GIT_OBJECT_DIRECTORY"] = scratch + "/objects"
-    env["GIT_ALTERNATE_OBJECT_DIRECTORIES"] = objects
-  }
-  let made = try {
+  in_tmpdir("capture", scratch => {
+    let env : Map[String, String] = { "GIT_INDEX_FILE": scratch + "/index" }
+    if !write {
+      env["GIT_OBJECT_DIRECTORY"] = scratch + "/objects"
+      env["GIT_ALTERNATE_OBJECT_DIRECTORIES"] = objects
+    }
     @fs.mkdir(scratch + "/objects", recursive=true, allow_existing=true)
     git_out(dir, ["read-tree", base], env~) |> ignore
     git_out(dir, ["add", "-f", "--"] + paths, env~) |> ignore
-    Ok(git_out(dir, ["write-tree"], env~).trim(chars="\n ").to_owned())
-  } catch {
-    e => Err(e)
-  }
-  @fs.remove(scratch, recursive=true, allow_missing=true) catch {
-    _ => ()
-  }
-  match made {
-    Ok(tree) => tree
-    Err(e) => raise e
-  }
+    git_out(dir, ["write-tree"], env~).trim(chars="\n ").to_owned()
+  })
 }
 
 ///|

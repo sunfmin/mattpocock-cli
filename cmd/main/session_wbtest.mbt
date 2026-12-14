@@ -50,6 +50,8 @@ fn session_two() -> Array[(String, String)] {
 
 ///|
 async test "session find answers the directory's session logs with their spans, the current one picked" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   let env = session_home(dir, session_two())
   let (code, out, err) = run(["session", "find", "--dir", dir], env~)
@@ -79,6 +81,8 @@ async test "session find answers the directory's session logs with their spans, 
 
 ///|
 async test "session find refuses a directory with no logs, an id or date that picks none, and a bad date" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   let (code, out, _) = run(["session", "find", "--dir", dir], env=isolated([]))
   assert_eq(code, 5)
@@ -160,6 +164,8 @@ fn session_tools() -> String {
 
 ///|
 async test "session costs answers the tool calls ranked by result size, grouped by tool, with estimated tokens" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   let env = session_home(dir, [("s1.jsonl", session_tools())])
   let (code, out, err) = run(
@@ -189,6 +195,8 @@ async test "session costs answers the tool calls ranked by result size, grouped 
 
 ///|
 async test "session costs refuses a log that is not there and a top that is no number" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, _) = run(
     ["session", "costs", "--file", scratch() + "/none.jsonl"],
     env=isolated([]),
@@ -225,6 +233,8 @@ async fn checks_repo() -> String {
 
 ///|
 async test "checks inventory answers the check scripts, hooks and CI jobs, and no guardrail where none runs a check" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = checks_repo()
   let (code, out, err) = run(["checks", "inventory", "--dir", dir])
   assert_eq((code, err), (0, ""), msg=out)
@@ -266,6 +276,8 @@ async test "checks inventory answers the check scripts, hooks and CI jobs, and n
 
 ///|
 async test "checks inventory refuses a package.json that is not JSON, and a dir that is none" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "package.json", "{\"scripts\": ")
   let (code, out, _) = run(["checks", "inventory", "--dir", dir])
@@ -299,6 +311,8 @@ async fn checks_pnpm() -> String {
 
 ///|
 async test "checks run answers a typecheck that passes and a single test file that fails as expected" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = checks_repo()
   let pnpm = checks_pnpm()
   let env = path_with([pnpm])
@@ -333,6 +347,8 @@ async test "checks run answers a typecheck that passes and a single test file th
 
 ///|
 async test "checks run refuses a test that passes when it should fail, a failing check, no package manager, and no such check" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = checks_repo()
   let env = path_with([checks_pnpm()])
   let (code, out, _) = run(
@@ -371,6 +387,8 @@ async test "checks run refuses a test that passes when it should fail, a failing
 
 ///|
 async test "steering measure answers the sizes of the repo and global steering files, flagging long coding standards" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "CLAUDE.md", "# Repo\n\nSee docs.\n")
   put(dir, "CODING_STANDARDS.md", "- rule\n".repeat(1001))
@@ -407,6 +425,8 @@ async test "steering measure answers the sizes of the repo and global steering f
 
 ///|
 async test "steering measure refuses a dir that is none: unreadable, exit 6" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, _) = run([
     "steering",
     "measure",
@@ -419,6 +439,8 @@ async test "steering measure refuses a dir that is none: unreadable, exit 6" {
 
 ///|
 async test "steering pointer answers the line appended to CLAUDE.md, else to an AGENTS.md it creates, previewed first" {
+  @scratch.hold()
+  defer @scratch.release()
   let line = "Packages are deep modules: see [src/packages/README.md](./src/packages/README.md) before adding or importing one."
   let dir = scratch()
   let (code, out, _) = run(["steering", "pointer", "--dir", dir, "--line", line])
@@ -443,6 +465,8 @@ async test "steering pointer answers the line appended to CLAUDE.md, else to an 
 
 ///|
 async test "steering pointer refuses a line already there, and no line" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "AGENTS.md", "# Agents\n\nSee docs/README.md first.\n")
   let (code, out, _) = run([
@@ -461,6 +485,8 @@ async test "steering pointer refuses a line already there, and no line" {
 
 ///|
 async test "handoff assemble answers the summary stamped and written to TMPDIR, its suggested skills kept or appended" {
+  @scratch.hold()
+  defer @scratch.release()
   let env = isolated([])
   let tmp = scratch()
   env["TMPDIR"] = tmp
@@ -508,6 +534,8 @@ async test "handoff assemble answers the summary stamped and written to TMPDIR, 
 
 ///|
 async test "handoff assemble refuses a summary whose suggested skills are empty or missing: invalid, exit 3" {
+  @scratch.hold()
+  defer @scratch.release()
   let env = isolated([])
   env["TMPDIR"] = scratch()
   let (code, out, _) = run(
@@ -535,6 +563,8 @@ async fn handoff_claude() -> String {
 
 ///|
 async test "handoff launch answers the command it runs, and runs claude only with --write, the file one argument" {
+  @scratch.hold()
+  defer @scratch.release()
   let claude = handoff_claude()
   let env = path_with([claude])
   let file = file_of("Fix `login` for $HOME users.\n")
@@ -572,6 +602,8 @@ async test "handoff launch answers the command it runs, and runs claude only wit
 
 ///|
 async test "handoff launch refuses without a name, without claude on PATH, and when claude fails" {
+  @scratch.hold()
+  defer @scratch.release()
   let file = file_of("Next steps.\n")
   let (code, out, _) = run(
     ["handoff", "launch", "--file", file],
@@ -604,6 +636,8 @@ let questionnaire_spec : String =
 
 ///|
 async test "questionnaire assemble answers the template rendered to to-questionnaire-<slug>.md, previewed first" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   let spec = file_of(questionnaire_spec)
   let (code, out, err) = run([
@@ -672,6 +706,8 @@ async test "questionnaire assemble answers the template rendered to to-questionn
 
 ///|
 async test "questionnaire assemble refuses a compound question, a spec missing fields, and a file with other text" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   let compound = questionnaire_spec.replace(
     old="Which region serves most users?",
@@ -701,6 +737,8 @@ async test "questionnaire assemble refuses a compound question, a spec missing f
 
 ///|
 async test "wizard scaffold answers the template copied with one empty stage, its library untouched, no secret handled" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   let to = dir + "/scripts/setup.sh"
   let (code, out, err) = run([
@@ -730,6 +768,8 @@ async test "wizard scaffold answers the template copied with one empty stage, it
 
 ///|
 async test "wizard scaffold refuses a target that is there, and no target" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "setup.sh", "echo mine\n")
   let (code, out, _) = run([
@@ -758,6 +798,8 @@ async fn wizard_script() -> String {
 
 ///|
 async test "wizard check answers bash -n, shellcheck absent or clean, the library and stage count, and chmod +x with --write" {
+  @scratch.hold()
+  defer @scratch.release()
   let file = wizard_script()
   let (code, out, err) = run(
     ["wizard", "check", "--file", file],
@@ -784,6 +826,8 @@ async test "wizard check answers bash -n, shellcheck absent or clean, the librar
 
 ///|
 async test "wizard check refuses an edited library, a wrong stage count, a syntax error, shellcheck's findings, and no bash" {
+  @scratch.hold()
+  defer @scratch.release()
   let file = wizard_script()
   let text = @fs.read_text(file)
   put(
@@ -848,6 +892,8 @@ async fn wiki_clean() -> String {
 
 ///|
 async test "wiki lint answers a wiki whose index links every page, with no orphan, broken link or undated claim" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, err) = run(["wiki", "lint", "--dir", wiki_clean()])
   assert_eq((code, err), (0, ""), msg=out)
   assert_eq(@json.parse(out), {
@@ -862,6 +908,8 @@ async test "wiki lint answers a wiki whose index links every page, with no orpha
 
 ///|
 async test "wiki lint refuses pages missing from the index, orphans, broken links and undated claims: found, exit 8" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = wiki_clean()
   put(
     dir, "loose.md", "# Loose\n\nThe `login` handler currently retries twice. It is fine now.\nThe cache `ttl` is\nten minutes. On 2026-11-01 the `ttl` is five. See [gone](gone.md).\n",

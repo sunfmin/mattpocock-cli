@@ -24,6 +24,8 @@ let shop : String =
 
 ///|
 async test "context find answers a map's contexts and the ADRs with their titles, ranked by area" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(
     dir, "GLOSSARY-MAP.md", "# Glossary Map\n\n## Contexts\n\n- [Ordering](./src/ordering/GLOSSARY.md): takes orders\n- [Billing](./src/billing/GLOSSARY.md): invoices\n",
@@ -79,6 +81,8 @@ async test "context find refuses a verb it does not have: usage, exit 2" {
 
 ///|
 async test "vocab check answers a text in the canonical terms with no hit" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "GLOSSARY.md", shop)
   let (code, out, err) = run([
@@ -90,6 +94,8 @@ async test "vocab check answers a text in the canonical terms with no hit" {
 
 ///|
 async test "vocab check refuses the avoided words and a miscased term, every hit at once: found, exit 8" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "GLOSSARY.md", shop)
   let text = file_of(
@@ -115,6 +121,8 @@ async test "vocab check refuses the avoided words and a miscased term, every hit
 
 ///|
 async test "glossary add answers a term created lazily, bolds other terms, replaces in place" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   let (code, out, _) = run([
     "glossary", "add", "--dir", dir, "--term", "Order", "--definition", "A purchase.",
@@ -145,6 +153,8 @@ async test "glossary add answers a term created lazily, bolds other terms, repla
 
 ///|
 async test "glossary add refuses a definition past two sentences and another spelling, writing nothing" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "GLOSSARY.md", shop)
   let (code, out, _) = run([
@@ -168,6 +178,8 @@ async test "glossary add refuses a definition past two sentences and another spe
 
 ///|
 async test "glossary check answers a glossary as the format writes it" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "GLOSSARY.md", shop)
   let (code, out, err) = run(["glossary", "check", "--dir", dir])
@@ -177,6 +189,8 @@ async test "glossary check answers a glossary as the format writes it" {
 
 ///|
 async test "glossary check refuses each fault of the format: found, exit 8" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(
     dir, "GLOSSARY.md", "# A\n# B\n\n**Order**:\nOne. Two. Three.\n_Avoid_ purchase\n\n**order**:\nA **Ghost**.\n",
@@ -206,6 +220,8 @@ async test "glossary check refuses each fault of the format: found, exit 8" {
 
 ///|
 async test "record new answers the next number, an ADR's title and a lesson's html" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "docs/adr/0007-old.md", "# Old\n")
   let body = file_of("We chose Postgres.\n")
@@ -234,6 +250,8 @@ async test "record new answers the next number, an ADR's title and a lesson's ht
 
 ///|
 async test "record new refuses a slug already used and one not in dash-case" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "learning-records/0001-closures.md", "# Closures\n")
   let (code, out, _) = run(
@@ -258,6 +276,8 @@ async test "record new refuses a slug already used and one not in dash-case" {
 
 ///|
 async test "record supersede answers the old record's status set, deleting nothing" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "learning-records/0001-closures.md", "# Closures\n\nOld view.\n")
   put(dir, "learning-records/0002-closures-again.md", "# Closures, again\n")
@@ -279,6 +299,8 @@ async test "record supersede answers the old record's status set, deleting nothi
 
 ///|
 async test "record supersede refuses a new record that does not exist: no_such_id, exit 5" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "learning-records/0001-closures.md", "# Closures\n")
   let (code, out, _) = run([

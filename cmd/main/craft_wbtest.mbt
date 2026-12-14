@@ -1,5 +1,7 @@
 ///|
 async test "guardrails install answers the hook and its entry, writes them once, keeping other settings" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(
     dir, ".claude/settings.json", "{\"model\": \"opus\", \"hooks\": {\"Stop\": []}}\n",
@@ -59,6 +61,8 @@ async test "guardrails install answers the hook and its entry, writes them once,
 
 ///|
 async test "guardrails install refuses a settings file that is not JSON, and no scope" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, ".claude/settings.json", "{ not json")
   let (code, out, _) = run([
@@ -86,6 +90,8 @@ async test "guardrails install refuses a settings file that is not JSON, and no 
 
 ///|
 async test "guardrails verify answers the hook blocked a push, with jq on PATH" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   let (code, _, _) = run([
     "guardrails", "install", "--scope", "project", "--dir", dir, "--write",
@@ -105,6 +111,8 @@ async test "guardrails verify answers the hook blocked a push, with jq on PATH" 
 
 ///|
 async test "guardrails verify refuses without jq, without a script, and a script that lets a push through" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   let (code, out, _) = run([
     "guardrails", "verify", "--scope", "project", "--dir", dir,
@@ -147,6 +155,8 @@ let craft_user_test : String =
 
 ///|
 async test "shoehorn find answers the test files' lines with an as assertion" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "src/user.test.ts", craft_user_test)
   put(dir, "src/user.ts", "export const a = b as Request;\n")
@@ -161,6 +171,8 @@ async test "shoehorn find answers the test files' lines with an as assertion" {
 
 ///|
 async test "shoehorn find refuses a dir that is no directory: unreadable, exit 6" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, _) = run(["shoehorn", "find", "--dir", scratch() + "/nothing"])
   assert_eq(code, 6)
   assert_eq(codes(out), ["unreadable"])
@@ -168,6 +180,8 @@ async test "shoehorn find refuses a dir that is no directory: unreadable, exit 6
 
 ///|
 async test "shoehorn migrate answers fromPartial and fromAny rewrites and the import, then writes them" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "src/user.test.ts", craft_user_test)
   let (code, out, err) = run(["shoehorn", "migrate", "--dir", dir])
@@ -212,6 +226,8 @@ async test "shoehorn migrate answers fromPartial and fromAny rewrites and the im
 
 ///|
 async test "shoehorn migrate refuses a production file: test code only" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "src/user.ts", "export const a = b as Request;\n")
   let (code, out, _) = run([
@@ -231,6 +247,8 @@ let craft_plan : String =
 
 ///|
 async test "exercises scaffold answers the stub readmes of a plan, writes and commits them" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repo([("README.md", "# Course\n")])
   let plan = file_of(craft_plan)
   let (code, out, err) = run([
@@ -277,6 +295,8 @@ async test "exercises scaffold answers the stub readmes of a plan, writes and co
 
 ///|
 async test "exercises scaffold refuses names not in dash-case, numbers out of sequence and .gitkeep" {
+  @scratch.hold()
+  defer @scratch.release()
   let plan = file_of(
     (
       #|{"sections": [{"number": 1, "name": "Retrieval", "exercises": [
@@ -319,6 +339,8 @@ async fn craft_pnpm(
 
 ///|
 async test "exercises lint answers a pass, and a failure by rule" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   let (code, out, err) = run(
     ["exercises", "lint", "--dir", dir],
@@ -347,6 +369,8 @@ async test "exercises lint answers a pass, and a failure by rule" {
 
 ///|
 async test "exercises lint refuses without pnpm: no_program, exit 7" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, _) = run(
     ["exercises", "lint", "--dir", scratch()],
     env=path_with([]),
@@ -357,6 +381,8 @@ async test "exercises lint refuses without pnpm: no_program, exit 7" {
 
 ///|
 async test "exercises renumber answers the git mv lines, shifts the siblings, then lints" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repo([
     ("exercises/01-retrieval/01.01-intro/explainer/readme.md", "# I\n"),
     ("exercises/01-retrieval/01.02-bm25/explainer/readme.md", "# B\n"),
@@ -405,6 +431,8 @@ async test "exercises renumber answers the git mv lines, shifts the siblings, th
 
 ///|
 async test "exercises renumber refuses a taken number without --shift, and no exercise" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repo([
     ("exercises/01-retrieval/01.01-intro/explainer/readme.md", "# I\n"),
     ("exercises/01-retrieval/01.02-bm25/explainer/readme.md", "# B\n"),
@@ -431,6 +459,8 @@ async fn craft_listing(dir : String) -> Array[String] {
 
 ///|
 async test "teach status answers the workspace paths, the next numbers and the assets" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "MISSION.md", "# Mission\n\n## Why\n\nTo climb.\n")
   put(dir, "lessons/0001-knots.html", "<html></html>")
@@ -460,6 +490,8 @@ async test "teach status answers the workspace paths, the next numbers and the a
 
 ///|
 async test "teach status refuses a workspace that is no directory: unreadable" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, _) = run(["teach", "status", "--dir", scratch() + "/none"])
   assert_eq(code, 6)
   assert_eq(codes(out), ["unreadable"])
@@ -478,6 +510,8 @@ let craft_quiz : String =
 
 ///|
 async test "quiz check answers each question's counts and correct position" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, err) = run(["quiz", "check", file_of(craft_quiz)])
   assert_eq((code, err), (0, ""), msg=out)
   let questions = items(field(out, "questions"))
@@ -491,6 +525,8 @@ async test "quiz check answers each question's counts and correct position" {
 
 ///|
 async test "quiz check refuses the same correct position everywhere and unequal word counts" {
+  @scratch.hold()
+  defer @scratch.release()
   let same = craft_quiz.replace(
     old="<button class=\"opt\" data-option data-correct>Needless difficulty</button>\n  <button class=\"opt\" data-option>Spaced practice</button>",
     new="<button data-option>Spaced practice, done daily</button>\n  <button data-option data-correct>Needless difficulty</button>",
@@ -506,6 +542,8 @@ async test "quiz check refuses the same correct position everywhere and unequal 
 
 ///|
 async test "doc append answers the block appended, the title first, a separator between fragments" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   let file = dir + "/fragments.md"
   let args = ["doc", "append", "--file", file, "--separator=---"]
@@ -551,6 +589,8 @@ async test "doc append answers the block appended, the title first, a separator 
 
 ///|
 async test "doc append refuses the read-only pile, and nothing to append" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "pile.md", "raw\n")
   let (code, out, _) = run([
@@ -580,6 +620,8 @@ let craft_beats : String =
 
 ///|
 async test "ground check answers what is reachable and what a pick unlocks, and records landed blocks" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   let candidates = file_of(craft_beats)
   let (code, out, err) = run([
@@ -611,6 +653,8 @@ async test "ground check answers what is reachable and what a pick unlocks, and 
 
 ///|
 async test "ground check refuses to land a block leaning on an ungrounded concept" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, _) = run([
     "ground",
     "check",
@@ -644,6 +688,8 @@ let craft_factory : String =
 
 ///|
 async test "factory check answers a finished design" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, err) = run(["factory", "check", file_of(craft_factory)])
   assert_eq((code, err), (0, ""), msg=out)
   assert_eq(field(out, "finished"), true)
@@ -654,6 +700,8 @@ async test "factory check answers a finished design" {
 
 ///|
 async test "factory check refuses a design with gaps: found, every gap listed" {
+  @scratch.hold()
+  defer @scratch.release()
   let design = craft_factory
     .replace(old="\"Runner\": \"Actions runner\"", new="\"Runner\": \"none\"")
     .replace(old="\"labels it\", ", new="")
@@ -672,6 +720,8 @@ async test "factory check refuses a design with gaps: found, every gap listed" {
 
 ///|
 async test "skill check answers a skill's invocation and its context load" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(dir, "teach/SKILL.md", @core.pinned("productivity/teach/SKILL.md"))
   let (code, out, err) = run([
@@ -697,6 +747,8 @@ async test "skill check answers a skill's invocation and its context load" {
 
 ///|
 async test "skill check refuses a frontmatter that breaks its declared invocation" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   put(
     dir, "m/SKILL.md", "---\nname: m\ndescription: >\n  Use when the user says m.\n  Or n.\n---\n\nBody.\n",

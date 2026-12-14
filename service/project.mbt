@@ -296,16 +296,18 @@ async fn project_docs_examples(op : @core.Op, dir : String) -> Json {
   if examples.is_empty() {
     return Json::object(answer)
   }
-  let into = match op.value("into") {
-    "" => @fs.tmpdir(prefix="mattpocock-cli-docs-examples-")
+  let check_in = async fn(into : String) -> Ran {
+    let files = examples.map(e => absolute_path(join(into, e.file)))
+    project_check(check, examples, files, dir)
+  }
+  let ran = match op.value("into") {
+    "" => in_tmpdir("docs-examples", check_in)
     v => {
       let d = join(dir, v)
       @fs.mkdir(d, recursive=true, allow_existing=true)
-      d
+      check_in(d)
     }
   }
-  let files = examples.map(e => absolute_path(join(into, e.file)))
-  let ran = project_check(check, examples, files, dir)
   if ran.code == 127 {
     @core.refuse(
       NoProgram,

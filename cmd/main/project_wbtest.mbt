@@ -52,6 +52,8 @@ async fn project_site() -> String {
 
 ///|
 async test "docs links answers every link resolved, lessons' anchors among them" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = project_site()
   let (code, out, err) = run(["docs", "links", "--dir", dir])
   assert_eq((code, err), (0, ""), msg=out)
@@ -71,6 +73,8 @@ async test "docs links answers every link resolved, lessons' anchors among them"
 
 ///|
 async test "docs links refuses a link to no page and an anchor to no heading: found, exit 8" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = project_site()
   put(
     dir, "docs/learn/more.md", "# More\n\nSee [gone](./gone.md) and [stores](stores.md#nothing).\n\n```md\n[not a link](nowhere.md)\n```\n",
@@ -88,6 +92,8 @@ async test "docs links refuses a link to no page and an anchor to no heading: fo
 
 ///|
 async test "docs urls answers the regenerated list, writes it with --write, and passes a renamed heading with its alias" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = project_site()
   let (code, out, _) = run(["docs", "urls", "--dir", dir])
   assert_eq(code, 0, msg=out)
@@ -133,6 +139,8 @@ async test "docs urls answers the regenerated list, writes it with --write, and 
 
 ///|
 async test "docs urls refuses a page that left with no redirect and an anchor with no alias: found, exit 8, nothing written" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = project_site()
   let (code, _, _) = run(["docs", "urls", "--dir", dir, "--write"])
   assert_eq(code, 0)
@@ -162,6 +170,8 @@ async test "docs urls refuses a page that left with no redirect and an anchor wi
 
 ///|
 async test "docs coverage answers every export with an entry, the exports from the project's own lister" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = project_site()
   let bin = fake("list-exports", "printf 'createStore\\nuseStore\\n'")
   let (code, out, err) = run(
@@ -185,6 +195,8 @@ async test "docs coverage answers every export with an entry, the exports from t
 
 ///|
 async test "docs coverage refuses an export with no entry and an entry with no export, and a lister not on PATH" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = project_site()
   let (code, out, _) = run([
     "docs",
@@ -211,6 +223,8 @@ async test "docs coverage refuses an export with no entry and an entry with no e
 
 ///|
 async test "docs crosslinks answers every export mention linked and every entry linking Learn" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, err) = run(["docs", "crosslinks", "--dir", project_site()])
   assert_eq((code, err), (0, ""), msg=out)
   assert_eq(field(out, "entries"), 2)
@@ -219,6 +233,8 @@ async test "docs crosslinks answers every export mention linked and every entry 
 
 ///|
 async test "docs crosslinks refuses a bare export mention, a link to elsewhere and an entry with no Learn link: found, exit 8" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = project_site()
   put(
     dir, "docs/guides/share.md", "# Share\n\nPass `createStore` around, or [`useStore`](../learn/stores.md).\n",
@@ -238,6 +254,8 @@ async test "docs crosslinks refuses a bare export mention, a link to elsewhere a
 
 ///|
 async test "docs examples answers the blocks checked by the project's checker and those marked not code, its files removed after" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = project_site()
   let log = scratch() + "/args"
   let bin = fake(
@@ -267,6 +285,8 @@ async test "docs examples answers the blocks checked by the project's checker an
 
 ///|
 async test "docs examples refuses a block that does not check, an unmarked block, and a checker not on PATH" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = project_site()
   let bin = fake("tsc", "echo \"$1(2,7): error TS2304\"; exit 2")
   let (code, out, _) = run(
@@ -295,6 +315,8 @@ async test "docs examples refuses a block that does not check, an unmarked block
 
 ///|
 async test "pm detect answers the manager the lockfiles pick, npm when none, and flags several" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = scratch()
   let (code, out, _) = run(["pm", "detect", "--dir", dir])
   assert_eq(code, 0, msg=out)
@@ -317,6 +339,8 @@ async test "pm detect answers the manager the lockfiles pick, npm when none, and
 
 ///|
 async test "pm detect refuses an unknown manager and a directory that is not there" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, _) = run([
     "pm",
     "detect",
@@ -342,6 +366,8 @@ async fn project_js(manifest : String) -> String {
 
 ///|
 async test "pm add answers the install lines, skips what is present, and runs them with --write" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = project_js(
     "{\"name\": \"p\", \"devDependencies\": {\"prettier\": \"^3\"}}\n",
   )
@@ -377,6 +403,8 @@ async test "pm add answers the install lines, skips what is present, and runs th
 
 ///|
 async test "pm add refuses a project with no package.json, and a manager missing or failing" {
+  @scratch.hold()
+  defer @scratch.release()
   let (code, out, _) = run(["pm", "add", "--dir", scratch(), "--package", "x"])
   assert_eq(code, 5)
   assert_eq(codes(out), ["not_configured"])
@@ -418,6 +446,8 @@ let project_scripts : String =
 
 ///|
 async test "deepmodules install answers the config and the wired script, and writes them with --write" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = project_js(project_scripts)
   put(dir, "src/main.ts", "")
   put(dir, "pnpm-lock.yaml", "")
@@ -457,6 +487,8 @@ async test "deepmodules install answers the config and the wired script, and wri
 
 ///|
 async test "deepmodules install refuses an existing dependency-cruiser config: conflict, exit 5" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = project_js(project_scripts)
   put(dir, ".dependency-cruiser.js", "module.exports = {};\n")
   let (code, out, _) = run(["deepmodules", "install", "--dir", dir, "--write"])
@@ -470,6 +502,8 @@ async test "deepmodules install refuses an existing dependency-cruiser config: c
 
 ///|
 async test "deepmodules scaffold answers the example package and README, and points CLAUDE.md at it" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = project_js(project_scripts)
   put(dir, "CLAUDE.md", "# Project")
   let (code, out, _) = run([
@@ -502,6 +536,8 @@ async test "deepmodules scaffold answers the example package and README, and poi
 
 ///|
 async test "deepmodules scaffold refuses a scaffold file already there with other text: conflict, exit 5" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = project_js(project_scripts)
   put(dir, "packages/example/index.ts", "export {};\n")
   let (code, out, _) = run(["deepmodules", "scaffold", "--dir", dir, "--write"])
@@ -546,6 +582,8 @@ async fn project_cruiser(
 
 ///|
 async test "deepmodules prove answers a pass, a fail on the deep import, and a pass again, the test restored" {
+  @scratch.hold()
+  defer @scratch.release()
   let (dir, test_file) = project_proving()
   let original = text_of(dir, test_file)
   let (code, out, err) = run(
@@ -561,6 +599,8 @@ async test "deepmodules prove answers a pass, a fail on the deep import, and a p
 
 ///|
 async test "deepmodules prove refuses rules that do not bite, 0 modules cruised, no scaffold and no manager, the test always restored" {
+  @scratch.hold()
+  defer @scratch.release()
   let (dir, test_file) = project_proving()
   let original = text_of(dir, test_file)
   let (code, out, _) = run(
@@ -620,6 +660,8 @@ async fn project_npx(dir : String, lint~ : Int32 = 0) -> String {
 
 ///|
 async test "precommit setup answers the hook, lint-staged and Prettier files, runs husky init and commits with --write" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = repo([
     (
       "package.json",
@@ -677,6 +719,8 @@ async test "precommit setup answers the hook, lint-staged and Prettier files, ru
 
 ///|
 async test "precommit setup refuses a hook with other text, npx missing, and no package.json" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = project_js(project_scripts)
   put(dir, ".husky/pre-commit", "make lint\n")
   let (code, out, _) = run(["precommit", "setup", "--dir", dir, "--write"])
@@ -698,6 +742,8 @@ async test "precommit setup refuses a hook with other text, npx missing, and no 
 
 ///|
 async test "precommit verify answers each check passed after setup" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = project_js(project_scripts)
   let env = path_with([project_npx(dir)])
   let (code, out, _) = run(
@@ -714,6 +760,8 @@ async test "precommit verify answers each check passed after setup" {
 
 ///|
 async test "precommit verify refuses each missing piece, a failing lint-staged and a missing npx" {
+  @scratch.hold()
+  defer @scratch.release()
   let dir = project_js(project_scripts)
   let (code, out, _) = run(
     ["precommit", "verify", "--dir", dir],
