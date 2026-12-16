@@ -94,6 +94,14 @@
       "end": 802,
       "hash": "b7c384b849703d8e",
       "reason": "run through the built program by cmd/main/triage_wbtest.mbt (21 tests of triage, brief, paths, outofscope and map, e.g. \"triage queue answers three buckets oldest first, with external PRs tagged, from gh\", \"map record answers a decision, a cleared patch and a ruled-out ticket, locally and as gh lines\"), which assert its answers, writes and refusals against the gh and glab stand-ins"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/session.mbt",
+      "start": 4,
+      "end": 610,
+      "hash": "0f0a139862814274",
+      "reason": "run through the built program by cmd/main/session_wbtest.mbt (24 tests of session, checks, steering, handoff, questionnaire, wizard and wiki, e.g. \"checks run refuses a test that passes when it should fail, a failing check, no package manager, and no such check\", \"handoff launch answers the command it runs, and runs claude only with --write, the file one argument\"), which assert its answers, writes and refusals"
     }
   ],
   "kept_mutants": [
