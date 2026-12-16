@@ -44,6 +44,14 @@
       "commits_90d": 8,
       "commits_total": 8,
       "reason": "deep already: it is the manual (each command's help and arguments, as one table) and a main that parses argv into a Request for service's handle; its churn is new commands entering the table"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/service.mbt",
+      "prod_lines": 382,
+      "commits_90d": 8,
+      "commits_total": 8,
+      "reason": "deep now: one entry, handle, over every command, its refusals raised in one way and answered there alone; what is left is the I/O of doctor, grill, tickets, review and upstream over core's pure rules, and running git, finding a repository's top and resolving a commit are world.mbt's"
     }
   ],
   "kept_spans": [
