@@ -110,6 +110,14 @@
       "end": 641,
       "hash": "71bc89bd1ed46634",
       "reason": "run through the built program by cmd/main/domain_wbtest.mbt (12 tests, e.g. \"vocab check refuses the avoided words and a miscased term, every hit at once: found, exit 8\", \"glossary add answers a term created lazily, bolds other terms, replaces in place\", \"glossary check refuses each fault of the format: found, exit 8\", \"record supersede answers the old record's status set, deleting nothing\"), which assert the terms, hits, entries, faults and records these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/session.mbt",
+      "start": 35,
+      "end": 604,
+      "hash": "5a246b25e6f4b90a",
+      "reason": "run through the built program by cmd/main/session_wbtest.mbt (its session, steering, handoff and questionnaire tests, e.g. \"session costs answers the tool calls ranked by result size, grouped by tool, with estimated tokens\", \"handoff assemble refuses a summary whose suggested skills are empty or missing: invalid, exit 3\", \"questionnaire assemble refuses a compound question, a spec missing fields, and a file with other text\"), which assert the spans, costs, sizes and documents these lines decide"
     }
   ],
   "kept_mutants": [
