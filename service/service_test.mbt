@@ -339,6 +339,22 @@ async test "an upstream checkout is compared with the pin, or refused" {
     "ask-matt",
   ])
   assert_eq(codes(handle(Upstream(checkout=dir, rev="nope"))), ["bad_ref"])
+  // A commit whose tree is gone resolves, and cannot be listed.
+  let tree = @process.run(
+      "git",
+      ["-C", dir, "rev-parse", "HEAD^{tree}"],
+      stdout=Collect,
+    )
+    .stdout_text()
+    .trim()
+    .to_owned()
+  @fs.remove("\{dir}/.git/objects/\{tree[:2]}/\{tree[2:]}")
+  let unlisted = handle(Upstream(checkout=dir, rev="HEAD"))
+  assert_eq(codes(unlisted), ["bad_ref"])
+  assert_true(
+    unlisted.stringify().contains("`git ls-tree` refused"),
+    msg=unlisted.stringify(),
+  )
 }
 
 ///|

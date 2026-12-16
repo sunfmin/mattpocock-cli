@@ -1,12 +1,12 @@
 {
   "suites": {
     "moonbit": {
-      "prod_lines": 23249,
-      "test_lines": 7205,
-      "tests": 253,
+      "prod_lines": 23623,
+      "test_lines": 7339,
+      "tests": 257,
       "failures": 0,
       "test_seconds": 3.053,
-      "covered_lines": 1736,
+      "covered_lines": 1845,
       "uncovered_lines": 195
     }
   },
@@ -70,14 +70,6 @@
       "end": 1713,
       "hash": "0d6bfbb72f4ef4c0",
       "reason": "run through the built program by cmd/main/tracker_wbtest.mbt (14 tests, e.g. \"tracker read answers a GitHub PR with its diff, an issue with its blockers, and a local ticket\", \"tracker publish answers the gh lines of a batch, blockers first, under its parent, and writes a local file\"), which assert its answers and refusals against the gh stand-in"
-    },
-    {
-      "suite": "moonbit",
-      "file": "service/repair.mbt",
-      "start": 4,
-      "end": 939,
-      "hash": "32208b927628fc8f",
-      "reason": "run through the built program by cmd/main/repair_wbtest.mbt (20 tests, e.g. \"diagnose loop answers the template with its region and captured lines replaced, and parses the output back\", \"diagnose repeat answers each verdict, the rate, determinism and speed, saves the first red as the symptom and compares later runs\"), which assert its answers and refusals"
     },
     {
       "suite": "moonbit",
@@ -174,8 +166,8 @@
   ],
   "measured": {
     "moonbit": {
-      "uncovered_lines": 6571,
-      "test_seconds": 18.744
+      "uncovered_lines": 6622,
+      "test_seconds": 19.013
     }
   }
 }

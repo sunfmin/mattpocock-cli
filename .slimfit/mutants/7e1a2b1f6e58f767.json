@@ -1,0 +1,40 @@
+{
+  "tree": "8496826498979a560972b46676fd8d0405ea84fe+e68b41d178a14240",
+  "picker": "codex:01a27fde-3987-7a52-bade-bdeaece3d9e1:default",
+  "author": "claude-code:af1da731-e18d-527c-ad5a-a96d8ae2e58c:opus",
+  "picks": {
+    "moonbit": [
+      {
+        "name": "help/help.mbt:440:48: replace != with == in Help::arguments [m-963529eb5f03adfa]",
+        "why": "Help tests may check that options appear without checking that empty defaults are hidden and nonempty defaults are printed.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "help/request.mbt:419:8: replace !self.read.contains(key) with false in Fields::end [m-59b7f82a08f5e5b7]",
+        "why": "Valid request round trips still pass when the decoder silently accepts an extra key.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "help/request.mbt:534:34: replace || with && in field_faults [m-c6bc5000d842b49d]",
+        "why": "A duplicate-key test using only unscoped fields can miss that two fields scoped to the same verb are now accepted.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "service/repair.mbt:850:20: replace git_ran(top, [ \"rev-parse\", \"--verify\", \"--quiet\", \"origin/\" + base + \"^{commit}\", ]).code == 0 with false in integration_pr [m-daebe7a6d5779405]",
+        "why": "A PR fixture with only a local base can pass while the command ignores an existing remote-tracking base.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "service/service.mbt:402:6: replace ran.code != 0 with false in upstream [m-2112d1a236c0eb8f]",
+        "why": "An invalid revision fails during resolution, so it misses the refusal when resolution succeeds and the subsequent tree listing fails.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      }
+    ]
+  },
+  "added_lines": 602
+}
