@@ -1,22 +1,17 @@
 ///|
-/// Answers an op: the command its name picks, its refusal when it raises.
+/// Answers an op: the command its name picks, its report, or a refusal of
+/// what it raised that is none.
 async fn ops(op : @core.Op) -> @core.Answer {
-  let answered = Ok(op_json(op)) catch {
-    @core.Refuse(faults) => Err(faults)
+  @core.Answer::data(op_json(op)) catch {
+    @core.Refuse(_) as refused => raise refused
     @core.Report(json, faults) =>
-      return @core.Answer::data(json, faults=faults.iter().collect())
+      @core.Answer::data(json, faults=faults.iter().collect())
     e =>
-      Err([
-        {
-          code: Unreadable,
-          message: "`\{op.name()}` failed: \{e}",
-          fix: "read the message, fix what it names, and run the command again",
-        },
-      ])
-  }
-  match answered {
-    Ok(json) => @core.Answer::data(json)
-    Err(faults) => @core.Answer::faults(faults)
+      @core.refuse(
+        Unreadable,
+        "`\{op.name()}` failed: \{e}",
+        "read the message, fix what it names, and run the command again",
+      )
   }
 }
 

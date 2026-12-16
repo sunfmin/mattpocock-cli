@@ -35,15 +35,12 @@ async fn repair_common_dir(top : String) -> String {
 ///|
 /// The commit `rev` names in `dir`'s repository, refused `bad_ref`.
 async fn repair_commit(dir : String, rev : String, what : String) -> String {
-  let ran = git_ran(dir, ["rev-parse", "--verify", "--quiet", rev + "^{commit}"])
-  if ran.code != 0 {
-    @core.refuse(
-      BadRef,
-      "`\{rev}` does not resolve to a commit: \{what}",
-      "give a branch or commit the repository has; `git branch -a` lists them",
-    )
-  }
-  repair_trim(ran.out)
+  commit_of(
+    dir,
+    rev,
+    "`\{rev}` does not resolve to a commit: \{what}",
+    "give a branch or commit the repository has; `git branch -a` lists them",
+  )
 }
 
 ///|

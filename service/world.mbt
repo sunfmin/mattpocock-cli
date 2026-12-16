@@ -244,6 +244,22 @@ async fn repo_top(dir : String) -> String {
 }
 
 ///|
+/// The commit `rev` names in the repository at `dir`, refused `no_git`, or
+/// `bad_ref` with `message` and `fix`.
+async fn commit_of(
+  dir : String,
+  rev : String,
+  message : String,
+  fix : String,
+) -> String {
+  let ran = git_ran(dir, ["rev-parse", "--verify", "--quiet", rev + "^{commit}"])
+  if ran.code != 0 {
+    @core.refuse(BadRef, message, fix)
+  }
+  ran.out.trim(chars="\n ").to_owned()
+}
+
+///|
 /// The text each change's path holds now, checked against what the change
 /// was decided on; then, when `write`, the changes made. Refused, changing
 /// nothing, when a file to create is there with other text, or a file to

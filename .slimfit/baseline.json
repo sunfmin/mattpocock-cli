@@ -118,6 +118,14 @@
       "end": 604,
       "hash": "5a246b25e6f4b90a",
       "reason": "run through the built program by cmd/main/session_wbtest.mbt (its session, steering, handoff and questionnaire tests, e.g. \"session costs answers the tool calls ranked by result size, grouped by tool, with estimated tokens\", \"handoff assemble refuses a summary whose suggested skills are empty or missing: invalid, exit 3\", \"questionnaire assemble refuses a compound question, a spec missing fields, and a file with other text\"), which assert the spans, costs, sizes and documents these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/repair.mbt",
+      "start": 4,
+      "end": 912,
+      "hash": "af738dfd1d0977d7",
+      "reason": "run through the built program by cmd/main/repair_wbtest.mbt (20 tests, e.g. \"diagnose loop answers the template with its region and captured lines replaced, and parses the output back\", \"diagnose repeat answers each verdict, the rate, determinism and speed, saves the first red as the symptom and compares later runs\"), which assert its answers and refusals"
     }
   ],
   "kept_mutants": [

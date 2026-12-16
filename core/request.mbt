@@ -123,18 +123,13 @@ pub(all) enum Answer {
 ///|
 /// The answer when the arguments did not parse: `message` says why.
 pub fn Answer::usage(message : String) -> Answer {
-  Answer::refuse(
-    Usage,
-    message,
-    "run `\{binary} --help`, then the command with what it takes",
-  )
-}
-
-///|
-/// The answer refusing for `code`: `message` says what happened, `fix` what
-/// to do.
-pub fn Answer::refuse(code : Refusal, message : String, fix : String) -> Answer {
-  Refused(error=message, faults=[{ code, message, fix, }])
+  Answer::faults([
+    {
+      code: Usage,
+      message,
+      fix: "run `\{binary} --help`, then the command with what it takes",
+    },
+  ])
 }
 
 ///|
