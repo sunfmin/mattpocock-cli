@@ -704,6 +704,18 @@ async test "integration pr refuses a branch with no commit ahead: empty_change, 
   )
   assert_eq(code, 7)
   assert_eq(codes(out), ["empty_change"])
+  // Ahead of the local `main` alone: `origin/main`, which has it, is the base.
+  git(dir, ["switch", "-q", "spec-12"]) |> ignore
+  repair_commit_file(dir, "pay.txt", "pay\n")
+  git(dir, ["update-ref", "refs/remotes/origin/main", "spec-12"]) |> ignore
+  let (_, out, _) = run(
+    [
+      "integration", "pr", "open", "--branch", "spec-12", "--spec", "12", "--host",
+      "github", "--dir", dir,
+    ],
+    env~,
+  )
+  assert_eq(codes(out), ["empty_change"])
   let (code, out, _) = run(
     [
       "integration", "pr", "open", "--branch", "spec-12", "--spec", "12", "--dir",
