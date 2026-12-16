@@ -78,6 +78,14 @@
       "end": 709,
       "hash": "59d2b179fe00e60f",
       "reason": "run through the built program by cmd/main/craft_wbtest.mbt (27 tests: guardrails install/verify, shoehorn find/migrate, exercises scaffold/lint/renumber, teach status, quiz check, doc append, ground check, factory check, skill check), which assert each answer, write and refusal"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/project.mbt",
+      "start": 4,
+      "end": 1052,
+      "hash": "c0e35e42eb54e664",
+      "reason": "run through the built program by cmd/main/project_wbtest.mbt (24 tests of docs, pm, deepmodules and precommit, e.g. \"pm add answers the install lines, skips what is present, and runs them with --write\", \"deepmodules prove refuses rules that do not bite, 0 modules cruised, no scaffold and no manager, the test always restored\", \"precommit verify refuses each missing piece, a failing lint-staged and a missing npx\"), which assert its answers, writes and refusals"
     }
   ],
   "kept_mutants": [
