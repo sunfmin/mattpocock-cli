@@ -67,38 +67,6 @@ let doctor_programs : Array[(String, String)] = [
 ]
 
 ///|
-/// What a program printed and its exit code.
-priv struct Ran {
-  code : Int32
-  out : String
-  err : String
-}
-
-///|
-/// Runs `git -C <dir> <args>`, `env` set over the inherited environment;
-/// `Err` when git cannot be run at all.
-async fn git(
-  dir : String,
-  args : Array[String],
-  env~ : Map[String, String] = Map([]),
-) -> Result[Ran, String] {
-  try {
-    let ran = @process.run(
-      "git",
-      ["-C", dir] + args,
-      extra_env=env,
-      stdin=Empty,
-      stdout=Collect,
-      stderr=Collect,
-      accepted_exit_code=_ => true,
-    )
-    Ok({ code: ran.exit_code, out: ran.stdout_text(), err: ran.stderr_text(), })
-  } catch {
-    e => Err(e.to_string())
-  }
-}
-
-///|
 /// The refusal when git cannot be run.
 fn no_git(why : String) -> @core.Answer {
   @core.Answer::refuse(

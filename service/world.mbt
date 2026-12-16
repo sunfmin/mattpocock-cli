@@ -166,6 +166,57 @@ fn succeeded(ran : Ran, what : String) -> Ran raise {
 }
 
 ///|
+/// What a program printed and its exit code.
+priv struct Ran {
+  code : Int32
+  out : String
+  err : String
+}
+
+///|
+/// Runs `git -C <dir> <args>`, `env` set over the inherited environment;
+/// `Err` when git cannot be run at all.
+async fn git(
+  dir : String,
+  args : Array[String],
+  env~ : Map[String, String] = Map([]),
+) -> Result[Ran, String] {
+  try {
+    let ran = @process.run(
+      "git",
+      ["-C", dir] + args,
+      extra_env=env,
+      stdin=Empty,
+      stdout=Collect,
+      stderr=Collect,
+      accepted_exit_code=_ => true,
+    )
+    Ok({ code: ran.exit_code, out: ran.stdout_text(), err: ran.stderr_text(), })
+  } catch {
+    e => Err(e.to_string())
+  }
+}
+
+///|
+/// The output and exit code of `git -C dir args`, whatever the code, `env`
+/// set over the inherited environment; refused `no_git` when git cannot run.
+async fn git_ran(
+  dir : String,
+  args : Array[String],
+  env~ : Map[String, String] = Map([]),
+) -> Ran {
+  match git(dir, args, env~) {
+    Ok(ran) => ran
+    Err(why) =>
+      @core.refuse(
+        NoGit,
+        "`git` cannot be run: \{why}",
+        "install git, or put it on PATH; `\{@core.binary} doctor` checks",
+      )
+  }
+}
+
+///|
 /// The output of `git -C dir args`, `env` set over the inherited
 /// environment, refused `no_git` when git cannot run
 /// and `program_failed` when it fails.
@@ -174,36 +225,22 @@ async fn git_out(
   args : Array[String],
   env~ : Map[String, String] = Map([]),
 ) -> String {
-  match git(dir, args, env~) {
-    Err(why) =>
-      @core.refuse(
-        NoGit,
-        "`git` cannot be run: \{why}",
-        "install git, or put it on PATH; `\{@core.binary} doctor` checks",
-      )
-    Ok(ran) => succeeded(ran, "git " + args.join(" ")).out
-  }
+  succeeded(git_ran(dir, args, env~), "git " + args.join(" ")).out
 }
 
 ///|
 /// The top of the git repository holding `dir`, refused `not_a_repo` or
 /// `no_git`.
 async fn repo_top(dir : String) -> String {
-  match git(dir, ["rev-parse", "--show-toplevel"]) {
-    Err(why) =>
-      @core.refuse(
-        NoGit,
-        "`git` cannot be run: \{why}",
-        "install git, or put it on PATH; `\{@core.binary} doctor` checks",
-      )
-    Ok(ran) if ran.code != 0 =>
-      @core.refuse(
-        NotARepo,
-        "`\{dir}` is not in a git repository: \{ran.err.trim(chars="\n ")}",
-        "run it inside the repository, or give `--dir`",
-      )
-    Ok(ran) => ran.out.trim(chars="\n ").to_owned()
+  let ran = git_ran(dir, ["rev-parse", "--show-toplevel"])
+  if ran.code != 0 {
+    @core.refuse(
+      NotARepo,
+      "`\{dir}` is not in a git repository: \{ran.err.trim(chars="\n ")}",
+      "run it inside the repository, or give `--dir`",
+    )
   }
+  ran.out.trim(chars="\n ").to_owned()
 }
 
 ///|
