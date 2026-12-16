@@ -52,6 +52,14 @@
       "commits_90d": 8,
       "commits_total": 8,
       "reason": "deep now: one entry, handle, over every command, its refusals raised in one way and answered there alone; what is left is the I/O of doctor, grill, tickets, review and upstream over core's pure rules, and running git, finding a repository's top and resolving a commit are world.mbt's"
+    },
+    {
+      "suite": "moonbit",
+      "file": "cmd/main/help_craft.mbt",
+      "prod_lines": 330,
+      "commits_90d": 6,
+      "commits_total": 6,
+      "reason": "deep already: it is data, the manual of the craft section's nine commands (one CommandHelp each: its text and arguments) behind the one craft_help the op table reads; it shares verbs, dir_arg, write_arg and many with the other sections and passes nothing through, and it changes when a command it documents is added or changes"
     }
   ],
   "kept_spans": [
