@@ -102,6 +102,14 @@
       "end": 610,
       "hash": "0f0a139862814274",
       "reason": "run through the built program by cmd/main/session_wbtest.mbt (24 tests of session, checks, steering, handoff, questionnaire, wizard and wiki, e.g. \"checks run refuses a test that passes when it should fail, a failing check, no package manager, and no such check\", \"handoff launch answers the command it runs, and runs claude only with --write, the file one argument\"), which assert its answers, writes and refusals"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/domain.mbt",
+      "start": 16,
+      "end": 641,
+      "hash": "71bc89bd1ed46634",
+      "reason": "run through the built program by cmd/main/domain_wbtest.mbt (12 tests, e.g. \"vocab check refuses the avoided words and a miscased term, every hit at once: found, exit 8\", \"glossary add answers a term created lazily, bolds other terms, replaces in place\", \"glossary check refuses each fault of the format: found, exit 8\", \"record supersede answers the old record's status set, deleting nothing\"), which assert the terms, hits, entries, faults and records these lines decide"
     }
   ],
   "kept_mutants": [
