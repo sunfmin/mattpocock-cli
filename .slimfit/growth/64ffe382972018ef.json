@@ -1,0 +1,10 @@
+{
+  "tree": "1a6c6d5609b33cf143fd8a9738648f354dc6838f+d1fba762150c532c",
+  "lines": 374,
+  "serves": "mattpocock-cli#13",
+  "considered": "the tool's own code shrank (service/ and core/ now have one way to refuse, one git runner, one revision resolver); the growth is help/request.mbt and help/help.mbt, which tide-cli upgrade writes whole and no tool may trim",
+  "reviewer": "codex:01a27fd9-f1f1-75a0-ba5a-5808d5192815:default",
+  "author": "claude-code:ca23069a-6622-54a8-8d25-4664ddab712d:opus",
+  "cut": "In help/help.mbt, reuse Arg::option to initialize flags and positionals, overriding only their kind and distinct defaults. In help/request.mbt, let field conversion raise one private error and turn it into Err at the Help::request boundary, removing both per-value Result checks while preserving the first error and its text. In scripts/scratch-left.sh, fold ended into list as an optional filter so check and sweep reuse the PID already parsed for each entry, keeping the ownership and existence checks and sorted output.",
+  "answer": "none made here: all three are in files tide-cli's skeleton 32 generates and holds by hash; an edit makes them neither the skeleton's nor upgradable, which is the drift this task removes. They belong in tide-cli's skeleton"
+}
