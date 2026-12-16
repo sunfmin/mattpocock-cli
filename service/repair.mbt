@@ -17,25 +17,6 @@ async fn repair_op(op : @core.Op) -> Json {
 }
 
 ///|
-/// The refusal when git cannot be run.
-fn[T] repair_no_git(why : String) -> T raise {
-  @core.refuse(
-    NoGit,
-    "`git` cannot be run: \{why}",
-    "install git, or put it on PATH; `\{@core.binary} doctor` checks",
-  )
-}
-
-///|
-/// `git -C dir args`, its exit code whatever it is; refused `no_git`.
-async fn repair_git(dir : String, args : Array[String]) -> Ran {
-  match git(dir, args) {
-    Err(why) => repair_no_git(why)
-    Ok(ran) => ran
-  }
-}
-
-///|
 /// `text` trimmed of line ends and spaces.
 fn repair_trim(text : String) -> String {
   text.trim(chars="\n\r ").to_owned()
@@ -54,20 +35,12 @@ async fn repair_common_dir(top : String) -> String {
 ///|
 /// The commit `rev` names in `dir`'s repository, refused `bad_ref`.
 async fn repair_commit(dir : String, rev : String, what : String) -> String {
-  let ran = repair_git(dir, [
-    "rev-parse",
-    "--verify",
-    "--quiet",
-    rev + "^{commit}",
-  ])
-  if ran.code != 0 {
-    @core.refuse(
-      BadRef,
-      "`\{rev}` does not resolve to a commit: \{what}",
-      "give a branch or commit the repository has; `git branch -a` lists them",
-    )
-  }
-  repair_trim(ran.out)
+  commit_of(
+    dir,
+    rev,
+    "`\{rev}` does not resolve to a commit: \{what}",
+    "give a branch or commit the repository has; `git branch -a` lists them",
+  )
 }
 
 ///|
@@ -204,7 +177,7 @@ async fn diagnose_tag(op : @core.Op) -> Json {
   let top = repo_top(op.value("dir"))
   let (record, text) = diagnose_record(top)
   let recorded = @core.diagnose_recorded(text.unwrap_or(""))
-  let found = repair_git(top, [
+  let found = git_ran(top, [
     "grep", "--untracked", "-I", "-h", "-o", "-i", "-E", "DEBUG-[0-9a-f]{4}",
   ])
   let taken = recorded + @core.diagnose_tags_in(found.out)
@@ -242,7 +215,7 @@ async fn diagnose_cleanup(op : @core.Op) -> Json {
   for tag in recorded {
     patterns.append(["-e", "DEBUG-" + tag])
   }
-  let ran = repair_git(
+  let ran = git_ran(
     top,
     ["grep", "--untracked", "-I", "-n", "--null", "-i", "-E"] + patterns,
   )
@@ -310,10 +283,10 @@ async fn diagnose_mutation(op : @core.Op) -> Json {
         "give the pristine copy's path",
       )
     }
-    (pristine, repair_git(dir, ["diff", "--no-index", "--", pristine, file]))
+    (pristine, git_ran(dir, ["diff", "--no-index", "--", pristine, file]))
   } else {
     repair_commit(dir, rev, "the code before the mutation") |> ignore
-    (rev, repair_git(dir, ["diff", rev, "--", file]))
+    (rev, git_ran(dir, ["diff", rev, "--", file]))
   }
   if ran.code > 1 || (rev != "" && ran.code != 0) {
     @core.refuse(
@@ -397,7 +370,7 @@ async fn tickets_mark(op : @core.Op) -> Json {
 /// The default branch: `origin/HEAD`'s, as `(name, ref)`; `None` without
 /// one.
 async fn integration_default(top : String) -> (String, String)? {
-  let ran = repair_git(top, [
+  let ran = git_ran(top, [
     "symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD",
   ])
   let full = repair_trim(ran.out)
@@ -411,7 +384,7 @@ async fn integration_default(top : String) -> (String, String)? {
 ///|
 /// Refused `invalid` when `name` is not a branch name git takes.
 async fn integration_branch_name(top : String, name : String) -> Unit {
-  let ran = repair_git(top, ["check-ref-format", "--branch", name])
+  let ran = git_ran(top, ["check-ref-format", "--branch", name])
   if ran.code != 0 {
     @core.refuse(
       Invalid,
@@ -424,7 +397,7 @@ async fn integration_branch_name(top : String, name : String) -> Unit {
 ///|
 /// Whether the branch `name` exists in the repository at `top`.
 async fn integration_has_branch(top : String, name : String) -> Bool {
-  repair_git(top, ["show-ref", "--verify", "--quiet", "refs/heads/" + name]).code ==
+  git_ran(top, ["show-ref", "--verify", "--quiet", "refs/heads/" + name]).code ==
   0
 }
 
@@ -608,7 +581,7 @@ async fn integration_worktree_check(op : @core.Op) -> Json {
   let base = op.need("branch", "integration branch")
   let tip = repair_commit(top, base, "the integration branch")
   let head = repair_commit(top, "HEAD", "the worktree's commit")
-  let merge_base = repair_trim(repair_git(top, ["merge-base", "HEAD", tip]).out)
+  let merge_base = repair_trim(git_ran(top, ["merge-base", "HEAD", tip]).out)
   let based = merge_base == tip
   let q = @core.shell_word
   let reset = "git -C \{q(top)} reset --keep \{q(tip)}"
@@ -633,7 +606,7 @@ async fn integration_worktree_check(op : @core.Op) -> Json {
       },
     ])
   }
-  let ran = repair_git(top, ["reset", "--keep", tip])
+  let ran = git_ran(top, ["reset", "--keep", tip])
   if ran.code != 0 {
     @core.refuse(
       Conflict,
@@ -675,7 +648,7 @@ async fn integration_worktree_remove(op : @core.Op) -> Json {
   }
   for w in gone {
     if is_dir(w.path) {
-      let status = repair_git(w.path, ["status", "--porcelain"])
+      let status = git_ran(w.path, ["status", "--porcelain"])
       if repair_trim(status.out) != "" {
         faults.push({
           code: Conflict,
@@ -735,7 +708,7 @@ async fn integration_worktree_remove(op : @core.Op) -> Json {
 async fn integration_merge(op : @core.Op) -> Json {
   let top = repo_top(op.value("dir"))
   let from = op.need("from", "branch")
-  let into = repair_trim(repair_git(top, ["branch", "--show-current"]).out)
+  let into = repair_trim(git_ran(top, ["branch", "--show-current"]).out)
   let want = op.value("into")
   if want != "" && want != into {
     @core.refuse(
@@ -752,13 +725,13 @@ async fn integration_merge(op : @core.Op) -> Json {
     "into": Json::string(into),
     "head": Json::string(head),
   }
-  if repair_git(top, ["merge-base", "--is-ancestor", source, "HEAD"]).code == 0 {
+  if git_ran(top, ["merge-base", "--is-ancestor", source, "HEAD"]).code == 0 {
     object["changed"] = Json::boolean(false)
     object["up_to_date"] = Json::boolean(true)
     return Json::object(object)
   }
   if repair_trim(
-      repair_git(top, ["status", "--porcelain", "--untracked-files=no"]).out,
+      git_ran(top, ["status", "--porcelain", "--untracked-files=no"]).out,
     ) !=
     "" {
     @core.refuse(
@@ -771,7 +744,7 @@ async fn integration_merge(op : @core.Op) -> Json {
   let write = op.flag("write")
   if !write {
     // A dry merge: the conflicts it would meet, touching nothing.
-    let tree = repair_git(top, [
+    let tree = git_ran(top, [
       "merge-tree", "--write-tree", "--name-only", "--no-messages", "HEAD", source,
     ])
     let conflicts = if tree.code == 1 {
@@ -791,12 +764,12 @@ async fn integration_merge(op : @core.Op) -> Json {
     )
     return Json::object(object)
   }
-  let ran = repair_git(top, ["merge", "--no-edit", from])
+  let ran = git_ran(top, ["merge", "--no-edit", from])
   if ran.code != 0 {
     let conflicted = @core.text_lines(
-      repair_git(top, ["diff", "--name-only", "--diff-filter=U"]).out,
+      git_ran(top, ["diff", "--name-only", "--diff-filter=U"]).out,
     )
-    repair_git(top, ["merge", "--abort"]) |> ignore
+    git_ran(top, ["merge", "--abort"]) |> ignore
     @core.refuse(
       Conflict,
       "merging `\{from}` into `\{into}` conflicts\{if conflicted.is_empty() { ": " + repair_trim(ran.err + ran.out) } else { " in " + conflicted.map(c => "`" + c + "`").join(", ")}}; the merge was aborted",
@@ -874,7 +847,7 @@ async fn integration_pr(op : @core.Op) -> Json {
       }
     b => b
   }
-  let against = if repair_git(top, [
+  let against = if git_ran(top, [
       "rev-parse",
       "--verify",
       "--quiet",

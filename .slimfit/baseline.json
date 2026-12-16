@@ -44,6 +44,22 @@
       "commits_90d": 8,
       "commits_total": 8,
       "reason": "deep already: it is the manual (each command's help and arguments, as one table) and a main that parses argv into a Request for service's handle; its churn is new commands entering the table"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/service.mbt",
+      "prod_lines": 382,
+      "commits_90d": 8,
+      "commits_total": 8,
+      "reason": "deep now: one entry, handle, over every command, its refusals raised in one way and answered there alone; what is left is the I/O of doctor, grill, tickets, review and upstream over core's pure rules, and running git, finding a repository's top and resolving a commit are world.mbt's"
+    },
+    {
+      "suite": "moonbit",
+      "file": "cmd/main/help_craft.mbt",
+      "prod_lines": 330,
+      "commits_90d": 6,
+      "commits_total": 6,
+      "reason": "deep already: it is data, the manual of the craft section's nine commands (one CommandHelp each: its text and arguments) behind the one craft_help the op table reads; it shares verbs, dir_arg, write_arg and many with the other sections and passes nothing through, and it changes when a command it documents is added or changes"
     }
   ],
   "kept_spans": [
@@ -78,6 +94,54 @@
       "end": 709,
       "hash": "59d2b179fe00e60f",
       "reason": "run through the built program by cmd/main/craft_wbtest.mbt (27 tests: guardrails install/verify, shoehorn find/migrate, exercises scaffold/lint/renumber, teach status, quiz check, doc append, ground check, factory check, skill check), which assert each answer, write and refusal"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/project.mbt",
+      "start": 4,
+      "end": 1052,
+      "hash": "c0e35e42eb54e664",
+      "reason": "run through the built program by cmd/main/project_wbtest.mbt (24 tests of docs, pm, deepmodules and precommit, e.g. \"pm add answers the install lines, skips what is present, and runs them with --write\", \"deepmodules prove refuses rules that do not bite, 0 modules cruised, no scaffold and no manager, the test always restored\", \"precommit verify refuses each missing piece, a failing lint-staged and a missing npx\"), which assert its answers, writes and refusals"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/triage.mbt",
+      "start": 4,
+      "end": 802,
+      "hash": "b7c384b849703d8e",
+      "reason": "run through the built program by cmd/main/triage_wbtest.mbt (21 tests of triage, brief, paths, outofscope and map, e.g. \"triage queue answers three buckets oldest first, with external PRs tagged, from gh\", \"map record answers a decision, a cleared patch and a ruled-out ticket, locally and as gh lines\"), which assert its answers, writes and refusals against the gh and glab stand-ins"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/session.mbt",
+      "start": 4,
+      "end": 610,
+      "hash": "0f0a139862814274",
+      "reason": "run through the built program by cmd/main/session_wbtest.mbt (24 tests of session, checks, steering, handoff, questionnaire, wizard and wiki, e.g. \"checks run refuses a test that passes when it should fail, a failing check, no package manager, and no such check\", \"handoff launch answers the command it runs, and runs claude only with --write, the file one argument\"), which assert its answers, writes and refusals"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/domain.mbt",
+      "start": 16,
+      "end": 641,
+      "hash": "71bc89bd1ed46634",
+      "reason": "run through the built program by cmd/main/domain_wbtest.mbt (12 tests, e.g. \"vocab check refuses the avoided words and a miscased term, every hit at once: found, exit 8\", \"glossary add answers a term created lazily, bolds other terms, replaces in place\", \"glossary check refuses each fault of the format: found, exit 8\", \"record supersede answers the old record's status set, deleting nothing\"), which assert the terms, hits, entries, faults and records these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/session.mbt",
+      "start": 35,
+      "end": 604,
+      "hash": "5a246b25e6f4b90a",
+      "reason": "run through the built program by cmd/main/session_wbtest.mbt (its session, steering, handoff and questionnaire tests, e.g. \"session costs answers the tool calls ranked by result size, grouped by tool, with estimated tokens\", \"handoff assemble refuses a summary whose suggested skills are empty or missing: invalid, exit 3\", \"questionnaire assemble refuses a compound question, a spec missing fields, and a file with other text\"), which assert the spans, costs, sizes and documents these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/repair.mbt",
+      "start": 4,
+      "end": 912,
+      "hash": "af738dfd1d0977d7",
+      "reason": "run through the built program by cmd/main/repair_wbtest.mbt (20 tests, e.g. \"diagnose loop answers the template with its region and captured lines replaced, and parses the output back\", \"diagnose repeat answers each verdict, the rate, determinism and speed, saves the first red as the symptom and compares later runs\"), which assert its answers and refusals"
     }
   ],
   "kept_mutants": [

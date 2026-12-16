@@ -190,15 +190,7 @@ async fn setup_remote(dir : String, url : String, write : Bool) -> Json {
         "give the repository's GitHub or GitLab URL; another host needs no reachable repo",
       )
   }
-  let is_repo = match git(dir, ["rev-parse", "--git-dir"]) {
-    Err(why) =>
-      @core.refuse(
-        NoGit,
-        "`git` cannot be run: \{why}",
-        "install git, or put it on PATH",
-      )
-    Ok(ran) => ran.code == 0
-  }
+  let is_repo = git_ran(dir, ["rev-parse", "--git-dir"]).code == 0
   let origin = if is_repo {
     match git(dir, ["remote", "get-url", "origin"]) {
       Ok(ran) if ran.code == 0 => Some(ran.out.trim(chars="\n ").to_owned())

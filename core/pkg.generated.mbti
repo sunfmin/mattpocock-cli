@@ -572,7 +572,6 @@ pub fn Answer::data(@json.Json, faults? : Array[Fault]) -> Self
 pub fn Answer::error(Self) -> String
 pub fn Answer::exit_code(Self) -> ExitCode
 pub fn Answer::faults(FixedArray[Fault]) -> Self
-pub fn Answer::refuse(Refusal, String, String) -> Self
 pub fn Answer::usage(String) -> Self
 pub impl @json.FromJson for Answer
 pub impl @json.ToJson for Answer
