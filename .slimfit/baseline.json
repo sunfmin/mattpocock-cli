@@ -86,6 +86,14 @@
       "end": 1052,
       "hash": "c0e35e42eb54e664",
       "reason": "run through the built program by cmd/main/project_wbtest.mbt (24 tests of docs, pm, deepmodules and precommit, e.g. \"pm add answers the install lines, skips what is present, and runs them with --write\", \"deepmodules prove refuses rules that do not bite, 0 modules cruised, no scaffold and no manager, the test always restored\", \"precommit verify refuses each missing piece, a failing lint-staged and a missing npx\"), which assert its answers, writes and refusals"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/triage.mbt",
+      "start": 4,
+      "end": 802,
+      "hash": "b7c384b849703d8e",
+      "reason": "run through the built program by cmd/main/triage_wbtest.mbt (21 tests of triage, brief, paths, outofscope and map, e.g. \"triage queue answers three buckets oldest first, with external PRs tagged, from gh\", \"map record answers a decision, a cleared patch and a ruled-out ticket, locally and as gh lines\"), which assert its answers, writes and refusals against the gh and glab stand-ins"
     }
   ],
   "kept_mutants": [
