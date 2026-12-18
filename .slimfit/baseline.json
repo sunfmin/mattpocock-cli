@@ -150,6 +150,14 @@
       "end": 475,
       "hash": "624b1bbc39341433",
       "reason": "run through the built program by cmd/main/author_wbtest.mbt (its review aggregate, design prompts, architecture hotspots and report, file open, branch capture and prototype shell tests, e.g. \"architecture hotspots answers the most touched files and directories and the scatter share\", \"branch capture answers a preview, then commits onto the throwaway branch without switching, and the push and comment lines\", \"file open refuses the opener missing, a failing opener and a file not there\"), which assert the reports, prompts, hotspots, paths, commits and shells these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/tracker.mbt",
+      "start": 10,
+      "end": 560,
+      "hash": "ec1975f0d65a3ace",
+      "reason": "run through the built program by cmd/main/tracker_wbtest.mbt (its tracker read, publish, link, comment, close, claim and export tests, e.g. \"tracker publish answers the gh lines of a batch, blockers first, under its parent, and writes a local file\", \"tracker link answers native edges and sub-issues, the REST calls on an older gh, and writes local Blocked by lines\", \"tracker claim refuses an assigned ticket, a second claim in a session, and gh missing\"), which assert the numbers, fields, blockers, bodies, edges, claims and exports these lines decide"
     }
   ],
   "kept_mutants": [
