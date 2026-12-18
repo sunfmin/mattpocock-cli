@@ -60,6 +60,14 @@
       "commits_90d": 6,
       "commits_total": 6,
       "reason": "deep already: it is data, the manual of the craft section's nine commands (one CommandHelp each: its text and arguments) behind the one craft_help the op table reads; it shares verbs, dir_arg, write_arg and many with the other sections and passes nothing through, and it changes when a command it documents is added or changes"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/repair.mbt",
+      "prod_lines": 834,
+      "commits_90d": 5,
+      "commits_total": 5,
+      "reason": "deep already: one entry, repair_op, over diagnose, tickets mark and integration; each verb is the I/O (git, the tree, the records under the common git dir) over core/repair.mbt's pure rules, refusing by Refuse as handle answers; its churn is the commands arriving and the package-wide moves of running git and refusing into world.mbt and handle, not this module's interface"
     }
   ],
   "kept_spans": [
