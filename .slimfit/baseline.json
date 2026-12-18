@@ -158,6 +158,14 @@
       "end": 560,
       "hash": "ec1975f0d65a3ace",
       "reason": "run through the built program by cmd/main/tracker_wbtest.mbt (its tracker read, publish, link, comment, close, claim and export tests, e.g. \"tracker publish answers the gh lines of a batch, blockers first, under its parent, and writes a local file\", \"tracker link answers native edges and sub-issues, the REST calls on an older gh, and writes local Blocked by lines\", \"tracker claim refuses an assigned ticket, a second claim in a session, and gh missing\"), which assert the numbers, fields, blockers, bodies, edges, claims and exports these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/repair.mbt",
+      "start": 25,
+      "end": 614,
+      "hash": "50320b945e1b9da0",
+      "reason": "run through the built program by cmd/main/repair_wbtest.mbt (its diagnose, tickets mark and integration tests, e.g. \"diagnose loop answers the template with its region and captured lines replaced, and parses the output back\", \"diagnose repeat answers each verdict, the rate, determinism and speed, saves the first red as the symptom and compares later runs\", \"integration pr answers the push and draft PR lines closing the spec and tickets, and the review comments and ready lines\"), which assert the scripts, captures, tags, leftovers, verdicts, marks, manifests and PR lines these lines decide"
     }
   ],
   "kept_mutants": [
