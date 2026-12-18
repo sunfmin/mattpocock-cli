@@ -134,6 +134,14 @@
       "end": 912,
       "hash": "af738dfd1d0977d7",
       "reason": "run through the built program by cmd/main/repair_wbtest.mbt (20 tests, e.g. \"diagnose loop answers the template with its region and captured lines replaced, and parses the output back\", \"diagnose repeat answers each verdict, the rate, determinism and speed, saves the first red as the symptom and compares later runs\"), which assert its answers and refusals"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/triage.mbt",
+      "start": 38,
+      "end": 645,
+      "hash": "300520008328730e",
+      "reason": "run through the built program by cmd/main/triage_wbtest.mbt (its triage transition, queue and notes tests, e.g. \"triage transition answers the gh lines that move a needs-triage bug to ready-for-agent, its comment disclaimed\", \"triage queue answers three buckets oldest first, with external PRs tagged, from gh\", \"triage notes answers prior notes, the reporter's replies since and the questions they answered\"), which assert the items, moves, commands, buckets and notes these lines decide"
     }
   ],
   "kept_mutants": [
