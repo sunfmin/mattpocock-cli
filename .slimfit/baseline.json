@@ -60,6 +60,22 @@
       "commits_90d": 6,
       "commits_total": 6,
       "reason": "deep already: it is data, the manual of the craft section's nine commands (one CommandHelp each: its text and arguments) behind the one craft_help the op table reads; it shares verbs, dir_arg, write_arg and many with the other sections and passes nothing through, and it changes when a command it documents is added or changes"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/repair.mbt",
+      "prod_lines": 834,
+      "commits_90d": 5,
+      "commits_total": 5,
+      "reason": "deep already: one entry, repair_op, over diagnose, tickets mark and integration; each verb is the I/O (git, the tree, the records under the common git dir) over core/repair.mbt's pure rules, refusing by Refuse as handle answers; its churn is the commands arriving and the package-wide moves of running git and refusing into world.mbt and handle, not this module's interface"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/world.mbt",
+      "prod_lines": 268,
+      "commits_90d": 5,
+      "commits_total": 5,
+      "reason": "deep already: the service package's one effect layer, private, used by every section: reading files and directories, temporary directories, running a program or git refused in one way, a repository's top, a commit, and applying a change set previewed or written; its churn is effects moved here from the sections (git_ran, tmpdir removal, Refuse), each a deepening, and splitting it would only spread one concept"
     }
   ],
   "kept_spans": [
@@ -134,6 +150,46 @@
       "end": 912,
       "hash": "af738dfd1d0977d7",
       "reason": "run through the built program by cmd/main/repair_wbtest.mbt (20 tests, e.g. \"diagnose loop answers the template with its region and captured lines replaced, and parses the output back\", \"diagnose repeat answers each verdict, the rate, determinism and speed, saves the first red as the symptom and compares later runs\"), which assert its answers and refusals"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/triage.mbt",
+      "start": 38,
+      "end": 645,
+      "hash": "300520008328730e",
+      "reason": "run through the built program by cmd/main/triage_wbtest.mbt (its triage transition, queue and notes tests, e.g. \"triage transition answers the gh lines that move a needs-triage bug to ready-for-agent, its comment disclaimed\", \"triage queue answers three buckets oldest first, with external PRs tagged, from gh\", \"triage notes answers prior notes, the reporter's replies since and the questions they answered\"), which assert the items, moves, commands, buckets and notes these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/author.mbt",
+      "start": 6,
+      "end": 475,
+      "hash": "624b1bbc39341433",
+      "reason": "run through the built program by cmd/main/author_wbtest.mbt (its review aggregate, design prompts, architecture hotspots and report, file open, branch capture and prototype shell tests, e.g. \"architecture hotspots answers the most touched files and directories and the scatter share\", \"branch capture answers a preview, then commits onto the throwaway branch without switching, and the push and comment lines\", \"file open refuses the opener missing, a failing opener and a file not there\"), which assert the reports, prompts, hotspots, paths, commits and shells these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/tracker.mbt",
+      "start": 10,
+      "end": 560,
+      "hash": "ec1975f0d65a3ace",
+      "reason": "run through the built program by cmd/main/tracker_wbtest.mbt (its tracker read, publish, link, comment, close, claim and export tests, e.g. \"tracker publish answers the gh lines of a batch, blockers first, under its parent, and writes a local file\", \"tracker link answers native edges and sub-issues, the REST calls on an older gh, and writes local Blocked by lines\", \"tracker claim refuses an assigned ticket, a second claim in a session, and gh missing\"), which assert the numbers, fields, blockers, bodies, edges, claims and exports these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/repair.mbt",
+      "start": 25,
+      "end": 614,
+      "hash": "50320b945e1b9da0",
+      "reason": "run through the built program by cmd/main/repair_wbtest.mbt (its diagnose, tickets mark and integration tests, e.g. \"diagnose loop answers the template with its region and captured lines replaced, and parses the output back\", \"diagnose repeat answers each verdict, the rate, determinism and speed, saves the first red as the symptom and compares later runs\", \"integration pr answers the push and draft PR lines closing the spec and tickets, and the review comments and ready lines\"), which assert the scripts, captures, tags, leftovers, verdicts, marks, manifests and PR lines these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/session_checks.mbt",
+      "start": 296,
+      "end": 798,
+      "hash": "f5af57ac4381475b",
+      "reason": "run through the built program by cmd/main/session_wbtest.mbt (its wizard scaffold, wizard check and wiki lint tests, e.g. \"wizard check refuses an edited library, a wrong stage count, a syntax error, shellcheck's findings, and no bash\", \"wiki lint refuses pages missing from the index, orphans, broken links and undated claims: found, exit 8\"), which assert the stages, scaffold, faults, links and undated claims these lines decide"
     }
   ],
   "kept_mutants": [
@@ -153,15 +209,15 @@
   "kept_levels": [
     {
       "suite": "moonbit",
-      "metric": "uncovered_lines",
-      "level": 6574.0,
-      "reason": "the rise is mattpocock-cli#1 landing the CLI itself (all 40 skills as commands, 9ec909b..7a36c37, prod_lines 1099 to 23206), measured first at the mutants landings; its commands run in cmd/main's tests through the built binary, which coverage does not see, and the large spans of it are kept as asserted there (service/tracker, project, repair, craft, core/project_docs)"
-    },
-    {
-      "suite": "moonbit",
       "metric": "test_seconds",
       "level": 20.051,
       "reason": "the rise is the tests mattpocock-cli#1 brought with the CLI (9 tests to 251), most of them starting the built binary against stand-ins at ~0.07 s each; no single test is slow, and fewer would test less"
+    },
+    {
+      "suite": "moonbit",
+      "metric": "uncovered_lines",
+      "level": 6622.0,
+      "reason": "no landing added uncovered code: measured afresh, 8496826 (landing #13, recorded 6571) has 6723 uncovered lines and 6a92c6b 6622, so 79e1338's help tests lowered it by 101 (help/request.mbt 175 to 82); the recorded 6571 was read before skeleton 32's help package (1a6c6d5, the skeleton's own files, rewritten by tide-cli upgrade) was counted, and the level left is the CLI's commands run through the built binary, kept span by span"
     }
   ],
   "measured": {

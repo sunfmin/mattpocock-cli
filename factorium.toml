@@ -20,10 +20,12 @@ tasks = ". scripts/moon-path && tide-cli --version && slimfit --version && truef
 every = 86400
 limit = 600
 
-# A release: packaging/release.sh builds mattpocock-cli for macOS arm64 and runs the
-# tap's release workflow, which signs, notarizes and publishes the formula
-# (`tide-cli help gate`). factorium cuts one when the checkout is idle.
+# A release: packaging/release.sh builds mattpocock-cli for macOS arm64 as the
+# step (`prepare`), then, off the heavy queue, `wait` pushes the tag and runs
+# the tap's release workflow, which signs, notarizes and publishes the formula
+# (`tide-cli help release`). factorium cuts one when the checkout is idle.
 [cut]
-steps = ["packaging/release.sh cut $FACTORIUM_VERSION"]
+steps = ["packaging/release.sh prepare $FACTORIUM_VERSION"]
+wait = "packaging/release.sh wait $FACTORIUM_VERSION"
 formula = "sunfmin/tap/mattpocock-cli"
 limit = 2700
