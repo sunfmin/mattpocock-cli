@@ -68,6 +68,14 @@
       "commits_90d": 5,
       "commits_total": 5,
       "reason": "deep already: one entry, repair_op, over diagnose, tickets mark and integration; each verb is the I/O (git, the tree, the records under the common git dir) over core/repair.mbt's pure rules, refusing by Refuse as handle answers; its churn is the commands arriving and the package-wide moves of running git and refusing into world.mbt and handle, not this module's interface"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/world.mbt",
+      "prod_lines": 268,
+      "commits_90d": 5,
+      "commits_total": 5,
+      "reason": "deep already: the service package's one effect layer, private, used by every section: reading files and directories, temporary directories, running a program or git refused in one way, a repository's top, a commit, and applying a change set previewed or written; its churn is effects moved here from the sections (git_ran, tmpdir removal, Refuse), each a deepening, and splitting it would only spread one concept"
     }
   ],
   "kept_spans": [
