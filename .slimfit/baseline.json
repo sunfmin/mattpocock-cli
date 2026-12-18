@@ -142,6 +142,14 @@
       "end": 645,
       "hash": "300520008328730e",
       "reason": "run through the built program by cmd/main/triage_wbtest.mbt (its triage transition, queue and notes tests, e.g. \"triage transition answers the gh lines that move a needs-triage bug to ready-for-agent, its comment disclaimed\", \"triage queue answers three buckets oldest first, with external PRs tagged, from gh\", \"triage notes answers prior notes, the reporter's replies since and the questions they answered\"), which assert the items, moves, commands, buckets and notes these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/author.mbt",
+      "start": 6,
+      "end": 475,
+      "hash": "624b1bbc39341433",
+      "reason": "run through the built program by cmd/main/author_wbtest.mbt (its review aggregate, design prompts, architecture hotspots and report, file open, branch capture and prototype shell tests, e.g. \"architecture hotspots answers the most touched files and directories and the scatter share\", \"branch capture answers a preview, then commits onto the throwaway branch without switching, and the push and comment lines\", \"file open refuses the opener missing, a failing opener and a file not there\"), which assert the reports, prompts, hotspots, paths, commits and shells these lines decide"
     }
   ],
   "kept_mutants": [
