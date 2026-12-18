@@ -166,6 +166,14 @@
       "end": 614,
       "hash": "50320b945e1b9da0",
       "reason": "run through the built program by cmd/main/repair_wbtest.mbt (its diagnose, tickets mark and integration tests, e.g. \"diagnose loop answers the template with its region and captured lines replaced, and parses the output back\", \"diagnose repeat answers each verdict, the rate, determinism and speed, saves the first red as the symptom and compares later runs\", \"integration pr answers the push and draft PR lines closing the spec and tickets, and the review comments and ready lines\"), which assert the scripts, captures, tags, leftovers, verdicts, marks, manifests and PR lines these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/session_checks.mbt",
+      "start": 296,
+      "end": 798,
+      "hash": "f5af57ac4381475b",
+      "reason": "run through the built program by cmd/main/session_wbtest.mbt (its wizard scaffold, wizard check and wiki lint tests, e.g. \"wizard check refuses an edited library, a wrong stage count, a syntax error, shellcheck's findings, and no bash\", \"wiki lint refuses pages missing from the index, orphans, broken links and undated claims: found, exit 8\"), which assert the stages, scaffold, faults, links and undated claims these lines decide"
     }
   ],
   "kept_mutants": [
