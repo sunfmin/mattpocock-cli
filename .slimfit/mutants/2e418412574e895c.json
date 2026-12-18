@@ -1,0 +1,16 @@
+{
+  "tree": "8f4404f4615921982da7b5c7d7e341e42bcf612e+d1fba762150c532c",
+  "picker": "codex:01a28a2e-b179-7de3-a464-50ac8af1fbed:default",
+  "author": "claude-code:6ff3f976-8e10-5ecc-9087-fd7f59fa9b2c:opus",
+  "picks": {
+    "moonbit": [
+      {
+        "name": "help/parse.mbt:166:62: replace == with != in Help::command_named [m-a0333c12c93fdc62]",
+        "why": "The inverted lookup can point a refusal at an unrelated argument, which tests that only assert the error reason could miss.",
+        "outcome": "killed",
+        "first_outcome": "killed"
+      }
+    ]
+  },
+  "added_lines": 19
+}
