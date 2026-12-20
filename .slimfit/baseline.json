@@ -190,6 +190,46 @@
       "end": 798,
       "hash": "f5af57ac4381475b",
       "reason": "run through the built program by cmd/main/session_wbtest.mbt (its wizard scaffold, wizard check and wiki lint tests, e.g. \"wizard check refuses an edited library, a wrong stage count, a syntax error, shellcheck's findings, and no bash\", \"wiki lint refuses pages missing from the index, orphans, broken links and undated claims: found, exit 8\"), which assert the stages, scaffold, faults, links and undated claims these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/setup.mbt",
+      "start": 4,
+      "end": 387,
+      "hash": "e2250cef1a813064",
+      "reason": "run through the built program by cmd/main/setup_wbtest.mbt (12 tests of setup check, explore, write, remote, migrate and labels, e.g. \"setup explore answers the remote's host and what the repo holds, with git and without\", \"setup migrate answers the git mv and the domain doc rewritten\", \"setup labels answers the labels gh lacks and the lines that create them\"), which assert its answers, writes and refusals against the gh stand-in"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/domain.mbt",
+      "start": 15,
+      "end": 394,
+      "hash": "f7cfdf1dcfd5ccd3",
+      "reason": "run through the built program by cmd/main/domain_wbtest.mbt (12 tests of context, vocab, glossary and record, e.g. \"context find answers a map's contexts and the ADRs with their titles, ranked by area\", \"glossary add answers a term created lazily, bolds other terms, replaces in place\", \"record supersede refuses a new record that does not exist: no_such_id, exit 5\"), which assert its answers, writes and refusals"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/craft_shoehorn.mbt",
+      "start": 5,
+      "end": 368,
+      "hash": "c9887b5397d078e3",
+      "reason": "run through the built program by the shoehorn tests of cmd/main/craft_wbtest.mbt (\"shoehorn find answers the test files' lines with an as assertion\", \"shoehorn migrate answers fromPartial and fromAny rewrites and the import, then writes them\", \"shoehorn migrate refuses a production file: test code only\"), which assert the hits, the rewrites, the assertions left and the import these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/craft_exercises.mbt",
+      "start": 38,
+      "end": 413,
+      "hash": "9c2c538807da99f7",
+      "reason": "run through the built program by the exercises tests of cmd/main/craft_wbtest.mbt (\"exercises scaffold answers the stub readmes of a plan, writes and commits them\", \"exercises scaffold refuses names not in dash-case, numbers out of sequence and .gitkeep\", \"exercises lint answers a pass, and a failure by rule\", \"exercises renumber answers the git mv lines, shifts the siblings, then lints\", \"exercises renumber refuses a taken number without --shift, and no exercise\"), which assert the readmes, faults, rules and moves these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/setup.mbt",
+      "start": 7,
+      "end": 359,
+      "hash": "a0cf6209fba593b0",
+      "reason": "run through the built program by cmd/main/setup_wbtest.mbt (its setup check and write tests, e.g. \"setup check answers the tracker, labels and layout a configured repo holds\", \"setup check refuses a repo with no tracker doc, and labels it needs: not_configured, exit 5\", \"setup write answers drafts, then writes them; run again, it changes nothing\", \"setup write refuses an other tracker, and neither steering file without --file\"), which assert the tracker, labels, layout, steering block and files these lines decide"
     }
   ],
   "kept_mutants": [
