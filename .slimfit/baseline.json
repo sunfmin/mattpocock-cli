@@ -198,6 +198,14 @@
       "end": 387,
       "hash": "e2250cef1a813064",
       "reason": "run through the built program by cmd/main/setup_wbtest.mbt (12 tests of setup check, explore, write, remote, migrate and labels, e.g. \"setup explore answers the remote's host and what the repo holds, with git and without\", \"setup migrate answers the git mv and the domain doc rewritten\", \"setup labels answers the labels gh lacks and the lines that create them\"), which assert its answers, writes and refusals against the gh stand-in"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/domain.mbt",
+      "start": 15,
+      "end": 394,
+      "hash": "f7cfdf1dcfd5ccd3",
+      "reason": "run through the built program by cmd/main/domain_wbtest.mbt (12 tests of context, vocab, glossary and record, e.g. \"context find answers a map's contexts and the ADRs with their titles, ranked by area\", \"glossary add answers a term created lazily, bolds other terms, replaces in place\", \"record supersede refuses a new record that does not exist: no_such_id, exit 5\"), which assert its answers, writes and refusals"
     }
   ],
   "kept_mutants": [
