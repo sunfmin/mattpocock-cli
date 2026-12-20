@@ -214,6 +214,14 @@
       "end": 368,
       "hash": "c9887b5397d078e3",
       "reason": "run through the built program by the shoehorn tests of cmd/main/craft_wbtest.mbt (\"shoehorn find answers the test files' lines with an as assertion\", \"shoehorn migrate answers fromPartial and fromAny rewrites and the import, then writes them\", \"shoehorn migrate refuses a production file: test code only\"), which assert the hits, the rewrites, the assertions left and the import these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/craft_exercises.mbt",
+      "start": 38,
+      "end": 413,
+      "hash": "9c2c538807da99f7",
+      "reason": "run through the built program by the exercises tests of cmd/main/craft_wbtest.mbt (\"exercises scaffold answers the stub readmes of a plan, writes and commits them\", \"exercises scaffold refuses names not in dash-case, numbers out of sequence and .gitkeep\", \"exercises lint answers a pass, and a failure by rule\", \"exercises renumber answers the git mv lines, shifts the siblings, then lints\", \"exercises renumber refuses a taken number without --shift, and no exercise\"), which assert the readmes, faults, rules and moves these lines decide"
     }
   ],
   "kept_mutants": [
