@@ -133,3 +133,64 @@ test "a request with a key it does not take is refused, the key named" {
   }
   assert_eq(refused, "the request has a key it does not take: `txet`")
 }
+
+///|
+/// What `argv` asks of `probe`, whose `note` takes a verb, a text and tags:
+/// the help it answers, the values it runs with, or the refusal.
+fn asked(argv : Array[String], env~ : Map[String, String] = {}) -> String {
+  let args = [
+    verbs(),
+    @help.Arg::option("text", help="Its text.", env="PROBE_TEXT"),
+    @help.Arg::option("tag", help="Its tags.", repeatable=true),
+  ]
+  match probe(args).parse(argv, env~) {
+    Answer(page) => "help: " + page.split("\n").next().unwrap_or("").to_owned()
+    Run(_, matches) =>
+      ["verb", "text", "tag"]
+      .map(name => matches.values.get(name).unwrap_or([]).join("+"))
+      .join(" | ")
+    Refused(why) => "refused: " + why
+  }
+}
+
+///|
+test "arguments run their command, an option read from the environment when not given" {
+  assert_eq(
+    asked(["note", "add", "--text", "milk", "--tag", "a", "--tag", "b"], env={
+      "PROBE_TEXT": "eggs",
+    }),
+    "add | milk | a+b",
+  )
+  assert_eq(
+    asked(["note", "add"], env={ "PROBE_TEXT": "eggs" }),
+    "add | eggs | ",
+  )
+}
+
+///|
+test "a refusal points at the help of the command named, the tool's when none is" {
+  assert_eq(
+    asked(["note", "burn"]),
+    "refused: `<verb>` takes `add`, `drop`, not `burn`; run `probe note --help`",
+  )
+  let unknown = asked(["note", "add", "--txet", "x"])
+  assert_true(unknown.has_prefix("refused: "), msg=unknown)
+  assert_true(unknown.contains("--txet"), msg=unknown)
+  assert_true(unknown.has_suffix("; run `probe note --help`"), msg=unknown)
+  // A command's name after `--` names no command.
+  let none = asked(["--", "note"])
+  assert_true(none.has_suffix("run `probe --help`"), msg=none)
+  let tool = probe([verbs()])
+  assert_eq(tool.command_named(["--quiet", "note", "add"]), Some("note"))
+  assert_eq(tool.command_named(["--quiet", "--", "note"]), None)
+}
+
+///|
+test "--help answers the page of the command named, the index when none is" {
+  let page = asked(["note", "add", "-h"])
+  assert_true(page.has_prefix("help: "), msg=page)
+  assert_true(page.contains("probe note"), msg=page)
+  let index = asked(["--help"])
+  assert_true(index.has_prefix("help: "), msg=index)
+  assert_false(index.contains("note"), msg=index)
+}
