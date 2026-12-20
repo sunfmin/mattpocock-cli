@@ -206,6 +206,14 @@
       "end": 394,
       "hash": "f7cfdf1dcfd5ccd3",
       "reason": "run through the built program by cmd/main/domain_wbtest.mbt (12 tests of context, vocab, glossary and record, e.g. \"context find answers a map's contexts and the ADRs with their titles, ranked by area\", \"glossary add answers a term created lazily, bolds other terms, replaces in place\", \"record supersede refuses a new record that does not exist: no_such_id, exit 5\"), which assert its answers, writes and refusals"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/craft_shoehorn.mbt",
+      "start": 5,
+      "end": 368,
+      "hash": "c9887b5397d078e3",
+      "reason": "run through the built program by the shoehorn tests of cmd/main/craft_wbtest.mbt (\"shoehorn find answers the test files' lines with an as assertion\", \"shoehorn migrate answers fromPartial and fromAny rewrites and the import, then writes them\", \"shoehorn migrate refuses a production file: test code only\"), which assert the hits, the rewrites, the assertions left and the import these lines decide"
     }
   ],
   "kept_mutants": [
