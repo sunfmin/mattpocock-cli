@@ -190,6 +190,14 @@
       "end": 798,
       "hash": "f5af57ac4381475b",
       "reason": "run through the built program by cmd/main/session_wbtest.mbt (its wizard scaffold, wizard check and wiki lint tests, e.g. \"wizard check refuses an edited library, a wrong stage count, a syntax error, shellcheck's findings, and no bash\", \"wiki lint refuses pages missing from the index, orphans, broken links and undated claims: found, exit 8\"), which assert the stages, scaffold, faults, links and undated claims these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/setup.mbt",
+      "start": 4,
+      "end": 387,
+      "hash": "e2250cef1a813064",
+      "reason": "run through the built program by cmd/main/setup_wbtest.mbt (12 tests of setup check, explore, write, remote, migrate and labels, e.g. \"setup explore answers the remote's host and what the repo holds, with git and without\", \"setup migrate answers the git mv and the domain doc rewritten\", \"setup labels answers the labels gh lacks and the lines that create them\"), which assert its answers, writes and refusals against the gh stand-in"
     }
   ],
   "kept_mutants": [
