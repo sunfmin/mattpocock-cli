@@ -238,6 +238,14 @@
       "end": 224,
       "hash": "251564f0ae27758b",
       "reason": "run through the built program by the teach and quiz tests of cmd/main/craft_wbtest.mbt (\"teach status answers the workspace paths, the next numbers and the assets\", \"quiz check answers each question's counts and correct position\", \"quiz check refuses the same correct position everywhere and unequal word counts\"), which assert the workspace paths, next numbers, options, counts and faults these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/triage_paths.mbt",
+      "start": 13,
+      "end": 256,
+      "hash": "1eb05f3864ca7be6",
+      "reason": "run through the built program by the brief and paths tests of cmd/main/triage_wbtest.mbt (\"brief check answers the template's good bug brief with nothing missing and no path\", \"brief check refuses the bad brief: each missing field invalid, its paths and line numbers found\", \"paths check answers prose with no path, a URL, a slash command and a prototype-derived block\", \"paths check refuses paths, path:line, line numbers and fenced code: found, exit 8\"), which assert the hits, their kinds and lines, and the brief's faults these lines decide"
     }
   ],
   "kept_mutants": [
