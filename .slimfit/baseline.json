@@ -262,6 +262,14 @@
       "end": 209,
       "hash": "f09fe5eb7646fcbf",
       "reason": "run through the built program by the guardrails tests of cmd/main/craft_wbtest.mbt (\"guardrails install answers the hook and its entry, writes them once, keeping other settings\", \"guardrails install refuses a settings file that is not JSON, and no scope\", \"guardrails verify answers the hook blocked a push, with jq on PATH\", \"guardrails verify refuses without jq, without a script, and a script that lets a push through\"), which assert the hook command, the patterns edited and the settings merged these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/craft_check.mbt",
+      "start": 9,
+      "end": 170,
+      "hash": "6db6273b9bbca736",
+      "reason": "run through the built program by the factory tests of cmd/main/craft_wbtest.mbt (\"factory check answers a finished design\", \"factory check refuses a design with gaps: found, every gap listed\"), which assert the slots and each gap these lines decide"
     }
   ],
   "kept_mutants": [
