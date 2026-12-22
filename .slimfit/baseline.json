@@ -246,6 +246,14 @@
       "end": 256,
       "hash": "1eb05f3864ca7be6",
       "reason": "run through the built program by the brief and paths tests of cmd/main/triage_wbtest.mbt (\"brief check answers the template's good bug brief with nothing missing and no path\", \"brief check refuses the bad brief: each missing field invalid, its paths and line numbers found\", \"paths check answers prose with no path, a URL, a slash command and a prototype-derived block\", \"paths check refuses paths, path:line, line numbers and fenced code: found, exit 8\"), which assert the hits, their kinds and lines, and the brief's faults these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/session_checks.mbt",
+      "start": 23,
+      "end": 277,
+      "hash": "5f86183039c926c4",
+      "reason": "run through the built program by the checks tests of cmd/main/session_wbtest.mbt (\"checks inventory answers the check scripts, hooks and CI jobs, and no guardrail where none runs a check\", \"checks inventory refuses a package.json that is not JSON, and a dir that is none\", \"checks run answers a typecheck that passes and a single test file that fails as expected\", \"checks run refuses a test that passes when it should fail, a failing check, no package manager, and no such check\"), which assert the checks, kinds, commands and wired runs these lines decide"
     }
   ],
   "kept_mutants": [
