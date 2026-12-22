@@ -2,11 +2,11 @@
   "suites": {
     "moonbit": {
       "prod_lines": 23634,
-      "test_lines": 7339,
-      "tests": 257,
+      "test_lines": 7389,
+      "tests": 260,
       "failures": 0,
       "test_seconds": 3.053,
-      "covered_lines": 1845,
+      "covered_lines": 1896,
       "uncovered_lines": 195
     }
   },
@@ -296,14 +296,14 @@
     {
       "suite": "moonbit",
       "metric": "uncovered_lines",
-      "level": 6622.0,
-      "reason": "no landing added uncovered code: measured afresh, 8496826 (landing #13, recorded 6571) has 6723 uncovered lines and 6a92c6b 6622, so 79e1338's help tests lowered it by 101 (help/request.mbt 175 to 82); the recorded 6571 was read before skeleton 32's help package (1a6c6d5, the skeleton's own files, rewritten by tide-cli upgrade) was counted, and the level left is the CLI's commands run through the built binary, kept span by span"
+      "level": 6630.0,
+      "reason": "the last rise, 6622 to 6630, was skeleton 37's Help::command_named and the refusal hints of Help::parse, which point a refusal at the help of the command named; tests in help/help_test.mbt have since asserted them and the tree measures 6579, but the trend is the median of past landings and still reads 6630; before it, 6571 was read before the skeleton's help package was counted, and the level left is the CLI's commands run through the built binary, kept span by span"
     }
   ],
   "measured": {
     "moonbit": {
-      "uncovered_lines": 6630,
-      "test_seconds": 17.934
+      "uncovered_lines": 6579,
+      "test_seconds": 24.471
     }
   }
 }
