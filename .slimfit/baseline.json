@@ -230,6 +230,14 @@
       "end": 359,
       "hash": "a0cf6209fba593b0",
       "reason": "run through the built program by cmd/main/setup_wbtest.mbt (its setup check and write tests, e.g. \"setup check answers the tracker, labels and layout a configured repo holds\", \"setup check refuses a repo with no tracker doc, and labels it needs: not_configured, exit 5\", \"setup write answers drafts, then writes them; run again, it changes nothing\", \"setup write refuses an other tracker, and neither steering file without --file\"), which assert the tracker, labels, layout, steering block and files these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/craft_teach.mbt",
+      "start": 5,
+      "end": 224,
+      "hash": "251564f0ae27758b",
+      "reason": "run through the built program by the teach and quiz tests of cmd/main/craft_wbtest.mbt (\"teach status answers the workspace paths, the next numbers and the assets\", \"quiz check answers each question's counts and correct position\", \"quiz check refuses the same correct position everywhere and unequal word counts\"), which assert the workspace paths, next numbers, options, counts and faults these lines decide"
     }
   ],
   "kept_mutants": [
