@@ -2,11 +2,11 @@
   "suites": {
     "moonbit": {
       "prod_lines": 23634,
-      "test_lines": 7339,
-      "tests": 257,
+      "test_lines": 7389,
+      "tests": 260,
       "failures": 0,
       "test_seconds": 3.053,
-      "covered_lines": 1845,
+      "covered_lines": 1896,
       "uncovered_lines": 195
     }
   },
@@ -230,6 +230,46 @@
       "end": 359,
       "hash": "a0cf6209fba593b0",
       "reason": "run through the built program by cmd/main/setup_wbtest.mbt (its setup check and write tests, e.g. \"setup check answers the tracker, labels and layout a configured repo holds\", \"setup check refuses a repo with no tracker doc, and labels it needs: not_configured, exit 5\", \"setup write answers drafts, then writes them; run again, it changes nothing\", \"setup write refuses an other tracker, and neither steering file without --file\"), which assert the tracker, labels, layout, steering block and files these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/craft_teach.mbt",
+      "start": 5,
+      "end": 224,
+      "hash": "251564f0ae27758b",
+      "reason": "run through the built program by the teach and quiz tests of cmd/main/craft_wbtest.mbt (\"teach status answers the workspace paths, the next numbers and the assets\", \"quiz check answers each question's counts and correct position\", \"quiz check refuses the same correct position everywhere and unequal word counts\"), which assert the workspace paths, next numbers, options, counts and faults these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/triage_paths.mbt",
+      "start": 13,
+      "end": 256,
+      "hash": "1eb05f3864ca7be6",
+      "reason": "run through the built program by the brief and paths tests of cmd/main/triage_wbtest.mbt (\"brief check answers the template's good bug brief with nothing missing and no path\", \"brief check refuses the bad brief: each missing field invalid, its paths and line numbers found\", \"paths check answers prose with no path, a URL, a slash command and a prototype-derived block\", \"paths check refuses paths, path:line, line numbers and fenced code: found, exit 8\"), which assert the hits, their kinds and lines, and the brief's faults these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/session_checks.mbt",
+      "start": 23,
+      "end": 277,
+      "hash": "5f86183039c926c4",
+      "reason": "run through the built program by the checks tests of cmd/main/session_wbtest.mbt (\"checks inventory answers the check scripts, hooks and CI jobs, and no guardrail where none runs a check\", \"checks inventory refuses a package.json that is not JSON, and a dir that is none\", \"checks run answers a typecheck that passes and a single test file that fails as expected\", \"checks run refuses a test that passes when it should fail, a failing check, no package manager, and no such check\"), which assert the checks, kinds, commands and wired runs these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/craft_guardrails.mbt",
+      "start": 16,
+      "end": 209,
+      "hash": "f09fe5eb7646fcbf",
+      "reason": "run through the built program by the guardrails tests of cmd/main/craft_wbtest.mbt (\"guardrails install answers the hook and its entry, writes them once, keeping other settings\", \"guardrails install refuses a settings file that is not JSON, and no scope\", \"guardrails verify answers the hook blocked a push, with jq on PATH\", \"guardrails verify refuses without jq, without a script, and a script that lets a push through\"), which assert the hook command, the patterns edited and the settings merged these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/craft_check.mbt",
+      "start": 9,
+      "end": 170,
+      "hash": "6db6273b9bbca736",
+      "reason": "run through the built program by the factory tests of cmd/main/craft_wbtest.mbt (\"factory check answers a finished design\", \"factory check refuses a design with gaps: found, every gap listed\"), which assert the slots and each gap these lines decide"
     }
   ],
   "kept_mutants": [
@@ -256,14 +296,14 @@
     {
       "suite": "moonbit",
       "metric": "uncovered_lines",
-      "level": 6622.0,
-      "reason": "no landing added uncovered code: measured afresh, 8496826 (landing #13, recorded 6571) has 6723 uncovered lines and 6a92c6b 6622, so 79e1338's help tests lowered it by 101 (help/request.mbt 175 to 82); the recorded 6571 was read before skeleton 32's help package (1a6c6d5, the skeleton's own files, rewritten by tide-cli upgrade) was counted, and the level left is the CLI's commands run through the built binary, kept span by span"
+      "level": 6630.0,
+      "reason": "the last rise, 6622 to 6630, was skeleton 37's Help::command_named and the refusal hints of Help::parse, which point a refusal at the help of the command named; tests in help/help_test.mbt have since asserted them and the tree measures 6579, but the trend is the median of past landings and still reads 6630; before it, 6571 was read before the skeleton's help package was counted, and the level left is the CLI's commands run through the built binary, kept span by span"
     }
   ],
   "measured": {
     "moonbit": {
-      "uncovered_lines": 6630,
-      "test_seconds": 17.934
+      "uncovered_lines": 6579,
+      "test_seconds": 24.471
     }
   }
 }
