@@ -84,6 +84,14 @@
       "commits_90d": 5,
       "commits_total": 5,
       "reason": "deep already: the manual assembled behind Help (new, topic, table, constant, then index, manual, command_help, topic_help and check), which hides placeholder expansion, link checks, heading nesting and collecting every fault at once; and the file is tide-cli's skeleton's, written whole by `tide-cli upgrade` while its header's hash holds, and every commit since the tool was made is such an upgrade: a change to it belongs in tide-cli, and one made here would fork it from the skeleton"
+    },
+    {
+      "suite": "moonbit",
+      "file": "help/parse.mbt",
+      "prod_lines": 151,
+      "commits_90d": 5,
+      "commits_total": 5,
+      "reason": "deep already: one entry callers need, Help::parse, turns argv into Answer, Run or Refused, hiding argparse, the values refused and the hint a refusal ends with, all derived from the manual so the two never disagree; and the file is tide-cli's skeleton's, written whole by `tide-cli upgrade` while its header's hash holds, and every commit since the tool was made is such an upgrade: a change to it belongs in tide-cli, and one made here would fork it from the skeleton"
     }
   ],
   "kept_spans": [
