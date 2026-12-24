@@ -1,5 +1,5 @@
 #!/bin/sh
-# tide-cli skeleton 42, 18a84937a17f6d34: tide-cli upgrade rewrites this file while the hash matches the rest of it; delete this line to keep your edits.
+# tide-cli skeleton 49, 356db81623f4ecd9: tide-cli upgrade rewrites this file while the hash matches the rest of it; delete this line to keep your edits.
 # One version of the tool this repository builds. macOS arm64 (tide-cli's
 # ADR 0006): this repo builds it; sunfmin/homebrew-tap's release workflow,
 # run with `archs=arm64`, signs, notarizes and publishes it. Linux and
@@ -50,16 +50,25 @@
 #                             default 2400); a failing `gh run list` / `gh run
 #                             view` is asked again until then, and a run with
 #                             a job GitHub never gave a runner, and none that
-#                             ran and failed, is dispatched again.
-#                             Prints a red run's annotations. One that fails
-#                             cancels the run it last dispatched, then deletes
-#                             the GitHub release the tag it pushed made and
-#                             takes away that tag; a green one leaves the
-#                             tag, the one push that runs release.yml. On
+#                             ran and failed, is dispatched again. Exits 75
+#                             (EX_TEMPFAIL), which factorium tries again by
+#                             itself, when the limit is up and all that was
+#                             wrong is that GitHub gave no runner: the last
+#                             run lacked one, or is queued and no job of it
+#                             has had one. Any other failure exits 1, a tag it
+#                             could not take away among them.
+#                             Prints a red run's annotations. Fails at once
+#                             when this repo's own release run, which the tag
+#                             it pushed started, ends red: no archive will
+#                             come; prints its URL and failed steps. One that
+#                             fails cancels the run it last dispatched, then
+#                             deletes the GitHub release the tag it pushed
+#                             made and takes away that tag; a green one leaves
+#                             the tag, the one push that runs release.yml. On
 #                             TERM it leaves the tag and the run while that
-#                             run goes on or is green, else takes the tag,
-#                             and its release, away. Publishes nothing from
-#                             this host
+#                             run goes on or is green, else takes the tag, and
+#                             its release, away. Publishes nothing from this
+#                             host
 #   release.sh cut <vX.Y.Z>   prepare, then wait, the limit counted from the
 #                             cut's start: a release by hand, or a
 #                             factorium.toml from before the two
@@ -290,8 +299,10 @@ publish() {
 # the cut is green. dispatched: the last dispatch, `asked` of GitHub or
 # answered `yes`, empty before the first. ended: how the run last dispatched
 # ended, green or red, empty while it goes on. lost: what a cut that fails
-# adds to its reason once a run had a job never given a runner.
-tmp='' pushed='' dispatched='' ended='' run='' before='' lost=''
+# adds to its reason once a run had a job never given a runner. own_before:
+# this repo's own release run on the tag newest before the push, as own_run
+# answers it.
+tmp='' own_before='' pushed='' dispatched='' ended='' run='' before='' lost=''
 
 # finish: what the cut leaves when it ends. A run it asked for that has not
 # completed is cancelled first, looked for once more when it was not seen
@@ -301,7 +312,8 @@ tmp='' pushed='' dispatched='' ended='' run='' before='' lost=''
 # which factorium tags on the same commit, and its one push runs release.yml.
 # The release that push made is deleted before its tag: GitHub turns a
 # release whose tag is gone into a draft, which the tap's mirror, seeing no
-# draft, waits on when the next cut pushes the tag again.
+# draft, waits on when the next cut pushes the tag again. A tag it could not
+# take away needs someone, so the cut exits 1, never no_room's 75.
 finish() {
     trap '' TERM
     rm -rf "$tmp"
@@ -316,8 +328,10 @@ finish() {
         gh release delete "$tag" -R "$SLUG" --yes >&2 ||
             echo "release: $SLUG's release $tag is left: delete it before the next cut" >&2
     fi
-    git push --quiet origin ":refs/tags/$tag" ||
+    git push --quiet origin ":refs/tags/$tag" || {
         echo "release: could not take away origin's $tag: git push origin :refs/tags/$tag" >&2
+        exit 1
+    }
 }
 
 # stopped, on TERM, which factorium sends every process of the cut as its
@@ -354,6 +368,7 @@ push_tag() {
     # An annotated tag's peeled line (^{}) comes after it: the last line is the commit.
     there=$(git ls-remote origin "refs/tags/$1" "refs/tags/$1^{}" | tail -n1 | cut -f1)
     if [ -z "$there" ]; then
+        own_before=$(own_run)
         pushed=yes
         git push --quiet origin "$head:refs/tags/$1" || {
             pushed=
@@ -378,6 +393,33 @@ latest_run() {
 new_run() {
     newest=$(latest_run "$tag") || return
     [ "$newest" = "$before" ] || echo "$newest"
+}
+
+# own_run: this repo's newest release.yml run that a push of $tag started, as
+# `<id> <url> <status> <conclusion>`, or nothing.
+own_run() {
+    gh run list -R "$SLUG" --event push --branch "$tag" \
+        --json databaseId,displayTitle,status,conclusion,url \
+        --jq "[.[] | select(.displayTitle == \"release $tag\")] | max_by(.databaseId) // empty
+            | \"\(.databaseId) \(.url) \(.status) \(.conclusion)\""
+}
+
+# own_red: the run this cut's push started here ended, and not green, so the
+# archives the tap waits for will not come; says which run, and its failed
+# steps. A failing `gh run list` is no answer: it is asked again.
+own_red() {
+    [ -n "$pushed" ] && own=$(own_run) && [ "${own%% *}" != "${own_before%% *}" ] || return 1
+    case $own in
+    *" completed success") return 1 ;;
+    *" completed "*) ;;
+    *) return 1 ;;
+    esac
+    url=${own#* }
+    echo "release: $NAME $tag's own release run ${url%% *} ended '${own##* }': no archive will come" >&2
+    gh run view "${own%% *}" -R "$SLUG" --json jobs --jq '.jobs[]
+        | select(.conclusion != "success" and .conclusion != "skipped")
+        | "release: \(.name) ended \(.conclusion): " +
+            ([.steps[] | select(.conclusion == "failure") | .name] | join(", "))' >&2 || true
 }
 
 # in_time: the cut's limit is not up.
@@ -438,6 +480,20 @@ lacked_runner() {
         ! echo "$1" | grep -Eqv ' (unstarted|skipped|success|cancelled)$'
 }
 
+# awaits_runner <jobs>: a job waits for a runner, and none has had one yet.
+awaits_runner() {
+    echo "$1" | grep -q ' unstarted$' &&
+        ! echo "$1" | grep -Eqv ' (unstarted|skipped)$'
+}
+
+# no_room: the cut gives up only because GitHub gave it no runner. On 75
+# (EX_TEMPFAIL) factorium tries the cut again, for hours before anyone hears
+# of it, so no other failure ends here.
+no_room() {
+    echo "release: GitHub had no runner for $NAME $tag in ${limit}s: nothing to mend, cut it again later (exit 75)" >&2
+    exit 75
+}
+
 # Every command but publish builds, or (moon) names the toolchain: it is
 # resolved first, so each program the script runs after, `date` among them,
 # is found on the PATH it leaves.
@@ -468,6 +524,11 @@ wait_for_tap() {
     while :; do
         state=$(gh run view "$run" -R "$TAP" --json status,conclusion --jq '.status + " " + .conclusion') ||
             state="unknown (gh run view failed)"
+        # Not beside a green run of the tap: that version is published.
+        if [ "$state" != "completed success" ] && own_red; then
+            case "$state" in completed*) ended=red ;; esac
+            exit 1
+        fi
         case "$state" in
         "completed success")
             ended=green
@@ -487,6 +548,8 @@ wait_for_tap() {
                     dispatch
                     continue
                 fi
+                echo "release: run $run of $NAME $tag ended '$state' after ${limit}s$lost" >&2
+                no_room
             fi
             echo "release: run $run of $NAME $tag ended '$state'$lost" >&2
             gh run view "$run" -R "$TAP" --log-failed >&2 || true
@@ -494,7 +557,19 @@ wait_for_tap() {
             ;;
         esac
         in_time || {
+            # Only a run read as going on: one GitHub did not answer for may
+            # have been cancelled, and `waiting` is for someone's approval.
+            waits=
+            case "$state" in
+            "queued "* | "in_progress "*)
+                if awaits_runner "$(run_jobs)"; then
+                    waits=yes
+                    lost="${lost:-; GitHub gave no runner to run} $run"
+                fi
+                ;;
+            esac
             echo "release: run $run of $NAME $tag still '$state' after ${limit}s: gh run view $run -R $TAP$lost" >&2
+            [ -z "$waits" ] || no_room
             exit 1
         }
         sleep 15
