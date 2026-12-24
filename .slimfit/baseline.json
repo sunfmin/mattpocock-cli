@@ -76,6 +76,30 @@
       "commits_90d": 5,
       "commits_total": 5,
       "reason": "deep already: the service package's one effect layer, private, used by every section: reading files and directories, temporary directories, running a program or git refused in one way, a repository's top, a commit, and applying a change set previewed or written; its churn is effects moved here from the sections (git_ran, tmpdir removal, Refuse), each a deepening, and splitting it would only spread one concept"
+    },
+    {
+      "suite": "moonbit",
+      "file": "help/help.mbt",
+      "prod_lines": 580,
+      "commits_90d": 5,
+      "commits_total": 5,
+      "reason": "deep already: the manual assembled behind Help (new, topic, table, constant, then index, manual, command_help, topic_help and check), which hides placeholder expansion, link checks, heading nesting and collecting every fault at once; and the file is tide-cli's skeleton's, written whole by `tide-cli upgrade` while its header's hash holds, and every commit since the tool was made is such an upgrade: a change to it belongs in tide-cli, and one made here would fork it from the skeleton"
+    },
+    {
+      "suite": "moonbit",
+      "file": "help/parse.mbt",
+      "prod_lines": 151,
+      "commits_90d": 5,
+      "commits_total": 5,
+      "reason": "deep already: one entry callers need, Help::parse, turns argv into Answer, Run or Refused, hiding argparse, the values refused and the hint a refusal ends with, all derived from the manual so the two never disagree; and the file is tide-cli's skeleton's, written whole by `tide-cli upgrade` while its header's hash holds, and every commit since the tool was made is such an upgrade: a change to it belongs in tide-cli, and one made here would fork it from the skeleton"
+    },
+    {
+      "suite": "moonbit",
+      "file": "help/markdown.mbt",
+      "prod_lines": 128,
+      "commits_90d": 5,
+      "commits_total": 5,
+      "reason": "deep already: it exposes nothing outside the package, the private Markdown rules (headings nested, fences, links, sentences, list items) that help.mbt builds pages with, tested through Help; and the file is tide-cli's skeleton's, written whole by `tide-cli upgrade` while its header's hash holds, and every commit since the tool was made is such an upgrade: a change to it belongs in tide-cli, and one made here would fork it from the skeleton"
     }
   ],
   "kept_spans": [
@@ -270,6 +294,46 @@
       "end": 170,
       "hash": "6db6273b9bbca736",
       "reason": "run through the built program by the factory tests of cmd/main/craft_wbtest.mbt (\"factory check answers a finished design\", \"factory check refuses a design with gaps: found, every gap listed\"), which assert the slots and each gap these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/triage_map.mbt",
+      "start": 18,
+      "end": 262,
+      "hash": "227f6a6cdf7fd3e6",
+      "reason": "run through the built program by the map tests of cmd/main/triage_wbtest.mbt (\"map create answers the local map with its five sections in order, and the gh line on GitHub\", \"map create refuses an empty Destination: invalid, writing nothing\", \"map record answers a decision, a cleared patch and a ruled-out ticket, locally and as gh lines\", \"map record refuses an out-of-scope ticket under Decisions, a bare-id title, a fog line not there and gh missing\"), which assert the map's sections, its lines, the ticket resolved and the refusals these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/author_proto.mbt",
+      "start": 13,
+      "end": 326,
+      "hash": "72262d25bc586953",
+      "reason": "run through the built program by the prototype shell and branch capture tests of cmd/main/author_wbtest.mbt (\"prototype shell answers the one-file shell around the module, previewed, then written\", \"prototype shell refuses a module that reaches the page and a step naming no action, writing nothing\", \"branch capture refuses main, a branch with other content, nothing to capture and git missing\"), which assert the page names found, the shell's HTML, its faults and the branch names these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/triage_scope.mbt",
+      "start": 5,
+      "end": 203,
+      "hash": "3ab324f7ecf74c72",
+      "reason": "run through the built program by the outofscope and map record tests of cmd/main/triage_wbtest.mbt (\"outofscope list answers each concept's title, decision and prior requests\", \"outofscope record answers a new concept file, an appended request once, and a removal\", \"outofscope record refuses a concept not in kebab-case, a new file without its reason, and removing none\", \"map record answers a decision, a cleared patch and a ruled-out ticket, locally and as gh lines\"), which assert the entries, the request numbers, the sections appended to, the file written and the refusals these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/craft_write.mbt",
+      "start": 13,
+      "end": 226,
+      "hash": "55015252b847ab48",
+      "reason": "run through the built program by the doc append and ground check tests of cmd/main/craft_wbtest.mbt (\"doc append answers the block appended, the title first, a separator between fragments\", \"doc append refuses the read-only pile, and nothing to append\", \"ground check answers what is reachable and what a pick unlocks, and records landed blocks\", \"ground check refuses to land a block leaning on an ungrounded concept\"), which assert the document's text, the state kept, what is reachable, missing and unlocked, and the refusals these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/author_arch.mbt",
+      "start": 150,
+      "end": 345,
+      "hash": "41355476a8a086c5",
+      "reason": "run through the built program by the architecture report tests of cmd/main/author_wbtest.mbt (\"architecture report answers the scaffold with each card and the top recommendation, written under TMPDIR\", \"architecture report refuses a long win, an unknown badge, a script and a top naming no card, every fault at once\"), which assert the cards, badges, anchors, escaping, top recommendation and faults these lines decide"
     }
   ],
   "kept_mutants": [

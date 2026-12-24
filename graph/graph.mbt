@@ -29,10 +29,10 @@ pub(all) enum Fault {
 ///|
 /// A graph checked whole: unique ids, every dependency an item of it, no
 /// cycle. Its only constructor is `Graph::check`.
-pub struct Graph {
-  priv items : FixedArray[Item]
+struct Graph {
+  items : FixedArray[Item]
   /// For each item, the indexes of the items it waits on, deduplicated.
-  priv edges : FixedArray[FixedArray[Int32]]
+  edges : FixedArray[FixedArray[Int32]]
 }
 
 ///|
