@@ -286,6 +286,14 @@
       "end": 326,
       "hash": "72262d25bc586953",
       "reason": "run through the built program by the prototype shell and branch capture tests of cmd/main/author_wbtest.mbt (\"prototype shell answers the one-file shell around the module, previewed, then written\", \"prototype shell refuses a module that reaches the page and a step naming no action, writing nothing\", \"branch capture refuses main, a branch with other content, nothing to capture and git missing\"), which assert the page names found, the shell's HTML, its faults and the branch names these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/triage_scope.mbt",
+      "start": 5,
+      "end": 203,
+      "hash": "3ab324f7ecf74c72",
+      "reason": "run through the built program by the outofscope and map record tests of cmd/main/triage_wbtest.mbt (\"outofscope list answers each concept's title, decision and prior requests\", \"outofscope record answers a new concept file, an appended request once, and a removal\", \"outofscope record refuses a concept not in kebab-case, a new file without its reason, and removing none\", \"map record answers a decision, a cleared patch and a ruled-out ticket, locally and as gh lines\"), which assert the entries, the request numbers, the sections appended to, the file written and the refusals these lines decide"
     }
   ],
   "kept_mutants": [
