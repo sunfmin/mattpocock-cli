@@ -278,6 +278,14 @@
       "end": 262,
       "hash": "227f6a6cdf7fd3e6",
       "reason": "run through the built program by the map tests of cmd/main/triage_wbtest.mbt (\"map create answers the local map with its five sections in order, and the gh line on GitHub\", \"map create refuses an empty Destination: invalid, writing nothing\", \"map record answers a decision, a cleared patch and a ruled-out ticket, locally and as gh lines\", \"map record refuses an out-of-scope ticket under Decisions, a bare-id title, a fog line not there and gh missing\"), which assert the map's sections, its lines, the ticket resolved and the refusals these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/author_proto.mbt",
+      "start": 13,
+      "end": 326,
+      "hash": "72262d25bc586953",
+      "reason": "run through the built program by the prototype shell and branch capture tests of cmd/main/author_wbtest.mbt (\"prototype shell answers the one-file shell around the module, previewed, then written\", \"prototype shell refuses a module that reaches the page and a step naming no action, writing nothing\", \"branch capture refuses main, a branch with other content, nothing to capture and git missing\"), which assert the page names found, the shell's HTML, its faults and the branch names these lines decide"
     }
   ],
   "kept_mutants": [
