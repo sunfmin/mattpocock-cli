@@ -302,6 +302,14 @@
       "end": 226,
       "hash": "55015252b847ab48",
       "reason": "run through the built program by the doc append and ground check tests of cmd/main/craft_wbtest.mbt (\"doc append answers the block appended, the title first, a separator between fragments\", \"doc append refuses the read-only pile, and nothing to append\", \"ground check answers what is reachable and what a pick unlocks, and records landed blocks\", \"ground check refuses to land a block leaning on an ungrounded concept\"), which assert the document's text, the state kept, what is reachable, missing and unlocked, and the refusals these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/author_arch.mbt",
+      "start": 150,
+      "end": 345,
+      "hash": "41355476a8a086c5",
+      "reason": "run through the built program by the architecture report tests of cmd/main/author_wbtest.mbt (\"architecture report answers the scaffold with each card and the top recommendation, written under TMPDIR\", \"architecture report refuses a long win, an unknown badge, a script and a top naming no card, every fault at once\"), which assert the cards, badges, anchors, escaping, top recommendation and faults these lines decide"
     }
   ],
   "kept_mutants": [
