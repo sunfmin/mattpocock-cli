@@ -294,6 +294,14 @@
       "end": 203,
       "hash": "3ab324f7ecf74c72",
       "reason": "run through the built program by the outofscope and map record tests of cmd/main/triage_wbtest.mbt (\"outofscope list answers each concept's title, decision and prior requests\", \"outofscope record answers a new concept file, an appended request once, and a removal\", \"outofscope record refuses a concept not in kebab-case, a new file without its reason, and removing none\", \"map record answers a decision, a cleared patch and a ruled-out ticket, locally and as gh lines\"), which assert the entries, the request numbers, the sections appended to, the file written and the refusals these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/craft_write.mbt",
+      "start": 13,
+      "end": 226,
+      "hash": "55015252b847ab48",
+      "reason": "run through the built program by the doc append and ground check tests of cmd/main/craft_wbtest.mbt (\"doc append answers the block appended, the title first, a separator between fragments\", \"doc append refuses the read-only pile, and nothing to append\", \"ground check answers what is reachable and what a pick unlocks, and records landed blocks\", \"ground check refuses to land a block leaning on an ungrounded concept\"), which assert the document's text, the state kept, what is reachable, missing and unlocked, and the refusals these lines decide"
     }
   ],
   "kept_mutants": [
