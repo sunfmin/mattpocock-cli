@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "mattpocock-cli/graph"
 
 import {
@@ -22,9 +22,7 @@ pub(all) enum Fault {
   Cycle(ids~ : FixedArray[String])
 }
 
-pub struct Graph {
-  // private fields
-}
+type Graph
 pub fn Graph::check(Array[Item]) -> Result[Self, Array[Fault]]
 pub fn Graph::order(Self) -> Array[Item]
 pub fn Graph::standings(Self) -> Array[(Item, Standing)]
