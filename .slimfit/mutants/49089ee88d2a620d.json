@@ -1,0 +1,7 @@
+{
+  "tree": "15e7bec37f71b42cd3996171e16f0a610110b1e9+d1fba762150c532c",
+  "picker": "grok:01a2a957-818a-7da2-81df-faabd07010fc:grok-4.7-build",
+  "author": "claude-code:ca641a89-d484-5e43-b057-2340f97617e1:opus",
+  "none": "slimfit lists no moonbit candidate: the MoonBit diff only drops pub/priv on structs and rewrites skeleton headers and generated files, so nothing there is a decision a mutant can flip.",
+  "added_lines": 40
+}
