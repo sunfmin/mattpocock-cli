@@ -76,6 +76,14 @@
       "commits_90d": 5,
       "commits_total": 5,
       "reason": "deep already: the service package's one effect layer, private, used by every section: reading files and directories, temporary directories, running a program or git refused in one way, a repository's top, a commit, and applying a change set previewed or written; its churn is effects moved here from the sections (git_ran, tmpdir removal, Refuse), each a deepening, and splitting it would only spread one concept"
+    },
+    {
+      "suite": "moonbit",
+      "file": "help/help.mbt",
+      "prod_lines": 580,
+      "commits_90d": 5,
+      "commits_total": 5,
+      "reason": "deep already: the manual assembled behind Help (new, topic, table, constant, then index, manual, command_help, topic_help and check), which hides placeholder expansion, link checks, heading nesting and collecting every fault at once; and the file is tide-cli's skeleton's, written whole by `tide-cli upgrade` while its header's hash holds, and every commit since the tool was made is such an upgrade: a change to it belongs in tide-cli, and one made here would fork it from the skeleton"
     }
   ],
   "kept_spans": [
