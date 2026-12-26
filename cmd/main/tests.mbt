@@ -3,6 +3,7 @@
 ///|
 /// The suite's test names, as the sources held them.
 let test_names : Array[String] = [
+  "an answer in words is to be read as it is: a sentence, or its fields, a refusal its error and fix lines",
   "review aggregate answers both reports verbatim, and no spec available without one",
   "review aggregate refuses no Standards report, and an empty one", "spec assemble answers the template's sections in order, the stories numbered, and writes --out",
   "spec assemble refuses a missing section, an unknown one and a story out of shape, every fault at once",
