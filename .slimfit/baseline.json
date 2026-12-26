@@ -342,6 +342,14 @@
       "end": 305,
       "hash": "cdee37a041d4d816",
       "reason": "run through the built program by the deepmodules and precommit tests of cmd/main/project_wbtest.mbt (e.g. \"deepmodules install answers the config and the wired script, and writes them with --write\", \"deepmodules prove refuses rules that do not bite, 0 modules cruised, no scaffold and no manager, the test always restored\", \"precommit setup answers the hook, lint-staged and Prettier files, runs husky init and commits with --write\"), which assert the packages root, config, umbrella script, scaffold, modules counted, hook and Prettier files these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "cmd/main/main.mbt",
+      "start": 328,
+      "end": 452,
+      "hash": "a38a466259abcbd2",
+      "reason": "run through the built program by cmd/main/main_wbtest.mbt (e.g. \"--version names the binary and its stamped version\", \"a command there is not is refused: usage, exit 2\", \"help refuses a topic there is not, naming the topics: usage, exit 2\", its grill, tickets, review and upstream tests), which assert the exit code, the topic, the usage refusals and the request each argv becomes, which these lines decide"
     }
   ],
   "kept_mutants": [
