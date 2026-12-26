@@ -3,7 +3,6 @@
 ///|
 /// The suite's test names, as the sources held them.
 let test_names : Array[String] = [
-  "an answer in words is to be read as it is: a sentence, or its fields, a refusal its error and fix lines",
   "review aggregate answers both reports verbatim, and no spec available without one",
   "review aggregate refuses no Standards report, and an empty one", "spec assemble answers the template's sections in order, the stories numbered, and writes --out",
   "spec assemble refuses a missing section, an unknown one and a story out of shape, every fault at once",
@@ -172,7 +171,8 @@ let test_names : Array[String] = [
   "skill_front refuses a plain value starting with a reserved character", "skill_front passes blank and comment lines",
   "skill_front refuses a plain value's continuation holding `: `", "skill_front refuses a line that is no `key: value`, by its line",
   "skill_front passes a quoted value holding `: `", "skill_front passes a frontmatter indented as a whole",
-  "skill_front reads no line after a block value as a plain value's", "the frontier is every open item whose prerequisites are closed, in input order",
+  "skill_front reads no line after a block value as a plain value's", "an answer in words is to be read as it is: a sentence, or its fields, a refusal its error and fix lines",
+  "the frontier is every open item whose prerequisites are closed, in input order",
   "closing an item pushes the frontier outward, parallel branches together", "a held item is off the frontier, and its dependants still wait on it",
   "all closed: nothing is ready and nothing waits", "missing, duplicate, empty and self ids are all named at once",
   "a cycle is refused, named once from its earliest item", "the order puts blockers first and otherwise keeps input order",
