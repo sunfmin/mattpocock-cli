@@ -194,3 +194,76 @@ test "--help answers the page of the command named, the index when none is" {
   assert_true(index.has_prefix("help: "), msg=index)
   assert_false(index.contains("note"), msg=index)
 }
+
+///|
+/// The request `argv` asks of `probe`, whose `note` declares a field of each
+/// type, as JSON; or why it cannot be one.
+fn requested(argv : Array[String]) -> String raise {
+  let tool = probe([
+    verbs(),
+    @help.Arg::option("text", help="Its text.", field=Text, verbs=["add"]),
+    @help.Arg::option(
+      "keep-days",
+      help="Days kept.",
+      field=Whole,
+      default="30",
+      verbs=["add"],
+    ),
+    @help.Arg::option("owner", help="Whose.", field=Optional(Text), verbs=[
+      "add",
+    ]),
+    @help.Arg::option(
+      "page",
+      help="Its pages.",
+      field=List(Whole),
+      repeatable=true,
+      verbs=["add"],
+    ),
+    @help.Arg::flag("dry-run", help="Writes nothing.", field=Switch),
+  ])
+  guard tool.parse(argv, env={}) is Run(note, args) else {
+    fail("`\{argv.join(" ")}` runs nothing")
+  }
+  match tool.request(note, args) {
+    Ok(json) => json.stringify()
+    Err(why) => "refused: " + why
+  }
+}
+
+///|
+test "a request holds each field its verb takes, read as its type, one not given its default, null or empty" {
+  assert_eq(
+    requested([
+      "note", "add", "--text", "milk", "--keep-days", "7", "--owner", "ann", "--page",
+      "1", "--page", "2", "--dry-run",
+    ]),
+    (
+      #|{"command":"note","verb":"add","text":"milk","keep_days":7,"owner":"ann","page":[1,2],"dry_run":true}
+    ),
+  )
+  assert_eq(
+    requested(["note", "add", "--text", "milk"]),
+    (
+      #|{"command":"note","verb":"add","text":"milk","keep_days":30,"owner":null,"page":[],"dry_run":false}
+    ),
+  )
+  // A verb is asked for none of another's fields.
+  assert_eq(
+    requested(["note", "drop"]),
+    (
+      #|{"command":"note","verb":"drop","dry_run":false}
+    ),
+  )
+}
+
+///|
+test "a request is refused for a field its verb needs and a whole number that is none, the argument named" {
+  assert_eq(
+    requested(["note", "add"]),
+    "refused: `probe note add` takes `--text <text>`",
+  )
+  assert_eq(
+    requested(["note", "add", "--text", "milk", "--page", "1", "--page", "two"]),
+    "refused: `--page` is a whole number, not `two`",
+  )
+}

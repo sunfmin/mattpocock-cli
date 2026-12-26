@@ -180,6 +180,8 @@ let test_names : Array[String] = [
   "the request's source declares a command's verbs, their help wrapped at 80 columns",
   "a request with a key it does not take is refused, the key named", "arguments run their command, an option read from the environment when not given",
   "a refusal points at the help of the command named, the tool's when none is", "--help answers the page of the command named, the index when none is",
+  "a request holds each field its verb takes, read as its type, one not given its default, null or empty",
+  "a request is refused for a field its verb needs and a whole number that is none, the argument named",
   "the pinned upstream has 40 skills in four groups, 27 of them in its plugin", "an inventory faithful to the pin, its commands tested, has no gap",
   "a fault put in the inventory is a gap: missing, duplicate, stale, dangling, empty, planned, untested",
   "a step's command is the longest command its line starts with", "every audited judgement names its reason, and every skill has steps",
