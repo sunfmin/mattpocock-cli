@@ -300,7 +300,7 @@ fn manual() -> @help.Help[Command] {
       #|
       #|The commands do the fixed work: the frontier of a design tree, the tickets free to start, local ticket files in dependency order, the material of a code review. The reasoning stays the agent's (wording, choosing dependencies, reading code) and the decisions the person's. Nothing runs a model, nothing reaches the network, and nothing is written but by a write command, which takes `--dry-run` and answers its `undo`.
       #|
-      #|Every command answers one JSON object on stdout; `help` answers Markdown. A refusal is `{"error": "…", "faults": [{"code": "…", "message": "…", "fix": "…"}]}`, its exit code the first fault's; each code is one of:
+      #|Every command answers one JSON object on stdout, with `--json` or without: none answers in words yet, so a script that parses an answer passes `--json`. `help` answers Markdown. A refusal is `{"error": "…", "faults": [{"code": "…", "message": "…", "fix": "…"}]}`, its exit code the first fault's; each code is one of:
       #|
       #|{table:refusal}
     ),

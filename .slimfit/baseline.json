@@ -2,11 +2,11 @@
   "suites": {
     "moonbit": {
       "prod_lines": 23634,
-      "test_lines": 7389,
-      "tests": 260,
+      "test_lines": 7453,
+      "tests": 262,
       "failures": 0,
       "test_seconds": 3.053,
-      "covered_lines": 1896,
+      "covered_lines": 1933,
       "uncovered_lines": 195
     }
   },
@@ -100,6 +100,14 @@
       "commits_90d": 5,
       "commits_total": 5,
       "reason": "deep already: it exposes nothing outside the package, the private Markdown rules (headings nested, fences, links, sentences, list items) that help.mbt builds pages with, tested through Help; and the file is tide-cli's skeleton's, written whole by `tide-cli upgrade` while its header's hash holds, and every commit since the tool was made is such an upgrade: a change to it belongs in tide-cli, and one made here would fork it from the skeleton"
+    },
+    {
+      "suite": "moonbit",
+      "file": "help/request.mbt",
+      "prod_lines": 410,
+      "commits_90d": 5,
+      "commits_total": 5,
+      "reason": "deep already: from the arguments a command's help declares it writes the whole Request type with its ToJson and FromJson (Help::request_source) and reads one from argv (Help::request), hiding the cases, tags, defaults and faults of fields behind those two and the small Fields reader the generated code calls; and the file is tide-cli's skeleton's, written whole by `tide-cli upgrade` while its header's hash holds, and every commit since the tool was made is such an upgrade: a change to it belongs in tide-cli, and one made here would fork it from the skeleton"
     }
   ],
   "kept_spans": [
@@ -334,6 +342,38 @@
       "end": 345,
       "hash": "41355476a8a086c5",
       "reason": "run through the built program by the architecture report tests of cmd/main/author_wbtest.mbt (\"architecture report answers the scaffold with each card and the top recommendation, written under TMPDIR\", \"architecture report refuses a long win, an unknown badge, a script and a top naming no card, every fault at once\"), which assert the cards, badges, anchors, escaping, top recommendation and faults these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/project_setup.mbt",
+      "start": 8,
+      "end": 305,
+      "hash": "cdee37a041d4d816",
+      "reason": "run through the built program by the deepmodules and precommit tests of cmd/main/project_wbtest.mbt (e.g. \"deepmodules install answers the config and the wired script, and writes them with --write\", \"deepmodules prove refuses rules that do not bite, 0 modules cruised, no scaffold and no manager, the test always restored\", \"precommit setup answers the hook, lint-staged and Prettier files, runs husky init and commits with --write\"), which assert the packages root, config, umbrella script, scaffold, modules counted, hook and Prettier files these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "cmd/main/main.mbt",
+      "start": 328,
+      "end": 452,
+      "hash": "a38a466259abcbd2",
+      "reason": "run through the built program by cmd/main/main_wbtest.mbt (e.g. \"--version names the binary and its stamped version\", \"a command there is not is refused: usage, exit 2\", \"help refuses a topic there is not, naming the topics: usage, exit 2\", its grill, tickets, review and upstream tests), which assert the exit code, the topic, the usage refusals and the request each argv becomes, which these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/author.mbt",
+      "start": 141,
+      "end": 236,
+      "hash": "9dd723e1d526c3d6",
+      "reason": "run through the built program by cmd/main/author_wbtest.mbt (\"spec assemble answers the template's sections in order, the stories numbered, and writes --out\", \"spec assemble refuses a missing section, an unknown one and a story out of shape, every fault at once\"), which assert the sections, the stories' numbers and shape, and the faults these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/change.mbt",
+      "start": 16,
+      "end": 118,
+      "hash": "28fa78d9d0f14df3",
+      "reason": "run through the built program by the writing commands' tests, e.g. cmd/main/setup_wbtest.mbt \"setup write answers drafts, then writes them; run again, it changes nothing\" (each action, no change the second time, every undo run and the files back) and cmd/main/session_wbtest.mbt \"steering pointer answers the line appended to CLAUDE.md, else to an AGENTS.md it creates, previewed first\", which assert the changes, previews and undo lines these lines decide"
     }
   ],
   "kept_mutants": [
@@ -366,8 +406,8 @@
   ],
   "measured": {
     "moonbit": {
-      "uncovered_lines": 6579,
-      "test_seconds": 20.225
+      "uncovered_lines": 6542,
+      "test_seconds": 21.245
     }
   }
 }

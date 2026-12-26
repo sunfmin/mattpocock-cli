@@ -1,0 +1,10 @@
+{
+  "tree": "d1e8920ba4567155cc68bca99d81ecc6c54177db+d1fba762150c532c",
+  "lines": 132,
+  "serves": "mattpocock-cli#22",
+  "considered": "every added source line is a file `tide-cli upgrade` writes whole (help/help.mbt, help/parse.mbt, help/words.mbt, core/words.mbt, output/output.mbt); leaving out core/words.mbt and help/words.mbt, which this tool's main does not print with yet, was weighed: the next upgrade writes them again as missing",
+  "reviewer": "codex:01a2b39b-03ab-7261-b06a-0b59b1ab703f:default",
+  "author": "claude-code:c0fc0d1c-2581-525c-9256-de52e44f0bc0:opus",
+  "cut": "In help/help.mbt, derive whether to list shared arguments from the existing `under == page` distinction in `command_page` and remove the `shared` parameter and both call-site arguments. In help/words.mbt, match nonempty arrays and objects directly in `field` and use `lines.length() > 1` for the remaining cases, eliminating the separate `holds` calculation.",
+  "answer": "not made: both files are tide-cli's skeleton's, written whole while their header's hash holds; an edit here breaks the hash, forks the tool from the skeleton and brings back the drift this task ends. The cuts belong in tide-cli"
+}
