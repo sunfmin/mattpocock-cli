@@ -350,6 +350,14 @@
       "end": 452,
       "hash": "a38a466259abcbd2",
       "reason": "run through the built program by cmd/main/main_wbtest.mbt (e.g. \"--version names the binary and its stamped version\", \"a command there is not is refused: usage, exit 2\", \"help refuses a topic there is not, naming the topics: usage, exit 2\", its grill, tickets, review and upstream tests), which assert the exit code, the topic, the usage refusals and the request each argv becomes, which these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/author.mbt",
+      "start": 141,
+      "end": 236,
+      "hash": "9dd723e1d526c3d6",
+      "reason": "run through the built program by cmd/main/author_wbtest.mbt (\"spec assemble answers the template's sections in order, the stories numbered, and writes --out\", \"spec assemble refuses a missing section, an unknown one and a story out of shape, every fault at once\"), which assert the sections, the stories' numbers and shape, and the faults these lines decide"
     }
   ],
   "kept_mutants": [
