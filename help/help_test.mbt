@@ -267,3 +267,78 @@ test "a request is refused for a field its verb needs and a whole number that is
     "refused: `--page` is a whole number, not `two`",
   )
 }
+
+///|
+/// The manual of a tool `probe` with a command that answers in words, one
+/// that streams and one whose answer is for a program.
+fn answering() -> @help.Help[Probe] {
+  let command = (name, stream, json) => {
+    Probe(
+      @help.CommandHelp::new(
+        name,
+        group="Notes",
+        text="Of notes.",
+        stream~,
+        json~,
+      ),
+    )
+  }
+  @help.Help::new("probe", text="Keeps notes.", commands=[
+    command("note", false, false),
+    command("watch", true, false),
+    command("export", false, true),
+  ])
+}
+
+///|
+test "an answer is JSON where --json is given or the command always answers it, and the flag's help names those that do" {
+  let tool = answering()
+  assert_eq(
+    [["note"], ["note", "--json"], ["watch"], ["export"]].map(argv => {
+      tool.json(argv)
+    }),
+    [false, true, true, true],
+  )
+  let page = tool.command_help("note")
+  assert_true(
+    page.contains("These answer JSON with or without it: `watch`, `export`."),
+    msg=page,
+  )
+}
+
+///|
+test "a --json declared by hand, by one command or by the tool, is refused" {
+  let refused = [
+    "`--json` of `probe` is declared by hand: it is the help library's shared flag, so remove the declaration and read it with `Help::json`",
+  ]
+  let own = @help.Arg::flag("json", help="Its own.")
+  assert_eq(faults([own]), refused)
+  let tool : @help.Help[Probe] = @help.Help::new(
+    "probe",
+    text="Keeps notes.",
+    args=[own],
+    commands=[],
+  )
+  let why = try {
+    @help.check(tool)
+    []
+  } catch {
+    @help.Faults(why) => why
+  }
+  assert_eq(why, refused)
+}
+
+///|
+test "the whole manual lists a shared argument once, a command's own page lists it too, its usage asking for no command" {
+  let tool = answering()
+  let manual = tool.manual()
+  assert_eq(manual.split("- `--json`").count(), 2, msg=manual)
+  let page = tool.command_help("note")
+  assert_eq(page.split("- `--json`").count(), 2, msg=page)
+  assert_true(page.contains("probe note [OPTIONS]\n"), msg=page)
+}
+
+///|
+test "a text's empty line stays empty in words, its other lines indented under their key" {
+  assert_eq(@help.words({ "note": "milk\n\neggs" }), "note:\n  milk\n\n  eggs")
+}

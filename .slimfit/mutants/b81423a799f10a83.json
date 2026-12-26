@@ -1,0 +1,40 @@
+{
+  "tree": "55387e8cbf36e71ea4af27cbc41d5e9d492e3b63+1998bf3b7d8fcf00",
+  "picker": "codex:01a2b3a1-ac5a-78b2-851f-3f19ba75b45f:default",
+  "author": "claude-code:0fc2f585-7d8e-55e7-9586-fe306602bf92:opus",
+  "picks": {
+    "moonbit": [
+      {
+        "name": "help/help.mbt:321:46: replace || with && in json_flag [m-7517356986f5c851]",
+        "why": "A command marked only stream or only json would disappear from the shared flag's help, which the new tests never inspect.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "help/help.mbt:339:13: replace || with && in by_hand [m-e1f5cf0ed9f03ce5]",
+        "why": "A reserved --json declaration at just one scope would escape detection, and the request tests declare none.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "help/help.mbt:657:74: replace false with true in Help::whole [m-a997681abfc45041]",
+        "why": "The whole manual could repeat shared arguments under every command while standalone command help remains correct.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "help/parse.mbt:175:9: replace || with && in Help::json [m-b8cdda1489f6a3c9]",
+        "why": "Explicit --json and commands that always answer JSON would each stop working independently, while the binary still prints JSON unconditionally.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "help/words.mbt:63:6: replace line == \"\" with false in indented [m-41b5773f507d0bfe]",
+        "why": "An empty interior line would gain indentation spaces, which the two-line rendering test has no blank line to expose.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      }
+    ]
+  },
+  "added_lines": 145
+}

@@ -1,0 +1,34 @@
+{
+  "tip": "55387e8cbf36e71ea4af27cbc41d5e9d492e3b63",
+  "from": "cc4cb10ebf3d7e508489e66d5052c7d69167bc9f",
+  "pool": 33,
+  "drawn": {
+    "moonbit": [
+      {
+        "name": "help/help.mbt:580:42: replace false with true in Help::command_page [m-f82ce022966c4aff]",
+        "outcome": "survived",
+        "at": "18:42"
+      },
+      {
+        "name": "help/words.mbt:63:11: replace == with != in indented [m-c2f2e9742114bddf]",
+        "outcome": "killed",
+        "at": "2:11"
+      },
+      {
+        "name": "help/help.mbt:338:68: replace == with != in by_hand [m-197be5846fef0794]",
+        "outcome": "killed",
+        "at": "2:68"
+      },
+      {
+        "name": "help/words.mbt:36:8: replace fault.get(\"fix\") is Some(fix) with true in refusal [m-252eabcb00d70fd6]",
+        "outcome": "unviable",
+        "at": "15:8"
+      },
+      {
+        "name": "help/help.mbt:325:13: replace always.is_empty() with true in json_flag [m-c2c1160cefba3371]",
+        "outcome": "survived",
+        "at": "6:13"
+      }
+    ]
+  }
+}
