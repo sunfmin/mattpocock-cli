@@ -100,6 +100,14 @@
       "commits_90d": 5,
       "commits_total": 5,
       "reason": "deep already: it exposes nothing outside the package, the private Markdown rules (headings nested, fences, links, sentences, list items) that help.mbt builds pages with, tested through Help; and the file is tide-cli's skeleton's, written whole by `tide-cli upgrade` while its header's hash holds, and every commit since the tool was made is such an upgrade: a change to it belongs in tide-cli, and one made here would fork it from the skeleton"
+    },
+    {
+      "suite": "moonbit",
+      "file": "help/request.mbt",
+      "prod_lines": 410,
+      "commits_90d": 5,
+      "commits_total": 5,
+      "reason": "deep already: from the arguments a command's help declares it writes the whole Request type with its ToJson and FromJson (Help::request_source) and reads one from argv (Help::request), hiding the cases, tags, defaults and faults of fields behind those two and the small Fields reader the generated code calls; and the file is tide-cli's skeleton's, written whole by `tide-cli upgrade` while its header's hash holds, and every commit since the tool was made is such an upgrade: a change to it belongs in tide-cli, and one made here would fork it from the skeleton"
     }
   ],
   "kept_spans": [
