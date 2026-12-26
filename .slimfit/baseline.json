@@ -358,6 +358,14 @@
       "end": 236,
       "hash": "9dd723e1d526c3d6",
       "reason": "run through the built program by cmd/main/author_wbtest.mbt (\"spec assemble answers the template's sections in order, the stories numbered, and writes --out\", \"spec assemble refuses a missing section, an unknown one and a story out of shape, every fault at once\"), which assert the sections, the stories' numbers and shape, and the faults these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/change.mbt",
+      "start": 16,
+      "end": 118,
+      "hash": "28fa78d9d0f14df3",
+      "reason": "run through the built program by the writing commands' tests, e.g. cmd/main/setup_wbtest.mbt \"setup write answers drafts, then writes them; run again, it changes nothing\" (each action, no change the second time, every undo run and the files back) and cmd/main/session_wbtest.mbt \"steering pointer answers the line appended to CLAUDE.md, else to an AGENTS.md it creates, previewed first\", which assert the changes, previews and undo lines these lines decide"
     }
   ],
   "kept_mutants": [
