@@ -334,6 +334,14 @@
       "end": 345,
       "hash": "41355476a8a086c5",
       "reason": "run through the built program by the architecture report tests of cmd/main/author_wbtest.mbt (\"architecture report answers the scaffold with each card and the top recommendation, written under TMPDIR\", \"architecture report refuses a long win, an unknown badge, a script and a top naming no card, every fault at once\"), which assert the cards, badges, anchors, escaping, top recommendation and faults these lines decide"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/project_setup.mbt",
+      "start": 8,
+      "end": 305,
+      "hash": "cdee37a041d4d816",
+      "reason": "run through the built program by the deepmodules and precommit tests of cmd/main/project_wbtest.mbt (e.g. \"deepmodules install answers the config and the wired script, and writes them with --write\", \"deepmodules prove refuses rules that do not bite, 0 modules cruised, no scaffold and no manager, the test always restored\", \"precommit setup answers the hook, lint-staged and Prettier files, runs husky init and commits with --write\"), which assert the packages root, config, umbrella script, scaffold, modules counted, hook and Prettier files these lines decide"
     }
   ],
   "kept_mutants": [
