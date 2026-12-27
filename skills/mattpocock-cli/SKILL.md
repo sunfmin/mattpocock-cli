@@ -1,9 +1,10 @@
 ---
 name: mattpocock-cli
-description: >
-  Use when the user names Matt Pocock (dictation may write "Matt Peacock") or one of his skills, or asks, in any language, to grill or interview them on a plan, a design or an issue before it is filed, turn a plan into a spec or tickets, review code or its architecture, refactor or deepen modules, write tests first (TDD), diagnose a bug, or triage issues: run `mattpocock-cli help upstream` first to pick the skill, then `mattpocock-cli help <skill>` for its steps and the commands that do them.
+description: Use when asked to grill a plan, turn it into a spec or tickets, do TDD, diagnose a bug, or when Matt Pocock is named.
 ---
 
 # mattpocock-cli
 
-Run `mattpocock-cli --help` first: it is the manual, and its only copy. Run `mattpocock-cli help <skill>` for a skill by its name, `mattpocock-cli <command> --help` before a command's first run, and `mattpocock-cli doctor` first on a new host.
+Recognize requests in any language, including a skill named on its own. Dictation may write "Matt Peacock". Also use this tool to interview someone about a plan, a design or an issue before filing it, review code or architecture, refactor or deepen modules, or triage issues.
+
+Run `mattpocock-cli --help` first for the manual and `mattpocock-cli doctor` on a new host. Use `mattpocock-cli help upstream` to pick a skill, then `mattpocock-cli help <skill>` for its steps and commands. Run `mattpocock-cli <command> --help` before a command's first run.
