@@ -1,6 +1,5 @@
 #!/bin/sh
-# The definition of "may land": the same wherever it runs
-# (`tide-cli help gate`).
+# The director runs this once before pushing the default branch.
 set -eu
 cd "$(dirname "$0")"
 start=$(date +%s)
@@ -16,26 +15,17 @@ moon fmt --check
 moon check --deny-warn --target native
 # The pure packages' contracts, alone, before the tests.
 moon prove
-# The tests, the real binary's among them, run by slimfit in place of
-# `moon test`: it holds the change to its baseline (`slimfit help
-# factorium`). A temporary directory of the tool's that the run leaves
-# behind fails it, named (scripts/tmp-leaks.sh).
+# Slimfit runs the tests, including the real binary's, and checks the
+# baseline. Fail on any temporary directory the tool leaves behind.
 scripts/tmp-leaks.sh slimfit check
-# What a cut releases, built into a temporary directory, its formula checked
-# (packaging/release.sh). First, as it renews a stale version stamp: the
-# build after it then reuses cmd/main's, one release build per gate.
+# Check the build and formula in a temporary directory first so the
+# following build can reuse cmd/main's refreshed version stamp.
 packaging/release.sh dry
 moon build --target native --release
 # The documents, each under its kind and within its budget.
 docfit check
-# Every tie truefit judges without the real system, in one run (`truefit
-# check --help`): each stand-in found, under tests/standins/ or a directory
-# truefit.toml's `[contract] standins` adds, declared and answering its
-# cases; each promise an ADR makes checked by its test. A tool with neither
-# passes. The real programs, the models and the simulations are none of it:
-# `truefit next --all` names what they owe, at idle. A truefit older than
-# 0.1.44, the first with `check`, is refused here naming the upgrade,
-# never run in an older step's place.
+# Check stand-ins and the tests behind ADR promises. Truefit 0.1.44
+# introduced `check`.
 truefit_said=$(truefit --version 2>&1) || truefit_said="no truefit: $truefit_said"
 truefit_has=$(printf '%s\n' "$truefit_said" | sed -n 's/^truefit \([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p')
 if [ "$(printf '%s\n' 0.1.44 "$truefit_has" | sort -t. -k1,1n -k2,2n -k3,3n | sed -n 1p)" != 0.1.44 ]; then
@@ -43,12 +33,8 @@ if [ "$(printf '%s\n' 0.1.44 "$truefit_has" | sort -t. -k1,1n -k2,2n -k3,3n | se
     exit 1
 fi
 truefit check
-# Each model truefit.toml declares, and the traces that back it, checked
-# here where no promotion stage checks them: no factorium.toml, or one whose
-# `[gate] slow` names no script (`tide-cli help gate`). Both are read as it
-# runs; the record it rewrites is regenerated.
-if grep -q '^[[:space:]]*\[\[model\]\]' truefit.toml &&
-    ! grep -q '^[[:space:]]*slow[[:space:]]*=.*\.sh' factorium.toml 2>/dev/null; then
+# Check every declared model and its traces in this gate.
+if grep -q '^[[:space:]]*\[\[model\]\]' truefit.toml; then
     truefit model >/dev/null
 fi
 echo "gate: green in $(( $(date +%s) - start ))s" >&2

@@ -1,5 +1,4 @@
-# The tests slimfit runs in place of moon's (`slimfit help factorium`), by
-# its MoonBit preset; `slimfit init` measures them into .slimfit/baseline.json.
+# Slimfit runs the MoonBit tests in gate.sh (`slimfit check --help`).
 [[suite]]
 name = "moonbit"
 preset = "moonbit"
@@ -12,13 +11,9 @@ excludes = [
   "**/build/**", "**/target/**", "**/dist/**", "**/_build/**",
   "upstream/files.mbt", "cmd/main/tests.mbt",
 ]
-# Each command slimfit runs for this suite (the build, the tests, every
-# mutant's run) first sources scripts/moon-path, as gate.sh does: started
-# anywhere else (by hand, a promotion's mutants), it builds on the toolchain
-# the gate names, not the first moon on PATH (`tide-cli help gate`).
+# Use the gate's toolchain for builds, tests and mutants, even by hand.
 setup = ". scripts/moon-path"
 
 [check]
-# The mutants of everything since the base run at promotion, picked by a
-# second agent, none at a landing (`slimfit help factorium`).
-mutants_target = "origin/main"
+# Check growth and mutant records for the whole change before the push.
+target = "origin/main"
