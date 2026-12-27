@@ -1,0 +1,7 @@
+{
+  "tree": "3f823cca3f889d98062a9ea390cb268b8b685d67+d1fba762150c532c",
+  "picker": "claude-code:19169a2d:claude-opus-5-6",
+  "author": "codex:ringmaster-71:gpt-6.3-astra",
+  "none": "No candidate to pick. The change takes tide-cli's skeleton 59 as written, whose own mutants were picked in tide-cli, and deletes the old release steps",
+  "added_lines": 0
+}
